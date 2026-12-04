@@ -70,3 +70,24 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
   expect(errors).toEqual([]);
  });
 }
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:640}]){
+ test('Homepage research shortcuts open the intended section '+viewport.width,async({page})=>{
+  await page.setViewportSize(viewport);
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  for(const [name,target] of [['Search','search-panel'],['Similarity','similar-panel']]){
+   await page.goto('http://127.0.0.1:4173/');
+   const button=page.locator('.atlas-research-actions').getByRole('link',{name,exact:true});
+   await expect(button).toBeVisible();
+   expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+   await expect(button.locator('svg')).toBeVisible();
+   await expect(page.locator('#earth')).toBeVisible();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+   await button.click();
+   await expect(page).toHaveURL(new RegExp('explore\\.html#'+target+'$'));
+   await expect(page.locator('#'+target)).toBeVisible();
+   await expect.poll(async()=>page.locator('#'+target+' h2').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})).toBe(true);
+  }
+  expect(errors).toEqual([]);
+ });
+}
