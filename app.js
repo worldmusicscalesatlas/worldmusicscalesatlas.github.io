@@ -7,6 +7,7 @@ import {wheel,notation,rotateTonic,rotateModel,tonicName} from './wheel.js?v=bat
 import {mountGlobe} from './globe.js?v=startup-rotation'
 import {playableRegions} from './coverage.js?v=playable-only'
 import {renderAnalysis} from './analysis-panel.js?v=analysis-1'
+import {provenance,renderProvenanceMap} from './geography.js?v=geo-1'
 const by=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
 const response=await fetch(new URL('./catalog.json',import.meta.url))
@@ -100,11 +101,16 @@ function render(){
   by('legend-secondary-role').textContent=(rings?'Inner ring':'Lower row')+' · Comparison scale'
   by('legend-primary-name').textContent=name
   by('legend-secondary-name').textContent=other.name
+  const a=provenance(active,catalogRegions),b=provenance(other,catalogRegions)
+  by('legend-primary-location').textContent=a.location
+  by('legend-secondary-location').textContent=b.location
+  const key=active.id+'|'+other.id
+  if(by('geo-map').dataset.pair!==key){by('geo-map').innerHTML=renderProvenanceMap(a,b);by('geo-map').dataset.pair=key}
   by('legend-hint').textContent=rings?'The highlighted circle in each icon identifies its ring. Ring colors represent interval sizes.':'The highlighted bar identifies its row. Colors represent interval sizes.'
  }
  by('quant-analysis').hidden=!other
  if(other)by('analysis-content').innerHTML=renderAnalysis(m,other,name,Number(by('analysis-penalty').value))
- else {by('quant-analysis').open=false;by('analysis-content').replaceChildren()}
+ else {by('comparison-geography').open=false;by('quant-analysis').open=false;by('analysis-content').replaceChildren()}
  by('inspection').textContent=other?'Select an interval to inspect its nearest pitch in the other scale.':''
 
 }
