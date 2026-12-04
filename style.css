@@ -97,3 +97,30 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
  .stage :is(#compare,#signature,#play) {min-height:44px;padding:.4rem .5rem;font-size:clamp(.77rem,3vw,.9rem);white-space:nowrap}
 }
 
+
+/* Comparison legend: geometry, not interval color, identifies each model. */
+#legend.comparison-legend{margin:1rem auto .5rem;max-width:640px;color:var(--text);font-size:1rem}
+.legend-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.legend-item{display:flex;align-items:center;gap:.75rem;min-width:0;padding:.7rem .85rem;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.legend-item>div{min-width:0;overflow-wrap:anywhere}
+.legend-role{display:block;color:var(--muted);font-size:.84rem;font-weight:650;line-height:1.35}
+.legend-item strong{display:block;font-size:clamp(1.05rem,2.4vw,1.35rem);line-height:1.25;margin-top:.18rem}
+.legend-icon{width:44px;height:44px;flex:0 0 44px}
+.legend-icon .outer-symbol,.legend-icon .inner-symbol{stroke:var(--line);stroke-width:1.6}
+.legend-primary .outer-symbol,.legend-secondary .inner-symbol{stroke:var(--accent);stroke-width:5}
+.legend-icon .span-symbol{display:none}
+#legend[data-layout=spans] .ring-symbol{display:none}
+#legend[data-layout=spans] .span-symbol{display:inline}
+#legend-hint{text-align:center;color:var(--muted);font-size:.84rem;margin:.5rem 0 0}
+@media(min-width:651px){
+ #detail:has(#legend:not([hidden])) #panels .interactive-wheel{max-width:510px}
+ #detail:has(#legend[data-layout=rings]:not([hidden])) #panels .wheel{max-height:min(56svh,470px)}
+}
+@media(max-width:650px){
+ .legend-items{gap:.4rem}
+ .legend-item{padding:.5rem;gap:.4rem}
+ .legend-role{font-size:.75rem}
+ .legend-icon{width:34px;height:34px;flex-basis:34px}
+ #legend-hint{font-size:.78rem}
+}
+@media(max-width:330px){.legend-items{grid-template-columns:1fr}}
