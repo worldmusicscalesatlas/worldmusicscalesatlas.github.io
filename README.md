@@ -16,7 +16,7 @@ The public catalog contains 393 documented tuning models across 65 geographical 
 
 - Interactive globe for exploring musical traditions by geographical location.
 - Scale and tuning visualizations with intervals expressed in cents.
-- Transposition in 50-cent steps and synthesized pitch playback.
+- Transposition in 50-cent steps and synthesized pitch playback, with an audio studio (timbre, tempo, volume, direction, drone, looping, explicit pitch audition and paired listening).
 - Concentric comparison of octave-based models and shared-axis comparison of open pitch spans.
 - Source-linked reference pages with model-specific evidence and interpretation notes.
 - Responsive desktop and mobile interface, with home-screen installation and offline support for core application assets.

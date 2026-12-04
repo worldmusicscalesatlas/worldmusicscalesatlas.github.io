@@ -179,7 +179,7 @@ function segmentFor(layer,index,model){
 function highlightAudioFrame(frame){
  lastAudioFrame=frame
  for(const el of by('panels').querySelectorAll('.sounding-degree'))el.classList.remove('sounding-degree')
- if(!frame.length)return
+ if(!frame.length){if(playing)by('audio-now').textContent='Between pitches…';return}
  const models=[active?current():null,lookup(by('comparison').value)]
  for(const p of frame)segmentFor(p.layer,p.index,models[p.layer])?.classList.add('sounding-degree')
  by('audio-now').textContent=frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | ')
@@ -191,6 +191,7 @@ async function runAudio(kind,note){
  if(playing&&(kind==='play'||kind===voice&&kind!=='note')){audio.stop();return}
  voice=kind
  by('audio-message').textContent=''
+ audio.setVolume(by('audio-volume').value)
  const settings=audioSettings(),mode=kind==='play'?'primary':kind==='audition'?'secondary':kind==='both'?by('audio-pair').value:'note'
  try{await audio.startPlan({primary:current(),secondary:lookup(by('comparison').value),tonic,mode,direction:settings.direction,note},settings)}
  catch{audio.stop();by('audio-message').textContent='Audio could not start. Tap Play to retry.'}
