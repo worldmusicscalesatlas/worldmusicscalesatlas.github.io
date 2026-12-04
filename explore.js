@@ -68,5 +68,9 @@ async function init(){
  for(const id of ['anchor','penalty','scope'])by(id).addEventListener('change',renderMatches)
  if(all.some(m=>m.id===query.get('model')))by('anchor').value=query.get('model')
  search();renderMatches()
+ // Targets are initially hidden during catalog loading; restore direct-link navigation
+ // only after the requested section has been rendered.
+ const target=['#search-panel','#similar-panel','#methodology'].includes(location.hash)?by(location.hash.slice(1)):null
+ if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}))
 }
 init().catch(error=>{console.error(error);by('load-status').textContent='Could not load the catalog. Please reload or use the static reference library.';by('audit-summary').textContent='Validation could not run.'})
