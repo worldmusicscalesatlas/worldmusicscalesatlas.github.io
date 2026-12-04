@@ -91,3 +91,29 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
   expect(errors).toEqual([]);
  });
 }
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:640}]){
+ test('Comparison geography preserves catalog provenance '+viewport.width,async({page})=>{
+  await page.setViewportSize(viewport);
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:4173/?model=IR-MT-04&comparison=IN-M08');
+  await expect(page.locator('#legend-primary-location')).toHaveText('Iran');
+  await expect(page.locator('#legend-secondary-location')).toHaveText('India / Carnatic tradition');
+  await page.locator('#comparison-geography summary').click();
+  await expect(page.locator('.geo-world')).toBeVisible();
+  await expect(page.locator('.geo-marker')).toHaveCount(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.goto('http://127.0.0.1:4173/?model=AR-MT-13&comparison=AR-MT-43');
+  await expect(page.locator('#legend-primary-location')).toHaveText('Arabic-speaking regions');
+  await expect(page.locator('#legend-secondary-location')).toHaveText('Arabic-speaking regions');
+  await page.locator('#comparison-geography summary').click();
+  await expect(page.locator('.geo-marker[data-role="shared"]')).toHaveCount(1);
+  await expect(page.locator('#geo-map')).toContainText('Both models share');
+  await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02');
+  await expect(page.locator('#legend-primary-location')).toContainText('not geographically assigned');
+  await page.locator('#comparison-geography summary').click();
+  await expect(page.locator('.geo-marker')).toHaveCount(1);
+  await expect(page.locator('#geo-map')).toContainText('Only the model');
+  expect(errors).toEqual([]);
+ });
+}

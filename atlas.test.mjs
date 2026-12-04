@@ -288,3 +288,16 @@ test('Quantitative analysis distinguishes overlap, degree deviations and alignme
  assert.equal(mixed.distance,null);assert.equal(mixed.overlap,null);assert.equal(mixed.deviations,null)
  for(const m of [...catalog.scales,...modes]){const r=comparisonStats(m,m);assert.equal(r.distance,0);assert.equal(r.overlap,100);assert.equal(r.max,0)}
 })
+
+import {provenance,mapPoint,renderProvenanceMap} from './geography.js'
+test('Geographical context uses only existing catalog navigation anchors',()=>{
+ const a=provenance(catalog.scales.find(m=>m.id==='AR-MT-13'),catalog.regions)
+ const b=provenance(catalog.scales.find(m=>m.id==='AR-MT-43'),catalog.regions)
+ assert.equal(a.location,'Arabic-speaking regions')
+ assert.deepEqual(mapPoint(a.anchor),{x:215,y:61})
+ assert.match(renderProvenanceMap(a,b),/data-role="shared"/)
+ const western=provenance(modes[0],catalog.regions)
+ assert.equal(western.anchor,null)
+ assert.doesNotMatch(renderProvenanceMap(western,a),/data-role="primary"/)
+ assert.match(renderProvenanceMap(western,western),/Neither model/)
+})
