@@ -22,3 +22,23 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:84
     expect(errors).toEqual([]);
   });
 }
+
+for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+ test('Comparison legend identifies both models and clears correctly '+viewport.width, async ({page}) => {
+  await page.setViewportSize(viewport);
+  await page.goto('http://127.0.0.1:4173/?model=IR-MT-04&comparison=IN-M08');
+  await expect(page.locator('#legend')).toBeVisible();
+  await expect(page.locator('#legend')).toHaveAttribute('data-layout','rings');
+  await expect(page.locator('#legend-primary-role')).toContainText('Outer ring');
+  await expect(page.locator('#legend-primary-name')).toHaveText('Abu Ata');
+  await expect(page.locator('#legend-secondary-role')).toContainText('Inner ring');
+  await expect(page.locator('#legend-secondary-name')).toHaveText('Hanumatodi');
+  await page.locator('#compare').click();
+  await page.locator('#remove-comparison').click();
+  await expect(page.locator('#legend')).toBeHidden();
+  await page.goto('http://127.0.0.1:4173/?model=CN-01&comparison=GR-A01');
+  await expect(page.locator('#legend')).toHaveAttribute('data-layout','spans');
+  await expect(page.locator('#legend-primary-role')).toContainText('Upper row');
+  await expect(page.locator('#legend-secondary-role')).toContainText('Lower row');
+ });
+}

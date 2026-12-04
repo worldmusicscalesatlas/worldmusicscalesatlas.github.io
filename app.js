@@ -92,8 +92,15 @@ function render(){
  by('compare').setAttribute('aria-label',other?'Compare · '+other.name:'Compare')
  by('remove-comparison').hidden=!other
  by('legend').hidden=!other;by('audition').hidden=!other
- const rings=m.circle_ready&&other?.circle_ready
- by('legend').textContent=other?(rings?'Outer':'Upper')+' · '+m.name+'　'+(rings?'Inner':'Lower')+' · '+other.name:''
+ if(other){
+  const rings=m.circle_ready&&other.circle_ready
+  by('legend').dataset.layout=rings?'rings':'spans'
+  by('legend-primary-role').textContent=(rings?'Outer ring':'Upper row')+' · Primary scale'
+  by('legend-secondary-role').textContent=(rings?'Inner ring':'Lower row')+' · Comparison scale'
+  by('legend-primary-name').textContent=name
+  by('legend-secondary-name').textContent=other.name
+  by('legend-hint').textContent=rings?'The highlighted circle in each icon identifies its ring. Ring colors represent interval sizes.':'The highlighted bar identifies its row. Colors represent interval sizes.'
+ }
  by('inspection').textContent=other?'Select an interval to inspect its nearest pitch in the other scale.':''
 
 }
