@@ -17,6 +17,11 @@ export function nearestDegree(pitches,position,cyclic){
  return best
 }
 const isOctave=m=>m.circle_ready&&Math.abs(positions(m.intervals_cents).at(-1)-1200)<.001
+function endpointMarker(m,layer,pitches,extent,tonic,pref){
+ const index=pitches.length-1,c=pitches[index],x=12+c/extent*336,y=22+layer*44+12
+ const name='Play final pitch · '+m.name+' · '+pitchName(c,tonic,pref)+' · '+fmt(c)+'¢'
+ return '<g tabindex="0" role="button" data-endpoint-layer="'+layer+'" data-endpoint-index="'+index+'" aria-label="'+esc(name)+'"><title>'+esc(name)+'</title><circle class="endpoint-hit" cx="'+x+'" cy="'+y+'" r="10" fill="transparent"/><circle class="endpoint-mark" cx="'+x+'" cy="'+y+'" r="4.3" fill="var(--card)" stroke="var(--text)" stroke-width="1.5" pointer-events="none"/></g>'
+}
 export function comparisonGraphic(primary,secondary,tonic,pref,dial){
  const models=secondary?[primary,secondary]:[primary]
  const circular=models.every(isOctave)
@@ -28,7 +33,7 @@ export function comparisonGraphic(primary,secondary,tonic,pref,dial){
    const start=sets[layer][i],end=start+step
    const fill=colors[Math.min(colors.length-1,Math.floor(step/50))]
    const note=pitchName(start,tonic,pref)
-   const name=(layer?'Comparison':'Primary')+' · '+m.name+' · degree '+(i+1)+' · '+note+' · '+fmt(start)+(m.reference_pitch_only?'¢ from reference pitch · step ':'¢ from tonic · step ')+fmt(step)+'¢'
+   const name='Play pitch · '+(layer?'Comparison':'Primary')+' · '+m.name+' · degree '+(i+1)+' · '+note+' · '+fmt(start)+(m.reference_pitch_only?'¢ from reference pitch · step ':'¢ from tonic · step ')+fmt(step)+'¢'
    const attributes='tabindex="0" role="button" data-layer="'+layer+'" data-degree="'+i+'" aria-label="'+esc(name)+'"'
    if(!circular){
     const x=12+start/extent*336,w=step/extent*336,y=22+layer*44
@@ -38,7 +43,7 @@ export function comparisonGraphic(primary,secondary,tonic,pref,dial){
    const path='M'+point(start,radius)+' A'+radius+' '+radius+' 0 '+(step>600?1:0)+' 1 '+point(end,radius)
    const intervalLabel=step>125&&fmt(step).length<=4?'<text class="onarc" x="'+cx+'" y="'+cy+'" font-size="10">'+fmt(step)+'¢</text>':''
    return '<g '+attributes+'><title>'+esc(name)+'</title><path d="'+path+'" fill="none" stroke="'+fill+'" stroke-width="'+thickness+'"/><path d="M'+point(start,radius-thickness/2)+' L'+point(start,radius+thickness/2)+'" stroke="var(--bg)"/>'+intervalLabel+(layer?'':'<text x="'+x+'" y="'+y+'" font-size="10">'+note+'</text>')+'</g>'
-  }).join('')
+  }).join('')+(!circular?endpointMarker(m,layer,sets[layer],extent,tonic,pref):'')
  }).join('')
  if(!circular)return '<svg class="wheel span-dial" viewBox="91 91 178 178" aria-label="Transpose reference pitch">'+dial+'</svg><div class="span-comparison"><strong>Measured spans · shared cent axis</strong><svg viewBox="0 0 360 108" aria-label="Pitch distances from the shared reference pitch">'+layers+'</svg><small>0¢ to '+fmt(extent)+'¢ · '+models.map((m,i)=>esc(m.name)+' ends at '+fmt(sets[i].at(-1))+'¢').join(' · ')+'</small></div>'
  return '<svg class="wheel comparative" viewBox="26 26 308 308" aria-label="Intervals measured clockwise from the shared reference pitch">'+layers+'<g transform="translate(180 180) scale('+(secondary ? .89 : 1.19)+') translate(-180 -180)">'+dial+'</g></svg>'

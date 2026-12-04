@@ -1,4 +1,4 @@
-import {comparisonGraphic} from './compare.js?v=batch02'
+import {comparisonGraphic} from './compare.js?v=audio-1'
 import {diagram,esc} from './diagrams.js?v=world4'
 import {analyze,fmt,names,signed} from './theory.js?v=regional1'
 
