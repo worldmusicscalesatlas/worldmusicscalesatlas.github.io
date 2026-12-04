@@ -3,7 +3,13 @@
   try { localStorage.removeItem('world-atlas-appearance') } catch {}
   function apply() {
     document.documentElement.dataset.theme = system.matches ? 'Dark' : 'Light'
-    document.querySelector('meta[name="theme-color"]').content = system.matches ? '#13292e' : '#f2f3eb'
+    let meta = document.querySelector('meta[name="theme-color"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.name = 'theme-color'
+      document.head.append(meta)
+    }
+    meta.content = system.matches ? '#13292e' : '#f2f3eb'
     window.dispatchEvent(new Event('atlas-theme'))
   }
   apply()
