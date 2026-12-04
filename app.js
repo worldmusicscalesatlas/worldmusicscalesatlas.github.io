@@ -1,9 +1,9 @@
-import {player} from './sound.js?v=touch5'
+import {player,canPair} from './sound.js?v=audio-1'
 import {modes,solfege} from './modes.js'
 import {esc} from './diagrams.js'
 import {nearestDegree} from './compare.js'
 import {positions,fmt,signed} from './theory.js'
-import {wheel,notation,rotateTonic,rotateModel,tonicName} from './wheel.js?v=batch02'
+import {wheel,notation,rotateTonic,rotateModel,tonicName} from './wheel.js?v=audio-1'
 import {mountGlobe} from './globe.js?v=startup-rotation'
 import {playableRegions} from './coverage.js?v=playable-only'
 import {renderAnalysis} from './analysis-panel.js?v=analysis-1'
@@ -30,12 +30,16 @@ let tonic=Number.isFinite(initialTonic)?rotateTonic(initialTonic,0):0
 let degree=0
 const pref=query.get('spelling')==='Flats'?'Flats':'Sharps'
 let active=null,region='',menuTimer,playing=false
-let voice='play'
+let voice='play',lastAudioFrame=[]
 const audio=player(isPlaying=>{
  playing=isPlaying
- by('play').textContent=isPlaying&&voice==='play'?'■ Stop':(active?.reference_pitch_only?'▶ Play pitches':'▶ Play scale')
+ by('play').textContent=isPlaying?'■ Stop':(active?.reference_pitch_only?'▶ Play pitches':'▶ Play scale')
  by('audition').textContent=isPlaying&&voice==='audition'?'■ Stop comparison':'▶ Play comparison'
-})
+ by('audio-both').textContent=isPlaying&&voice==='both'?'■ Stop both scales':'▶ Play both scales'
+ by('audio-stop').disabled=!isPlaying
+ if(!isPlaying)by('audio-now').hidden=true
+ else{by('audio-now').textContent='Starting playback…';by('audio-now').hidden=false}
+},highlightAudioFrame,{onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
 function storeView(push=false){
  const url=new URL(location.href);url.search='';url.hash=''
  if(region)url.searchParams.set('region',region)
@@ -70,7 +74,7 @@ function home(push=false,restart=false){
  by('picker').hidden=true;by('region-list').open=false;by('region').value='';by('atlas').hidden=false;by('detail').hidden=true;storeView(push)
 }
 function openScale(m,start=0,push=true){
- globe.stopRotation();clearTimeout(menuTimer);audio.stop();active=m;region=m.geo_id
+ globe.stopRotation();clearTimeout(menuTimer);audio.stop();by('audio-message').textContent='';active=m;region=m.geo_id
  degree=m.circle_ready&&!m.reference_pitch_only&&Number.isInteger(Number(start))&&start>=0&&start<m.notes_count?Number(start):0
  by('detail').hidden=false;by('atlas').hidden=true
  for(const [button,panel] of [['info','explanation'],['signature','score'],['compare','compare-panel']]){by(button).setAttribute('aria-expanded','false');by(panel).hidden=true}
@@ -84,7 +88,7 @@ function render(){
  by('title').textContent=(active.reference_pitch_only?'Reference ':'')+tonicName(t,pref)+' '+name+(degree&&active.geo_id!=='western'?' · rotation '+(degree+1):'')
  if(!playing)by('play').textContent=active.reference_pitch_only?'▶ Play pitches':'▶ Play scale'
  by('subtitle').textContent=[active.local_script,active.tradition,active.category,active.variant].filter(Boolean).join(' · ')
- by('panels').innerHTML='<div '+'class="interactive-wheel" tabindex="0" aria-label="Diatonic ring. Use left and right arrows to transpose."'+'>'+wheel(m,t,pref,ref,other)+'</div>'+'<p class="dial-tip">Drag to transpose · Tap left or right for ±50¢</p>'
+ by('panels').innerHTML='<div '+'class="interactive-wheel" tabindex="0" aria-label="Diatonic ring. Use left and right arrows to transpose."'+'>'+wheel(m,t,pref,ref,other)+'</div>'+'<p class="dial-tip">Drag to transpose · Tap left or right for ±50¢ · Tap a colored segment to listen</p>'
  by('steps').textContent='Steps in cents · '+m.intervals_cents.map(fmt).join(' · ')
  by('score').querySelector('.content').innerHTML=notation(m,t,pref,ref)
  const refs=active.source_ids.map(id=>sources.find(s=>s.id===id)).filter(Boolean)
@@ -108,6 +112,12 @@ function render(){
   if(by('geo-map').dataset.pair!==key){by('geo-map').innerHTML=renderProvenanceMap(a,b);by('geo-map').dataset.pair=key}
   by('legend-hint').textContent=rings?'The highlighted circle in each icon identifies its ring. Ring colors represent interval sizes.':'The highlighted bar identifies its row. Colors represent interval sizes.'
  }
+ by('audio-comparison-controls').hidden=!other
+ const pairable=canPair(m,other)
+ for(const opt of by('audio-pair').options)if(opt.value!=='sequential')opt.disabled=!pairable
+ if(by('audio-pair').selectedOptions[0]?.disabled)by('audio-pair').value='sequential'
+ by('audio-pair-note').textContent=pairable?'Paired modes align ordered pitch positions, not musical function.':'Paired modes require equal pitch counts and the same span classification. Sequential playback remains available.'
+ if(playing&&lastAudioFrame.length)highlightAudioFrame(lastAudioFrame)
  by('quant-analysis').hidden=!other
  if(other)by('analysis-content').innerHTML=renderAnalysis(m,other,name,Number(by('analysis-penalty').value))
  else {by('comparison-geography').open=false;by('quant-analysis').open=false;by('analysis-content').replaceChildren()}
@@ -159,21 +169,56 @@ const panelResize=new ResizeObserver(positionPanel)
 for(const panel of document.querySelectorAll('.overlay'))panelResize.observe(panel)
 window.addEventListener('resize',positionPanel)
 window.addEventListener('scroll',positionPanel)
-for(const button of ['play','audition'])by(button).onclick=async()=>{
- if(playing&&voice===button){audio.stop();return}
- voice=button
- try{await audio.start(button==='play'?current():lookup(by('comparison').value),tonic)}
- catch{by(button).textContent='Retry playback'}
+function segmentFor(layer,index,model){
+ const panel=by('panels')
+ const endpoint=panel.querySelector('[data-endpoint-layer="'+layer+'"][data-endpoint-index="'+index+'"]')
+ if(endpoint)return endpoint
+ const i=model?.circle_ready&&index===model.intervals_cents.length?0:index
+ return panel.querySelector('[data-layer="'+layer+'"][data-degree="'+i+'"]')
 }
+function highlightAudioFrame(frame){
+ lastAudioFrame=frame
+ for(const el of by('panels').querySelectorAll('.sounding-degree'))el.classList.remove('sounding-degree')
+ if(!frame.length){if(playing)by('audio-now').textContent='Between pitches…';return}
+ const models=[active?current():null,lookup(by('comparison').value)]
+ for(const p of frame)segmentFor(p.layer,p.index,models[p.layer])?.classList.add('sounding-degree')
+ by('audio-now').textContent=frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | ')
+ by('audio-now').hidden=false
+}
+function audioSettings(){return {instrument:by('audio-instrument').value,direction:by('audio-direction').value,tempo:Number(by('audio-tempo').value),loop:by('audio-loop').checked,drone:by('audio-drone').checked}}
+async function runAudio(kind,note){
+ if(!active)return
+ if(playing&&(kind==='play'||kind===voice&&kind!=='note')){audio.stop();return}
+ voice=kind
+ by('audio-message').textContent=''
+ audio.setVolume(by('audio-volume').value)
+ const settings=audioSettings(),mode=kind==='play'?'primary':kind==='audition'?'secondary':kind==='both'?by('audio-pair').value:'note'
+ try{await audio.startPlan({primary:current(),secondary:lookup(by('comparison').value),tonic,mode,direction:settings.direction,note},settings)}
+ catch{audio.stop();by('audio-message').textContent='Audio could not start. Tap Play to retry.'}
+}
+by('play').onclick=()=>runAudio('play')
+by('audition').onclick=()=>runAudio('audition')
+by('audio-both').onclick=()=>runAudio('both')
+by('audio-stop').onclick=()=>audio.stop()
+by('audio-volume').oninput=e=>{by('audio-volume-value').value=e.target.value+'%';audio.setVolume(e.target.value)}
+by('audio-tempo').oninput=e=>{by('audio-tempo-value').value=e.target.value+' BPM';if(playing)audio.stop()}
+for(const id of ['audio-instrument','audio-direction','audio-loop','audio-drone','audio-pair'])by(id).onchange=()=>{if(playing)audio.stop()}
 by('comparison').onchange=()=>{audio.stop();render();storeView();closePanel(true)}
 by('remove-comparison').onclick=()=>{by('comparison').value='';by('comparison').onchange()}
+function pitchTarget(e){
+ const segment=e.target.closest('[data-degree],[data-endpoint-index]')
+ if(!segment||!active)return null
+ const layer=Number(segment.dataset.layer??segment.dataset.endpointLayer),index=Number(segment.dataset.degree??segment.dataset.endpointIndex)
+ const model=layer?lookup(by('comparison').value):current()
+ if(!model||!Number.isInteger(index)||index<0||index>model.intervals_cents.length)return null
+ return {segment,layer,index,model}
+}
 function inspect(e){
- const segment=e.target.closest('[data-degree]')
- if(!segment)return
- const layer=Number(segment.dataset.layer),i=Number(segment.dataset.degree)
- const models=[current(),lookup(by('comparison').value)],m=models[layer],other=models[1-layer]
- const pitch=positions(m.intervals_cents)[i]
- let message=m.name+' · degree '+(i+1)+' · '+fmt(pitch)+(m.reference_pitch_only?'¢ from reference pitch · next step ':'¢ from tonic · next step ')+fmt(m.intervals_cents[i])+'¢'
+ const target=pitchTarget(e)
+ if(!target)return
+ const {segment,layer,index:i,model:m}=target,other=layer?current():lookup(by('comparison').value)
+ const pitch=positions(m.intervals_cents)[i],endpoint=i===m.intervals_cents.length
+ let message=m.name+' · '+(endpoint?'endpoint':'degree '+(i+1))+' · '+fmt(pitch)+(m.reference_pitch_only?'¢ from reference pitch':'¢ from tonic')+(endpoint?'':' · next step '+fmt(m.intervals_cents[i])+'¢')
  for(const g of by('panels').querySelectorAll('.selected-degree'))g.classList.remove('selected-degree')
  segment.classList.add('selected-degree')
  if(other){
@@ -181,17 +226,23 @@ function inspect(e){
   const ps=positions(other.intervals_cents)
   if(cyclic)ps.pop()
   const match=nearestDegree(ps,pitch,cyclic)
-  by('panels').querySelector('[data-layer="'+(1-layer)+'"][data-degree="'+match.index+'"]')?.classList.add('selected-degree')
+  segmentFor(1-layer,match.index,other)?.classList.add('selected-degree')
   message+=' · nearest in '+other.name+' at '+fmt(ps[match.index])+'¢ ('+signed(match.delta)+'¢)'
  }
  by('inspection').textContent=message
 }
-for(const type of ['click','focusin','pointerover'])by('panels').addEventListener(type,inspect)
+for(const type of ['focusin','pointerover'])by('panels').addEventListener(type,inspect)
+function auditionPitch(e){
+ const target=pitchTarget(e)
+ if(!target)return
+ inspect(e);runAudio('note',{layer:target.layer,index:target.index})
+}
+by('panels').addEventListener('click',auditionPitch)
 function applyTonic(value,step=0,save=true){
  const previous=tonic
  if(value===previous)return
  tonic=value
- if(playing)audio.retune(value-previous)
+ if(playing)audio.stop()
  render();if(save)storeView()
  if(step&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   by('panels').querySelector('.dial-notes')?.animate(
@@ -201,7 +252,7 @@ function applyTonic(value,step=0,save=true){
 }
 function transpose(delta){applyTonic(rotateTonic(tonic,delta),delta)}
 
-by('panels').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();transpose(e.key==='ArrowRight'?1:-1);by('panels').firstElementChild.focus({preventScroll:true})}}
+by('panels').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&pitchTarget(e)){e.preventDefault();if(!e.repeat)auditionPitch(e);return}if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();transpose(e.key==='ArrowRight'?1:-1);by('panels').firstElementChild.focus({preventScroll:true})}}
 let drag
 const angle=(e,c)=>Math.atan2(e.clientX-c.x,c.y-e.clientY)
 by('panels').onpointerdown=e=>{
@@ -229,6 +280,7 @@ by('panels').onpointercancel=by('panels').onlostpointercapture=e=>{if(e.pointerI
 
 by('minus').onclick=()=>globe.zoom(1/1.2);by('plus').onclick=()=>globe.zoom(1.2);by('reset').onclick=()=>home(true,true)
 window.addEventListener('pagehide',audio.stop)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop()})
 window.addEventListener('popstate',()=>location.reload())
 if(requested)openScale(requested,query.get('degree'),false)
 else if(groups.some(g=>g.id===query.get('region')))chooseRegion(query.get('region'),false,false)

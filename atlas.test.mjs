@@ -301,3 +301,71 @@ test('Geographical context uses only existing catalog navigation anchors',()=>{
  assert.doesNotMatch(renderProvenanceMap(western,a),/data-role="primary"/)
  assert.match(renderProvenanceMap(western,western),/Neither model/)
 })
+
+import {playbackPlan,canPair,player} from './sound.js'
+test('Audio plans preserve every model pitch and documented endpoint',()=>{
+ for(const model of [...catalog.scales,...modes]){
+  const expected=frequencies(model,2.5),p=playbackPlan({primary:model,tonic:2.5})
+  assert.deepEqual(p.map(([v])=>v.hz),expected)
+  const desc=playbackPlan({primary:model,tonic:2.5,direction:'descending'})
+  assert.deepEqual(desc.map(([v])=>v.hz),[...expected].reverse())
+  const both=playbackPlan({primary:model,tonic:2.5,direction:'both'})
+  assert.deepEqual(both.map(([v])=>v.hz),[...expected,...expected.slice(0,-1).reverse()])
+  assert.equal(playbackPlan({primary:model,tonic:2.5,mode:'note',note:{layer:0,index:expected.length-1}})[0][0].hz,expected.at(-1))
+ }
+})
+test('Paired listening preserves ordered pitches without inventing correspondence',()=>{
+ const a=modes[0],b=catalog.scales.find(m=>m.id==='AR-02'),open=catalog.scales.find(m=>!m.circle_ready)
+ assert.equal(canPair(a,b),true)
+ const base={primary:a,secondary:b,tonic:0},x=frequencies(a,0),y=frequencies(b,0)
+ const seq=playbackPlan({...base,mode:'sequential'})
+ assert.deepEqual(seq.map(([p])=>p.hz),[...x,...y])
+ const alt=playbackPlan({...base,mode:'alternating'})
+ assert.deepEqual(alt.map(([p])=>p.hz),x.flatMap((v,i)=>[v,y[i]]))
+ const simultaneous=playbackPlan({...base,mode:'together'})
+ assert.deepEqual(simultaneous.map(row=>row.map(p=>p.hz)),x.map((v,i)=>[v,y[i]]))
+ assert.equal(canPair(a,open),false)
+ assert.throws(()=>playbackPlan({...base,secondary:open,mode:'together'}),/equal pitch counts/)
+ assert.equal(playbackPlan({...base,secondary:open,mode:'sequential'}).length,x.length+frequencies(open,0).length)
+})
+function fakeAudio(state='running'){
+ const nodes=[],gains=[],frames=new Map();let frameId=0
+ const param=()=>({value:0,events:[],setValueAtTime(v,t){this.events.push([v,t]);this.value=v},linearRampToValueAtTime(v,t){this.events.push([v,t])},exponentialRampToValueAtTime(v,t){this.events.push([v,t])},cancelScheduledValues(){},setTargetAtTime(v,t){this.events.push([v,t]);this.value=v}})
+ const ctx={state,currentTime:0,destination:{},addEventListener(){},createGain(){const g={gain:param(),connect(){},disconnect(){}};gains.push(g);return g},createPeriodicWave(){return {}},createOscillator(){const o={frequency:param(),stops:[],connect(){},disconnect(){},setPeriodicWave(){},start(t){this.started=t},stop(t){this.stops.push(t)}};nodes.push(o);return o}}
+ const env={createContext:()=>ctx,requestFrame(fn){const id=++frameId;frames.set(id,fn);return id},cancelFrame(id){frames.delete(id)}}
+ const advance=time=>{ctx.currentTime=time;const batch=[...frames.values()];frames.clear();batch.forEach(fn=>fn())}
+ return {ctx,env,nodes,gains,frames,advance}
+}
+test('Audio scheduling follows the audio clock, caps gain and cancels all future notes',async()=>{
+ const f=fakeAudio(),states=[],frames=[]
+ const audio=player(v=>states.push(v),v=>frames.push(v),f.env)
+ audio.setVolume(500)
+ await audio.startPlan({primary:modes[0],secondary:modes[1],mode:'together',tonic:0},{tempo:120,instrument:'piano',drone:true})
+ assert.equal(f.nodes.length,17)
+ assert.equal(f.gains[0].gain.value,.35)
+ assert.ok(f.gains.slice(1).every(g=>g.gain.events.every(([v])=>v<=.23)))
+ assert.equal(f.nodes[0].frequency.events[0][0],frequencies(modes[0],0)[0])
+ f.advance(.05);assert.equal(frames.at(-1).length,2)
+ f.advance(.49);assert.equal(frames.at(-1).length,0)
+ f.advance(.55);assert.equal(frames.at(-1)[0].index,1)
+ audio.setVolume(-50);assert.equal(f.gains[0].gain.value,0)
+ audio.stop();assert.equal(states.at(-1),false);assert.equal(frames.at(-1).length,0)
+ assert.equal(f.frames.size,0);assert.ok(f.nodes.every(n=>n.stops.at(-1)<=.58))
+})
+test('A pending audio resume cannot restart playback after stop or replacement',async()=>{
+ const f=fakeAudio('suspended');let release
+ f.ctx.resume=()=>new Promise(resolve=>{release=()=>{f.ctx.state='running';resolve()}})
+ const states=[],audio=player(v=>states.push(v),()=>{},f.env)
+ const pending=audio.startPlan({primary:modes[0]})
+ audio.stop();release();await pending
+ assert.equal(f.nodes.length,0);assert.equal(f.frames.size,0);assert.equal(states.at(-1),false)
+ await audio.startPlan({primary:modes[1]})
+ assert.equal(f.nodes.length,8);audio.stop()
+})
+test('Loop playback cannot schedule unbounded future audio',async()=>{
+ const f=fakeAudio(),audio=player(()=>{},()=>{},f.env)
+ await audio.startPlan({primary:modes[0]},{loop:true,tempo:120})
+ assert.equal(f.nodes.length,8)
+ f.advance(4.1);assert.equal(f.nodes.length,16)
+ f.advance(601);assert.equal(f.nodes.length,16);assert.equal(f.frames.size,0)
+})
