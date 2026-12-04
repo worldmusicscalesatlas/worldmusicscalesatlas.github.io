@@ -6,6 +6,7 @@ import {positions,fmt,signed} from './theory.js'
 import {wheel,notation,rotateTonic,rotateModel,tonicName} from './wheel.js?v=batch02'
 import {mountGlobe} from './globe.js?v=startup-rotation'
 import {playableRegions} from './coverage.js?v=playable-only'
+import {renderAnalysis} from './analysis-panel.js?v=analysis-1'
 const by=id=>document.getElementById(id)
 const query=new URLSearchParams(location.search)
 const response=await fetch(new URL('./catalog.json',import.meta.url))
@@ -101,9 +102,13 @@ function render(){
   by('legend-secondary-name').textContent=other.name
   by('legend-hint').textContent=rings?'The highlighted circle in each icon identifies its ring. Ring colors represent interval sizes.':'The highlighted bar identifies its row. Colors represent interval sizes.'
  }
+ by('quant-analysis').hidden=!other
+ if(other)by('analysis-content').innerHTML=renderAnalysis(m,other,name,Number(by('analysis-penalty').value))
+ else {by('quant-analysis').open=false;by('analysis-content').replaceChildren()}
  by('inspection').textContent=other?'Select an interval to inspect its nearest pitch in the other scale.':''
 
 }
+by('analysis-penalty').onchange=()=>render()
 by('model').onchange=e=>{const m=lookup(e.target.value);if(m)openScale(m)}
 by('region').onchange=e=>{if(e.target.value)chooseRegion(e.target.value,true)}
 by('return').onclick=()=>chooseRegion(region,true,false)

@@ -21,7 +21,9 @@ The public catalog contains 393 documented tuning models across 65 geographical 
 - Source-linked reference pages with model-specific evidence and interpretation notes.
 - Responsive desktop and mobile interface, with home-screen installation and offline support for core application assets.
 
-- [Scale explorer and methodology](https://worldmusicscalesatlas.github.io/explore.html): global search, faceted filters, ordered pitch-distance matching and live structural validation.
+- [Scale explorer and methodology](https://worldmusicscalesatlas.github.io/explore.html): global search, faceted filters, ordered pitch-distance matching and live structural validation, with mobile-friendly result cards and evidence summaries.
+
+- Expandable quantitative comparison: shared-axis pitch positions, alignment distance, tolerance-based overlap and equal-count degree deviations.
 
 ## Research methodology
 

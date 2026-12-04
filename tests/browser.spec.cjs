@@ -42,3 +42,31 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
   await expect(page.locator('#legend-secondary-role')).toContainText('Lower row');
  });
 }
+
+for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:640}]) {
+ test('Responsive research explorer and analysis '+viewport.width, async ({page})=>{
+  await page.setViewportSize(viewport);
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('http://127.0.0.1:4173/explore.html');
+  await expect(page.locator('#catalog-stats')).toBeVisible();
+  await page.locator('#search').fill('Gong China');
+  await expect(page.locator('#results .model-card').first()).toBeVisible();
+  await page.locator('#advanced-filters summary').click();
+  await page.locator('#count-filter').selectOption('5');
+  await page.locator('#results .model-card button').first().click();
+  await expect(page.locator('#matches .match-card').first()).toBeVisible();
+  await expect(page.locator('#validation-stats')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02');
+  await page.locator('#quant-analysis summary').click();
+  await expect(page.locator('#analysis-content')).toContainText('14.29¢');
+  await expect(page.locator('#analysis-content')).toContainText('55.56%');
+  await expect(page.locator('.deviation-row')).toHaveCount(7);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.goto('http://127.0.0.1:4173/?model=CN-01&comparison=GR-A01');
+  await page.locator('#quant-analysis summary').click();
+  await expect(page.locator('#analysis-content')).toContainText('mixed open/closed spans');
+  await expect(page.locator('.pitch-track-row')).toHaveCount(2);
+  expect(errors).toEqual([]);
+ });
+}

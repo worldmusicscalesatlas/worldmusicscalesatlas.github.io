@@ -272,3 +272,19 @@ test('Explorer search combines region, pitch count, local script and evidence fi
  assert.ok(filterModels(all,{span:'open'}).every(m=>!m.circle_ready))
  assert.equal(filterModels(all,{query:'no-such-model-1234567'}).length,0)
 })
+
+import {comparisonStats} from './research.js'
+test('Quantitative analysis distinguishes overlap, degree deviations and alignment',()=>{
+ const a=modes[0],b={...a,intervals_cents:[200,150,150,200,200,150,150]}
+ const s=comparisonStats(a,b)
+ assert.deepEqual(s.deviations,[0,0,-50,0,0,0,-50])
+ assert.equal(s.shared,5);assert.equal(s.max,50)
+ assert.ok(Math.abs(s.overlap-500/9)<1e-10)
+ assert.ok(Math.abs(s.mean-100/7)<1e-10)
+ assert.equal(s.distance,pitchDistance(a,b))
+ const unequal=catalog.scales.find(m=>m.circle_ready&&m.notes_count!==7)
+ assert.equal(comparisonStats(a,unequal).deviations,null)
+ const mixed=comparisonStats(a,catalog.scales.find(m=>!m.circle_ready))
+ assert.equal(mixed.distance,null);assert.equal(mixed.overlap,null);assert.equal(mixed.deviations,null)
+ for(const m of [...catalog.scales,...modes]){const r=comparisonStats(m,m);assert.equal(r.distance,0);assert.equal(r.overlap,100);assert.equal(r.max,0)}
+})
