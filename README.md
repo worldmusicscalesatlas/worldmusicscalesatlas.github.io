@@ -21,6 +21,8 @@ The public catalog contains 393 documented tuning models across 65 geographical 
 - Source-linked reference pages with model-specific evidence and interpretation notes.
 - Responsive desktop and mobile interface, with home-screen installation and offline support for core application assets.
 
+- [Scale explorer and methodology](https://worldmusicscalesatlas.github.io/explore.html): global search, faceted filters, ordered pitch-distance matching and live structural validation.
+
 ## Research methodology
 
 The Atlas distinguishes theoretical modal structures, nominal instrument tunings, measured pitch inventories and secondary-source representations. Measured spans are preserved without imposing artificial octave closure. The first pitch is treated as a playback reference where a musical tonic is not established by the evidence.

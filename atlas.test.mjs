@@ -242,3 +242,33 @@ test('Batches 39–45 preserve priority-region theoretical and nominal inventori
  const am=catalog.scales.find(m=>m.id==='B42-AM-CONJUNCT');assert.equal(am.circle_ready,false);assert.equal(am.reported_span_cents,1500);assert.equal(am.notes_count,10);
  const nai=catalog.scales.find(m=>m.id==='B43-RO-NAI-20');assert.equal(nai.notes_count,20);assert.equal(nai.source_pitch_midi.length,20);
 });
+
+import {pitches as researchPitches,distance as pitchDistance,rankMatches,filterModels,validateCatalog} from './research.js'
+test('Research explorer validates the full catalog without claiming source verification',()=>{
+ const report=validateCatalog(catalog,modes)
+ assert.equal(report.total,400)
+ assert.deepEqual(report.issues,[])
+ const altered={...catalog,scales:catalog.scales.map((m,i)=>i===0?{...m,intervals_cents:[-1,...m.intervals_cents.slice(1)]}:m)}
+ assert.ok(validateCatalog(altered,modes).invalid.includes(catalog.scales[0].id))
+})
+test('Ordered pitch distance is symmetric, reference aligned and span aware',()=>{
+ const ionian=modes[0],rast={...ionian,id:'test-rast',intervals_cents:[200,150,150,200,200,150,150]}
+ assert.equal(pitchDistance(ionian,ionian),0)
+ assert.ok(Math.abs(pitchDistance(ionian,rast)-100/7)<1e-10)
+ assert.equal(pitchDistance(ionian,rast),pitchDistance(rast,ionian))
+ const open=catalog.scales.find(m=>!m.circle_ready)
+ assert.equal(pitchDistance(ionian,open),null)
+ assert.equal(researchPitches(open).length,open.notes_count)
+ assert.equal(researchPitches(ionian).length,7)
+ for(const m of [...catalog.scales,...modes])assert.equal(pitchDistance(m,m),0)
+ const ranked=rankMatches(ionian,[...catalog.scales,...modes])
+ assert.ok(ranked.every((x,i)=>x.model.id!==ionian.id&&x.model.circle_ready&&(i===0||x.distance>=ranked[i-1].distance)))
+})
+test('Explorer search combines region, pitch count, local script and evidence filters',()=>{
+ const all=[...catalog.scales,...modes]
+ assert.ok(filterModels(all,{query:'宫'}).some(m=>m.id==='CN-01'))
+ assert.ok(filterModels(all,{query:'Gong China',region:'china',count:5}).some(m=>m.id==='CN-01'))
+ assert.equal(filterModels(all,{region:'western',count:7,tuning:'Built-in 12-TET',micro:'equal'}).length,7)
+ assert.ok(filterModels(all,{span:'open'}).every(m=>!m.circle_ready))
+ assert.equal(filterModels(all,{query:'no-such-model-1234567'}).length,0)
+})
