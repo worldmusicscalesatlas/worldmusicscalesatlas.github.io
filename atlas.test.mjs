@@ -561,3 +561,43 @@ test('Evidence audit distinguishes frequency calculation checks from source revi
  assert.ok(a.pending.length>0);assert.ok(a.database.length>0)
  for(const row of a.database){const m=catalog.scales.find(x=>x.id===row.model_id);assert.equal(row.result,JSON.stringify(row.intervals_cents)===JSON.stringify(m.intervals_cents)?'Exact database row match':'Review required')}
 })
+
+import {documentFor,validateDocument,exportScale,importScale,referenceAfterRemoval,readLibrary,writeLibrary,modelFromDocument} from './scale-io.js'
+import {referenceCandidates,correctFrequency} from './workbench-core.js'
+import {rankReferenceCandidates} from './research.js'
+test('Tuning files round-trip numerical positions and preserve open-span classification',()=>{
+ const m=customModel([0,200,351.25,500,700,900,1050]),doc=documentFor(m,{tonic:2.5,spelling:'Flats',readings:[440,550],referenceIndex:1,measurement:{octave:true,tolerance:8,offset:1.2}})
+ assert.deepEqual(importScale(exportScale(doc,'json'),'json'),doc)
+ for(const format of ['csv','scl'])assert.deepEqual(importScale(exportScale(doc,format),format).positions,doc.positions)
+ const open=documentFor(customModel([0,500,700,1200],{octave:false}))
+ assert.equal(importScale(exportScale(open,'csv'),'csv').octave,false);assert.throws(()=>exportScale(open,'scl'),/octave/)
+ const ratio=importScale('! Example\nRatios\n3\n5/4\n3/2\n2/1\n','scl')
+ assert.ok(Math.abs(ratio.positions[1]-1200*Math.log2(1.25))<1e-8)
+ assert.throws(()=>importScale('Bad\n2\n700.0\n3/1','scl'),/Non-octave/)
+ assert.throws(()=>validateDocument({...doc,positions:[0,200,100]}),/increase/)
+ assert.throws(()=>importScale('position_cents,octave_repeating\n0,true\n100,false','csv'),/mixed/)
+ const storage=new Map(),api={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
+ writeLibrary(api,{draft:doc,saved:[{id:'one',doc}]});assert.deepEqual(readLibrary(api).draft,doc)
+})
+test('Deleting measurements retains the selected reference or explicitly invalidates it',()=>{
+ assert.equal(referenceAfterRemoval(2,0,3),1);assert.equal(referenceAfterRemoval(2,2,3),-1);assert.equal(referenceAfterRemoval(0,2,3),0)
+ const a=measuredPositions([440,550,660],{octave:true}),b=measuredPositions([440,550,660].map(h=>correctFrequency(h,15)),{octave:true})
+ assert.deepEqual(a.values,b.values)
+})
+test('Alternative reference search returns rotations without mutating input or asserting tonic',()=>{
+ const m=customModel([0,200,400,500,700,900,1100]),candidates=referenceCandidates(m),r=rankReferenceCandidates(candidates,[modes[0],modes[1]])
+ assert.equal(candidates.length,7);assert.equal(r.length,2);assert.ok(r.every(x=>x.distance<1e-8))
+ assert.deepEqual(m.intervals_cents,[200,200,100,200,200,200,100])
+ assert.equal(referenceCandidates(customModel([0,500,1100],{octave:false})).length,1)
+})
+test('Pitch detector covers upper and lower boundaries at common sample rates',()=>{
+ for(const rate of [44100,48000])for(const hz of [65,100,440,1000,1900,1990,2000]){
+  const frame=Float32Array.from({length:4096},(_,i)=>.3*Math.sin(2*Math.PI*hz*i/rate))
+  const p=estimatePitch(frame,rate);assert.ok(p,rate+' '+hz);assert.ok(Math.abs(centsBetween(p.hz,hz))<2)
+ }
+})
+test('Oceania expansion retains raw pinned database values without invented octave closure',()=>{
+ const ledger=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
+ const entries=catalog.scales.filter(m=>m.id.startsWith('B48-DM-'));assert.equal(entries.length,11)
+ for(const m of entries){const record=ledger.database_checks.find(r=>r.model_id===m.id);assert.equal(record.result,'Exact database row match');assert.deepEqual(record.intervals_cents,m.intervals_cents);assert.equal(m.circle_ready,false);assert.match(m.audit_status,/pending/)}
+})
