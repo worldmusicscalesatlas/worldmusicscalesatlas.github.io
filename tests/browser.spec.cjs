@@ -559,7 +559,7 @@ test('Core app is recoverable offline after service worker installation',async({
 test('Capture representative responsive screenshots',async({page},testInfo)=>{
  for(const [width,height] of [[1440,900],[390,844]])for(const scheme of ['light','dark']){
   await page.setViewportSize({width,height});await page.emulateMedia({colorScheme:scheme})
-  for(const path of ['?model=mode-ionian','explore.html','network.html','workbench.html','sources.html','lab.html']){
+  for(const path of ['?model=mode-ionian','explore.html','network.html','workbench.html','sources.html']){
    await page.goto('http://127.0.0.1:4173/'+path)
    if(path.startsWith('?'))await page.locator('#micro-keyboard > summary').click()
    await page.screenshot({path:testInfo.outputPath(width+'-'+scheme+'-'+(path.startsWith('?')?'instrument':path.replace('.html',''))+'.png'),animations:'disabled'})
@@ -583,69 +583,23 @@ async function expectNoOverflow(page){
  expect(diagnostic.scroll,JSON.stringify(diagnostic)).toBeLessThanOrEqual(diagnostic.width+1)
 }
 
-for(const width of [320,390,1440])test('Research laboratory statistics, matrix and comparison at '+width,async({page})=>{
+for(const width of [320,390,1440])test('Retired laboratory is absent and core navigation remains at '+width,async({page})=>{
  await page.setViewportSize({width,height:900})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
- await page.goto('http://127.0.0.1:4173/lab.html')
- await expect(page.locator('#stat-metrics')).toContainText('413')
- await expect(page.locator('#stat-metrics')).toContainText('326')
- await expect(page.locator('#pca-plot svg')).toBeVisible()
- await page.locator('#stat-weight').selectOption('signature')
- await page.locator('#matrix-build').click()
- await expect(page.locator('.matrix-cell')).toHaveCount(144)
- await page.locator('.matrix-cell').first().click()
- await page.locator('#matrix-selection button').click()
- await expect(page.locator('#lab-comparison')).toBeVisible()
- await expect(page.locator('#edo-results')).toContainText('collisions')
- await expect(page.locator('#ratio-results table')).toBeVisible()
- await page.locator('#compare-a').selectOption('mode-ionian');await page.locator('#compare-b').selectOption('mode-dorian')
- await page.locator('#compare-run').click()
- await expect(page.locator('#compare-rotation')).toContainText('best primary rotation 0¢')
- await page.locator('[data-lab="evidence"]').click()
- await expect(page.locator('#lab-review .source-card')).toHaveCount(27)
- await expect(page.locator('#lab-evidence-metrics')).toContainText('197')
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ await page.goto('http://127.0.0.1:4173/')
+ await expect(page.locator('.atlas-research-actions a')).toHaveText(['Search','Similarity','Network','Create'])
+ await expect(page.locator('a[href*="lab.html"]')).toHaveCount(0)
+ await expect(page.locator('#earth')).toBeVisible()
+ await expectNoOverflow(page)
+ await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
+ await expect(page.locator('#play')).toBeVisible()
+ await page.locator('#compare').click()
+ await expect(page.locator('#compare-panel')).toBeVisible()
+ await expect(page.locator('#advanced-lab-link')).toHaveCount(0)
+ await page.goto('http://127.0.0.1:4173/lab.html#audio')
+ await expect(page).toHaveURL('http://127.0.0.1:4173/')
+ await expect(page.locator('#earth')).toBeVisible()
  expect(errors).toEqual([])
-})
-test('Local WAV analysis, pitch clusters, matching and cancellation',async({page})=>{
- const rate=24000,n=rate*3,buffer=Buffer.alloc(44+2*n),tones=[440,550,660]
- buffer.write('RIFF',0);buffer.writeUInt32LE(36+2*n,4);buffer.write('WAVEfmt ',8);buffer.writeUInt32LE(16,16);buffer.writeUInt16LE(1,20);buffer.writeUInt16LE(1,22);buffer.writeUInt32LE(rate,24);buffer.writeUInt32LE(rate*2,28);buffer.writeUInt16LE(2,32);buffer.writeUInt16LE(16,34);buffer.write('data',36);buffer.writeUInt32LE(2*n,40)
- for(let i=0;i<n;i++)buffer.writeInt16LE(Math.round(10000*Math.sin(2*Math.PI*tones[Math.floor(i/rate)]*(i%rate)/rate)),44+2*i)
- await page.goto('http://127.0.0.1:4173/lab.html#audio')
- await page.locator('#audio-file').setInputFiles({name:'synthetic.wav',mimeType:'audio/wav',buffer})
- await expect(page.locator('#audio-run')).toBeEnabled()
- await page.locator('#audio-run').click()
- await expect(page.locator('#audio-clusters .audio-cluster')).toHaveCount(3,{timeout:20000})
- await expect(page.locator('#audio-status')).toContainText('3 stable segments')
- await page.locator('#audio-identify').click()
- await expect(page.locator('#audio-matches tbody tr')).toHaveCount(10)
- await page.locator('#audio-compare').click()
- await expect(page.locator('#compare-status')).toContainText('Measured pitch collection')
- await page.locator('[data-lab="audio"]').click()
- await page.locator('#audio-cancel').click()
- await expect(page.locator('#audio-results')).toBeHidden()
- await expect(page.locator('#audio-file')).toHaveValue('')
-})
-test('Recording longer than one minute is accepted and a later excerpt is analyzed',async({page})=>{
- const rate=8000,n=rate*65,buffer=Buffer.alloc(44+2*n),tones=[220,330,440]
- buffer.write('RIFF',0);buffer.writeUInt32LE(36+2*n,4);buffer.write('WAVEfmt ',8);buffer.writeUInt32LE(16,16);buffer.writeUInt16LE(1,20);buffer.writeUInt16LE(1,22);buffer.writeUInt32LE(rate,24);buffer.writeUInt32LE(rate*2,28);buffer.writeUInt16LE(2,32);buffer.writeUInt16LE(16,34);buffer.write('data',36);buffer.writeUInt32LE(2*n,40)
- for(let i=62*rate;i<n;i++)buffer.writeInt16LE(Math.round(10000*Math.sin(2*Math.PI*tones[Math.floor(i/rate)-62]*(i%rate)/rate)),44+2*i)
- await page.goto('http://127.0.0.1:4173/lab.html#audio')
- await page.locator('#audio-file').setInputFiles({name:'long-recording.wav',mimeType:'audio/wav',buffer})
- await expect(page.locator('#audio-run')).toBeEnabled()
- await expect(page.locator('#audio-status')).toContainText('Entire recording selected')
- await page.locator('#audio-start').fill('66');await expect(page.locator('#audio-run')).toBeDisabled()
- await page.locator('#audio-start').fill('62');await expect(page.locator('#audio-run')).toBeEnabled()
- await page.locator('#audio-run').click()
- await expect(page.locator('#audio-clusters .audio-cluster')).toHaveCount(3,{timeout:20000})
- await expect(page.locator('#audio-status')).toContainText('62–65 s')
- await page.locator('#audio-full').click()
- await expect(page.locator('#audio-results')).toBeHidden();await expect(page.locator('#audio-start')).toHaveValue('0')
-})
-test('Research statistics CSV includes filter and weight settings',async({page})=>{
- await page.goto('http://127.0.0.1:4173/lab.html')
- await expect(page.locator('#stat-metrics')).toContainText('413')
- const download=page.waitForEvent('download');await page.locator('#stat-export').click();expect((await download).suggestedFilename()).toBe('atlas-statistics.csv')
 })
 
 test('Invalid tuning links cannot overwrite an existing local draft',async({page})=>{
@@ -688,7 +642,7 @@ test('Public licence, privacy notice and source review remain accessible on phon
  await expectNoOverflow(page)
 })
 
-test('Capture instrument and research states for visual inspection',async({page},testInfo)=>{
+test('Capture instrument and network states for visual inspection',async({page},testInfo)=>{
  for(const [width,height] of [[1440,900],[390,844]]){
   await page.setViewportSize({width,height})
   await page.emulateMedia({colorScheme:'light'})
@@ -703,13 +657,6 @@ test('Capture instrument and research states for visual inspection',async({page}
   await expect(page.locator('#network-status')).toContainText('420')
   await page.locator('.network-map-heading').first().scrollIntoViewIfNeeded()
   await page.screenshot({path:testInfo.outputPath(width+'-network-map.png'),animations:'disabled'})
-  await page.goto('http://127.0.0.1:4173/lab.html#comparison')
-  await page.locator('#compare-run').click()
-  await expect(page.locator('#edo-results')).toContainText('collisions')
-  await page.screenshot({path:testInfo.outputPath(width+'-comparison.png'),animations:'disabled'})
-  await page.locator('[data-lab="statistics"]').click()
-  await page.locator('#stat-hist').scrollIntoViewIfNeeded()
-  await page.screenshot({path:testInfo.outputPath(width+'-statistics.png'),animations:'disabled'})
   await expectNoOverflow(page)
  }
 })
