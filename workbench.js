@@ -269,6 +269,13 @@ if(shared!==null){
 }
 ready=true
 if((shared===null&&!params.has('model'))||restoredShare)persist()
+// Same-document fragment navigation must also work without a page reload.
+window.addEventListener('hashchange',()=>{
+ const raw=shareInput(location.href);if(raw===null)return
+ try{if(raw.length>8192)throw Error('Share link too large');restore({...JSON.parse(raw),readings:[],referenceIndex:0,measurement:null});status('library-status','Shared scale opened.')}
+ catch(e){status('library-status','Invalid share link: '+e.message+'. Previous local draft retained.',true)}
+ history.replaceState(null,'',location.pathname)
+})
 fetch('catalog.json').then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()}).then(c=>{
  const report=validateCatalog(c,modes),invalid=new Set(report.invalid);all=[...c.scales,...modes].filter(m=>!invalid.has(m.id));regions=c.regions;catalogLoaded=true
  const seed=shared===null&&all.find(m=>m.id===params.get('model'))
