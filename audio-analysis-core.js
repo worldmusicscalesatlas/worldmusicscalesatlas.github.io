@@ -1,14 +1,39 @@
 import {estimatePitch,centsBetween,median,stablePitch,measuredPositions} from './workbench-core.js'
 // Offline monophonic analysis. Time windows are explicitly sampled, not an exact transcription.
-export function analyzeFrames(samples,rate,{hop=.1,onProgress=()=>{}}={}){
- if(!Number.isFinite(rate)||rate<8000||rate>192000||samples.length/rate>60.01||samples.length/rate<.3)throw Error('Use 0.3–60 seconds of decoded audio.')
- const size=Math.round(rate*.093),stride=Math.round(rate*hop),frames=[]
+function* frameIterator(samples,rate,hop){
+ if(!Number.isFinite(rate)||rate<8000||rate>192000||samples.length/rate>60.01||samples.length/rate<.3)throw Error('Use 0.3–60 seconds of decoded audio at 8–192 kHz.')
+ if(!Number.isFinite(hop)||hop<=0||Math.round(rate*hop)<1)throw Error('Invalid analysis hop.')
+ const size=Math.round(rate*.093),stride=Math.round(rate*hop)
  for(let i=0;i+size<=samples.length;i+=stride){
   const p=estimatePitch(samples.subarray(i,i+size),rate)
-  frames.push({time:(i+size/2)/rate,hz:p?.hz??null,periodicity:p?.periodicity??0})
-  if(frames.length%10===0)onProgress((i+size)/samples.length)
+  yield {frame:{time:(i+size/2)/rate,hz:p?.hz??null,periodicity:p?.periodicity??0},progress:(i+size)/samples.length}
+ }
+}
+export function analyzeFrames(samples,rate,{hop=.1,onProgress=()=>{}}={}){
+ const frames=[]
+ for(const {frame,progress} of frameIterator(samples,rate,hop)){
+  frames.push(frame)
+  if(frames.length%10===0)onProgress(progress)
  }
  return frames
+}
+// Cooperative fallback for browsers that cannot start a module worker.
+export async function analyzeFramesAsync(samples,rate,{hop=.1,onProgress=()=>{},isCancelled=()=>false,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+ const frames=[]
+ for(const {frame,progress} of frameIterator(samples,rate,hop)){
+  if(isCancelled())return null
+  frames.push(frame)
+  if(frames.length%3===0){onProgress(progress);await yieldControl();if(isCancelled())return null}
+ }
+ return isCancelled()?null:frames
+}
+// A small, original PCM WAV fixture exercises the same decoding path as uploads.
+export function exampleAudioWav(){
+ const rate=16000,tones=[440,550,660],count=rate*tones.length,buffer=new ArrayBuffer(44+2*count),v=new DataView(buffer)
+ const ascii=(offset,str)=>{for(let i=0;i<str.length;i++)v.setUint8(offset+i,str.charCodeAt(i))}
+ ascii(0,'RIFF');v.setUint32(4,36+2*count,true);ascii(8,'WAVE');ascii(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ascii(36,'data');v.setUint32(40,2*count,true)
+ for(let i=0;i<count;i++){const t=(i%rate)/rate,env=Math.min(1,t/.02,(1-t)/.02),x=.3*env*Math.sin(2*Math.PI*tones[Math.floor(i/rate)]*t);v.setInt16(44+2*i,Math.round(32767*x),true)}
+ return buffer
 }
 export function stableSegments(frames,{minFrames=3,maxSpread=15}={}){
  const out=[];let run=[]
