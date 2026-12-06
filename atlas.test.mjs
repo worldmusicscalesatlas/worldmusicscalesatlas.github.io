@@ -603,7 +603,7 @@ test('Oceania expansion retains raw pinned database values without invented octa
 })
 
 import {catalogStats,edoFit,edoRanking,ratioFit,pairAnalysis,sensitivity,distanceGrid,averageLinkage,pitchPCA} from './lab-core.js'
-import {analyzeFrames,stableSegments,pitchClusters,audioModel} from './audio-analysis-core.js'
+import {analyzeFrames,stableSegments,pitchClusters,audioModel,analyzeFramesAsync,exampleAudioWav} from './audio-analysis-core.js'
 test('Catalog statistics weight every record, exact signature or geographic anchor explicitly',()=>{
  const s=catalogStats(catalog.scales),u=catalogStats(catalog.scales,{weight:'signature'}),g=catalogStats(catalog.scales,{weight:'region'})
  assert.equal(s.records,413);assert.equal(s.unique,326);assert.equal(s.locations,66)
@@ -702,4 +702,19 @@ test('All catalog keyboard pitches are finite and preserve the source interval s
   for(let i=0;i<expected.length;i++)assert.ok(Math.abs(keys[i].cents-expected[i])<1e-8,model.id)
   assert.ok(keys.every(k=>Number.isFinite(k.hz)&&k.hz>0&&typeof k.note==='string'&&!/undefined|NaN/.test(k.note)),model.id)
  }
+})
+
+test('Low-rate recording and compatibility analysis recover the same stable notes',async()=>{
+ const rate=8000,tones=[220,330,440],samples=Float32Array.from({length:rate*3},(_,i)=>.3*Math.sin(2*Math.PI*tones[Math.floor(i/rate)]*(i%rate)/rate))
+ const frames=analyzeFrames(samples,rate),groups=pitchClusters(stableSegments(frames))
+ assert.equal(groups.length,3);groups.forEach((g,i)=>assert.ok(Math.abs(centsBetween(g.hz,tones[i]))<5))
+ assert.deepEqual(await analyzeFramesAsync(samples,rate,{yieldControl:async()=>{}}),frames)
+ let cancelled=false;assert.equal(await analyzeFramesAsync(samples,rate,{yieldControl:async()=>{cancelled=true},isCancelled:()=>cancelled}),null)
+})
+test('Built-in example is a valid PCM WAV containing three known pitches',()=>{
+ const buffer=exampleAudioWav(),view=new DataView(buffer),rate=view.getUint32(24,true)
+ assert.equal(view.getUint32(0,false),0x52494646);assert.equal(view.getUint32(8,false),0x57415645);assert.equal(view.getUint16(20,true),1);assert.equal(view.getUint16(22,true),1);assert.equal(view.getUint16(34,true),16);assert.equal(view.getUint32(40,true),buffer.byteLength-44)
+ const samples=Float32Array.from({length:(buffer.byteLength-44)/2},(_,i)=>view.getInt16(44+2*i,true)/32768)
+ const groups=pitchClusters(stableSegments(analyzeFrames(samples,rate)))
+ assert.equal(groups.length,3);groups.forEach((g,i)=>assert.ok(Math.abs(centsBetween(g.hz,[440,550,660][i]))<3))
 })
