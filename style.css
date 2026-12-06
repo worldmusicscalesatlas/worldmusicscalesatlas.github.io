@@ -412,6 +412,3 @@ details:not([open])>:not(summary){display:none}
  .network-reference{margin:.45rem 0 .65rem}
 }
 
-/* Five equal entry points on wide screens; retain touch-sized controls on phones. */
-.atlas-research-actions{grid-template-columns:repeat(5,minmax(0,1fr));width:min(710px,calc(100% - 24px))}
-@media(max-width:650px){.atlas-research-actions{grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,calc(100% - 16px))}.atlas-research-actions .atlas-lab-action{grid-column:1/-1}}
