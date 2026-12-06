@@ -27,7 +27,7 @@ async function init(){
  const models=[...catalog.scales,...modes].filter(m=>!invalid.has(m.id)),labels=Object.fromEntries([...catalog.regions.map(r=>[r.id,r.label]),['western','Western diatonic modes']])
  const matrix=distanceMatrix(models),all=matrix.models,state=parseNetworkState(new URLSearchParams(location.search))
  let anchor=all.find(m=>m.id===state.model)||all.find(m=>m.id==='AF-01')||all[0],selected=all.find(m=>m.id===state.match)||null
- let threshold=state.threshold,limit=state.limit,view=state.view,grouping=state.group,world=false,focusLocation=null,groups=[],groupBy=new Map(),clusterPage=0
+ let threshold=state.threshold,limit=state.limit,view=state.view,grouping=state.group,world=false,focusLocation=null,sheetExpanded=true,groups=[],groupBy=new Map(),clusterPage=0
  const region=m=>m.location||labels[m.geo_id]||m.region||'Unspecified'
  const opts=(id,pairs,placeholder)=>by(id).replaceChildren(...(placeholder?[new Option(placeholder,'')]:[]),...pairs.map(([v,t])=>new Option(t,v)))
  const modelURL=m=>'./?model='+encodeURIComponent(m.id)
@@ -91,7 +91,7 @@ async function init(){
   details.append(...rows);p.append(details,el('small',m.tuning_model||'Built-in 12-TET'),el('small',m.audit_status||'Built-in theoretical reference'))
   return p
  }
- function selectMatch(m,scroll=false){audio.stop();selected=m;focusLocation=null;draw();if(scroll)by('network-selection').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+ function selectMatch(m,scroll=false){audio.stop();selected=m;sheetExpanded=true;focusLocation=null;draw();if(scroll)by('network-selection').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
  function draw(){
   const filtered=filterModels(all,{region:by('network-region').value,count:by('network-count').value,micro:by('network-micro').value})
   const eligible=new Set(filtered.filter(m=>!by('network-cross').checked||m.geo_id!==anchor.geo_id).map(m=>m.id))
@@ -102,7 +102,7 @@ async function init(){
   const closest=matches[0]
   by('network-summary').textContent=closest?anchor.name+': showing '+matches.length+' of '+g.total+' matches in '+locations.size+' catalog region'+(locations.size===1?'':'s')+'. Closest shown: '+closest.model.name+' ('+region(closest.model)+', '+fmt(closest.distance)+'¢). '+(same+near?(same+near)+' shown '+(same+near===1?'match is':'matches are')+' identical or near-identical by the display bands.':'') : anchor.name+': no matches at this distance. Try a different scale or widen the maximum distance in Advanced research options.'
   const compatible=all.filter(m=>m.id!==anchor.id&&m.circle_ready===anchor.circle_ready),filteredCount=compatible.filter(m=>!eligible.has(m.id)).length,beyond=compatible.filter(m=>eligible.has(m.id)&&lookupDistance(matrix,anchor.id,m.id)>threshold).length
-  by('network-status').textContent=all.length+' models in the catalog'
+  by('network-status').textContent=all.length+' valid pitch models'+(invalid.size?' · '+invalid.size+' invalid models excluded':'')
   by('network-reference').replaceChildren(box('selected-head',el('small','Selected scale · '+anchor.notes_count+' pitches'),el('strong',anchor.name),el('small',region(anchor))),listenButton(anchor),link('Open atlas',modelURL(anchor),'network-action'))
   for(const v of ['map','list','compare','clusters'])by('view-'+v).setAttribute('aria-pressed',String(view===v))
   by('network-map-area').hidden=view!=='map'
@@ -133,7 +133,7 @@ async function init(){
    node.append(svg('circle',{cx:p.mx,cy:p.my,r:26,class:'marker-hit'}),svg('circle',{cx:p.mx,cy:p.my,r:radius+5,class:'node-halo'}),svg('circle',{cx:p.mx,cy:p.my,r:radius,class:ref?'map-ref-dot':'map-match-dot'}))
    const t=svg('text',{x:p.mx,y:p.my});t.textContent=ref?(neighbors.length?'A+'+neighbors.length:'A'):String(neighbors.length);node.append(t)
    const title=svg('title');title.textContent=names+' · '+neighbors.length+' matches'+(neighbors.length?' · closest '+fmt(Math.min(...neighbors.map(n=>n.distance)))+'¢':'');node.append(title)
-   const choose=()=>{audio.stop();selected=neighbors[0]?.model||null;draw();by('network-graph').querySelector('[data-node="'+CSS.escape(p.key)+'"]')?.focus({preventScroll:true})}
+   const choose=()=>{audio.stop();selected=neighbors[0]?.model||null;sheetExpanded=true;draw();by('network-graph').querySelector('[data-node="'+CSS.escape(p.key)+'"]')?.focus({preventScroll:true})}
    node.addEventListener('click',choose);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});chart.append(node)
   }
   by('network-graph').replaceChildren(chart)
@@ -148,9 +148,17 @@ async function init(){
    const place=box('map-location-matches',el('strong',group?.locations.length>1?'Nearby locations · '+groupMatches.length+' shown matches':'At this location · '+groupMatches.length+' shown matches'))
    if(groupMatches.length>1)place.append(...groupMatches.map(n=>button(n.model.name+' · '+region(n.model)+' · '+fmt(n.distance)+'¢',()=>{audio.stop();selected=n.model;draw()})),playlistButton(groupMatches.map(n=>n.model),'location:'+groupMatches.map(n=>n.model.id).join(',')))
    if(group&&group.locations.length>1)place.append(button('Expand nearby locations on map',()=>{focusLocation=group.locations.map(l=>l.key);world=false;view='map';draw()}))
-   const fullLocation=matches.filter(n=>n.model.geo_id===sel.geo_id)
-   if(fullLocation.length)place.append(button('View all shown from this region',()=>{grouping='location';by('network-group').value=grouping;view='list';draw();by('network-results-area').scrollIntoView({block:'start'})}))
-   by('network-selection').replaceChildren(box('sheet-handle'),head,panel,detail,place)
+   const fullLocation=all.filter(m=>m.id!==anchor.id&&m.geo_id===sel.geo_id&&eligible.has(m.id)&&Number.isFinite(lookupDistance(matrix,anchor.id,m.id))&&lookupDistance(matrix,anchor.id,m.id)<=threshold).map(model=>({model,distance:lookupDistance(matrix,anchor.id,model.id)})).sort((a,b)=>a.distance-b.distance||a.model.id.localeCompare(b.model.id))
+   if(fullLocation.length>1){
+    const locationList=el('details',undefined,'map-location-matches')
+    locationList.append(el('summary','All '+fullLocation.length+' matches in this catalog region'),...fullLocation.map(n=>box('location-entry',el('span',n.model.name+' · '+fmt(n.distance)+'¢'),listenButton(n.model),link('Compare',compareURL(n.model),'network-outline'))))
+    place.append(locationList)
+   }
+   const handle=button(sheetExpanded?'Collapse details':'Expand details',()=>{sheetExpanded=!sheetExpanded;draw()},'sheet-handle');handle.setAttribute('aria-expanded',String(sheetExpanded))
+   let touchY=null
+   handle.addEventListener('pointerdown',e=>{touchY=e.clientY;handle.setPointerCapture?.(e.pointerId)})
+   handle.addEventListener('pointerup',e=>{if(touchY!==null&&Math.abs(e.clientY-touchY)>30){sheetExpanded=e.clientY<touchY;touchY=null;draw()}else touchY=null})
+   by('network-selection').replaceChildren(handle,head,panel,box('sheet-body'+(sheetExpanded?'':' sheet-collapsed'),detail,place))
   }else by('network-selection').replaceChildren(box('selected-head',el('small','Explore a connection'),el('strong','Select a map marker or a match'),el('p','See its location, hear the scale and find out why its pitch positions are similar.')))
   const cards=matches.map(({model:m,distance:d},i)=>{
    const number=el('span',String(i+1),'network-number'),details=box('neighbor-info',el('strong',m.name),el('small',region(m)),el('small',m.tradition||m.variant||m.id),fingerprint(m,Math.max(span(anchor),span(m))))
@@ -179,7 +187,7 @@ async function init(){
  by('network-group').onchange=e=>{grouping=e.target.value;draw()}
  by('network-clear').onclick=()=>{audio.stop();for(const id of ['network-region','network-count','network-micro'])by(id).value='';by('network-cross').checked=false;threshold=20;limit=5;focusLocation=null;by('network-limit').value='5';by('network-threshold').value='20';by('network-threshold-value').value='20¢';recompute();draw()}
  by('network-more').onclick=()=>{limit=limit===5?10:20;by('network-limit').value=String(limit);focusLocation=null;draw()}
- for(const v of ['map','list','compare','clusters'])by('view-'+v).onclick=()=>{view=v;draw()}
+ for(const v of ['map','list','compare','clusters'])by('view-'+v).onclick=()=>{view=v;if(v==='compare')sheetExpanded=true;draw()}
  by('map-world').onclick=()=>{world=true;focusLocation=null;draw()}
  by('map-fit').onclick=()=>{world=false;focusLocation=null;draw()}
  by('network-share').onclick=async()=>{saveState();try{await navigator.clipboard.writeText(location.href);by('share-status').textContent='Discovery link copied.'}catch{by('share-status').replaceChildren(el('span','Copy this discovery link: '));const field=el('input');field.value=location.href;field.readOnly=true;by('share-status').append(field);field.select()}}

@@ -52,20 +52,23 @@ async function init(){
  }
  function search(){page=0;const activeFilters=['region','count','tuning','audit','span','micro'].filter(id=>by(id+'-filter').value).length;by('filter-count').textContent=activeFilters?'('+activeFilters+' active)':'';filtered=filterModels(all,{query:by('search').value,region:by('region-filter').value,count:by('count-filter').value,tuning:by('tuning-filter').value,audit:by('audit-filter').value,span:by('span-filter').value,micro:by('micro-filter').value},labels);renderPage()}
  function setAnchors(){const current=by('anchor').value;const candidates=filterModels(all,{query:by('anchor-search').value},labels);options('anchor',candidates.map(m=>[m.id,modelLabel(m)]),'Choose a reference model');if(candidates.some(m=>m.id===current))by('anchor').value=current;else if(candidates.length===1)by('anchor').value=candidates[0].id}
- function renderMatches(){const anchor=all.find(m=>m.id===by('anchor').value);if(!anchor){by('match-summary').textContent='Select a reference model or choose Find similar in the search results.';by('matches').replaceChildren();return}
+ let matchLimit=20
+ function renderMatches(){const anchor=all.find(m=>m.id===by('anchor').value);if(!anchor){by('matches-more').hidden=true;by('match-summary').textContent='Select a reference model or choose Find similar in the search results.';by('matches').replaceChildren();return}
   const candidates=by('scope').value==='different'?all.filter(m=>m.geo_id!==anchor.geo_id):all
-  const ranked=rankMatches(anchor,candidates,Number(by('penalty').value));by('match-summary').textContent='Showing '+Math.min(20,ranked.length)+' of '+ranked.length+' compatible candidates for '+anchor.name+' ('+(anchor.circle_ready?'octave-closed':'open / non-circular')+').'
-  by('matches').replaceChildren(...ranked.slice(0,20).map(({model:m,distance},i)=>{
+  const ranked=rankMatches(anchor,candidates,Number(by('penalty').value));by('match-summary').textContent='Showing '+Math.min(matchLimit,ranked.length)+' of '+ranked.length+' compatible candidates for '+anchor.name+' ('+(anchor.circle_ready?'octave-closed':'open / non-circular')+').'
+  by('matches').replaceChildren(...ranked.slice(0,matchLimit).map(({model:m,distance},i)=>{
    const score=card('match-score',create('strong',cents(distance)+'¢'),create('small','Alignment distance'));
    const details=card('match-detail',card('match-title',card('rank-number',String(i+1)),card('model-name',modelLink(m))),create('small',[m.variant,m.tradition,m.location].filter(Boolean).join(' · ')),create('small',m.notes_count+' pitches · '+review(m)));
    return card('match-card',details,score,action('Compare','./?model='+encodeURIComponent(anchor.id)+'&comparison='+encodeURIComponent(m.id)))
   }))
+  by('matches-more').hidden=ranked.length<=matchLimit
   if(!ranked.length)by('matches').append(card('empty-state',create('strong','No compatible candidates'),create('p','Try changing the candidate scope.')))
  }
  by('filters').addEventListener('submit',e=>e.preventDefault());by('filters').addEventListener('input',search);by('filters').addEventListener('reset',()=>setTimeout(search,0))
  by('prev').onclick=()=>{page--;renderPage()};by('next').onclick=()=>{page++;renderPage()}
- by('anchor-search').addEventListener('input',()=>{setAnchors();renderMatches()})
- for(const id of ['anchor','penalty','scope'])by(id).addEventListener('change',renderMatches)
+ by('anchor-search').addEventListener('input',()=>{matchLimit=20;setAnchors();renderMatches()})
+ for(const id of ['anchor','penalty','scope'])by(id).addEventListener('change',()=>{matchLimit=20;renderMatches()})
+ by('matches-more').onclick=()=>{matchLimit+=20;renderMatches()}
  if(all.some(m=>m.id===query.get('model')))by('anchor').value=query.get('model')
  search();renderMatches()
  // Targets are initially hidden during catalog loading; restore direct-link navigation

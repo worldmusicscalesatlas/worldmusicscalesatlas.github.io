@@ -410,3 +410,27 @@ test('Network maps documented anchors, groups coincident coordinates and never f
  assert.ok(Math.hypot(p[0].mx-p[1].mx,p[0].my-p[1].my)>=49)
  assert.equal(p[1].x,432);assert.equal(p[1].y,210)
 })
+
+import {fitMap,projectMap,clusterMapMarkers,distanceBand,parseNetworkState} from './network-core.js'
+test('Map extent preserves projection and includes documented anchors',()=>{
+ const points=[{x:430,y:210},{x:440,y:220}]
+ const view=fitMap(points)
+ assert.ok(view.w<720);assert.equal(view.w,2*view.h)
+ for(const point of points){const p=projectMap(point,view);assert.ok(p.x>=0&&p.x<=720&&p.y>=0&&p.y<=360)}
+ assert.deepEqual(fitMap(points,true),{x:0,y:0,w:720,h:360})
+ const groups=clusterMapMarkers([{x:100,y:100,nodes:[{model:{id:'a'}}]},{x:101,y:101,nodes:[{model:{id:'b'}}]},{x:102,y:102,nodes:[{model:{id:'c'}}]}],'a')
+ assert.equal(groups.length,2);assert.equal(groups[0].isRef,true);assert.equal(groups[1].nodes.length,2)
+ assert.equal(groups[1].x,101)
+})
+test('Display bands and share state use bounded reproducible values',()=>{
+ assert.deepEqual([0,1,5,15,30,31].map(distanceBand),['Identical','Near-identical','Very close','Moderately close','Moderately close','Larger distance'])
+ assert.deepEqual(parseNetworkState(new URLSearchParams('model=AF-01&match=AF-03&threshold=999&limit=20&view=list&group=location&cross=1')), {model:'AF-01',match:'AF-03',threshold:100,limit:20,view:'list',group:'location',cross:true,region:'',count:'',micro:''})
+ assert.equal(parseNetworkState(new URLSearchParams('threshold=oops&limit=999')).limit,5)
+ assert.equal(parseNetworkState(new URLSearchParams()).threshold,20)
+})
+test('Location playlist preserves exact frequencies and finishes each scale before the next',()=>{
+ const models=[modes[0],modes[1],catalog.scales[0]]
+ const expected=models.flatMap(m=>{const f=frequencies(m,0);return [...f,...f.slice(0,-1).reverse()]})
+ assert.deepEqual(playbackPlan({mode:'playlist',playlist:models}).map(([p])=>p.hz),expected)
+ assert.throws(()=>playbackPlan({mode:'playlist',playlist:[]}),/Playlist/)
+})
