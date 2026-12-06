@@ -434,3 +434,42 @@ test('Location playlist preserves exact frequencies and finishes each scale befo
  assert.deepEqual(playbackPlan({mode:'playlist',playlist:models}).map(([p])=>p.hz),expected)
  assert.throws(()=>playbackPlan({mode:'playlist',playlist:[]}),/Playlist/)
 })
+
+import {keyboardRows} from './keyboard.js'
+test('Keyboard preserves all 400 pitch models and extends only octave-closed models',()=>{
+ for(const model of [...catalog.scales,...modes]){
+  const p=positions(model.intervals_cents),keys=keyboardRows(model,2.5).flat(),expected=model.circle_ready?[...p.slice(0,-1),...p.map(v=>v+1200)]:p
+  assert.deepEqual(keys.map(k=>k.cents),expected)
+  assert.equal(new Set(keys.map(k=>k.key)).size,keys.length)
+  assert.ok(keys.every(k=>k.key&&Number.isFinite(k.hz)&&!k.note.includes('undefined')))
+  assert.ok(keys.every((k,i)=>Math.abs(k.hz-440*2**((60+2.5-69)/12+expected[i]/1200))<1e-8))
+  if(model.circle_ready){
+   assert.ok(Math.abs(keys.at(-1).hz/keys[0].hz-4)<1e-5)
+   for(let i=0;i<model.intervals_cents.length;i++)assert.ok(Math.abs(keys[i+model.intervals_cents.length].hz/keys[i].hz-2)<1e-10)
+  }
+ }
+})
+test('Keyboard supports independent voices, bounded polyphony, release and automatic cancellation',async()=>{
+ const f=fakeAudio(),frames=[],audio=player(()=>{},()=>{},{...f.env,onManualFrame:frame=>frames.push(frame)})
+ const keys=keyboardRows(modes[0]).flat()
+ await audio.press('a',keys[0]);await audio.press('q',keys[7])
+ assert.equal(f.nodes.length,2);assert.equal(frames.at(-1).length,2)
+ assert.equal(f.nodes[1].frequency.events[0][0],keys[7].hz)
+ await audio.press('a',keys[0]);assert.equal(f.nodes.length,2)
+ for(let i=0;i<6;i++)await audio.press('other'+i,keys[i+1])
+ assert.equal(f.nodes.length,6)
+ audio.release('a');assert.equal(frames.at(-1).length,5)
+ assert.ok(f.nodes[0].stops.at(-1)<.2)
+ audio.releaseKeys();assert.equal(frames.at(-1).length,0)
+ await audio.press('a',keys[0]);await audio.startPlan({primary:modes[0]})
+ assert.equal(frames.at(-1).length,0)
+ audio.stop()
+})
+test('Pending keyboard resume is cancelled when leaving the instrument',async()=>{
+ const f=fakeAudio('suspended');let resume
+ f.ctx.resume=()=>new Promise(resolve=>{resume=()=>{f.ctx.state='running';resolve()}})
+ const audio=player(()=>{},()=>{},f.env)
+ const p=audio.press('a',keyboardRows(modes[0])[0][0])
+ audio.releaseKeys();resume();await p
+ assert.equal(f.nodes.length,0)
+})

@@ -72,15 +72,16 @@ export function player(onChange,onFrame=()=>{},env={}){
   if(!manual)manual={keys:new Map(),voices:new Set(),frame:null,bus:null}
   const r=manual
   if(r.keys.has(key)||r.keys.size>=6||r.voices.size>=6)return
-  const k={pitch,release:null};r.keys.set(key,k)
+  const k={pitch,release:null,released:false,pressedAt:Date.now()};r.keys.set(key,k)
   try{
    const ctx=getContext()
    if(ctx.state!=='running')await ctx.resume()
    if(manual!==r||r.keys.get(key)!==k)return
+   if(k.released&&Date.now()-k.pressedAt>500){r.keys.delete(key);return}
    if(ctx.state!=='running')throw Error('Audio could not start')
    if(r.voices.size>=6){r.keys.delete(key);return}
    if(!r.bus){r.bus=ctx.createGain();r.bus.gain.value=volume*MASTER_LIMIT;r.bus.connect(ctx.destination)}
-   k.release=voice(r,pitch.hz,ctx.currentTime+.008,2.4,NOTE_LEVEL/4,()=>{
+   k.release=voice(r,pitch.hz,ctx.currentTime+.008,k.released ? .16 : 2.4,NOTE_LEVEL/4,()=>{
     if(manual===r&&r.keys.get(key)===k){r.keys.delete(key);manualFrame()}
    })
    manualFrame()
@@ -88,7 +89,8 @@ export function player(onChange,onFrame=()=>{},env={}){
  }
  function release(key){
   const k=manual?.keys.get(key);if(!k)return
-  manual.keys.delete(key);k.release?.();manualFrame()
+  if(!k.release){k.released=true;return}
+  manual.keys.delete(key);k.release();manualFrame()
  }
  function releaseKeys(){if(manual){const old=manual;manual=null;clearRun(old);manualFrame()}}
  function setVolume(value){
@@ -125,7 +127,7 @@ export function player(onChange,onFrame=()=>{},env={}){
   r.voices.add(osc)
   osc.onended=()=>{r.voices.delete(osc);osc.disconnect();tone?.disconnect();gain.disconnect();onDone()}
   osc.start(at);osc.stop(at+duration+.006)
-  return ()=>{const now=context.currentTime;try{gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,.012);osc.stop(now+.05)}catch{}}
+  return ()=>{const now=Math.max(context.currentTime,at+.055);try{gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,.012);osc.stop(now+.05)}catch{}}
  }
  function schedule(r,at){
   r.start=at;r.end=at+r.plan.length*r.beat;r.index=-1
