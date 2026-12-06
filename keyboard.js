@@ -3,7 +3,7 @@ import {intervalColor,keyboardMonitor} from './compare.js?v=instrument-2'
 export function keyboardRows(model,tonic=0,pref='Sharps'){
  const p=positions(model.intervals_cents),n=model.intervals_cents.length
  const cyclic=model.circle_ready,rows=cyclic?[p.slice(0,-1),p.map(v=>v+1200)]:Array.from({length:Math.ceil(p.length/8)},(_,i)=>p.slice(i*8,(i+1)*8))
- const keyRows=['asdfghjk','qwertyuio','zxcvbnmlp'],base=440*2**((60+tonic-69)/12)
+ const keyRows=cyclic&&n>8?['asdfghjkl;\'z','qwertyuiop[]\\']:['asdfghjk','qwertyuio','zxcvbnmlp'],base=440*2**((60+tonic-69)/12)
  let index=0
  return rows.map((row,r)=>row.map((cents,j)=>{
   const abs=tonic*100+cents,near=nearest(abs),delta=abs-near,octave=4+Math.floor(near/1200),note=names(pref)[((near/100)%12+12)%12]+(Math.abs(delta)<.001?'':delta>0?'↑':'↓')+octave
