@@ -397,3 +397,16 @@ test('Network uses the established distance and never joins incompatible spans',
  const csv=matrixCSV(distanceMatrix([a,all.find(m=>!m.circle_ready)]))
  assert.equal(csv.split('\n').length,3);assert.ok(csv.split('\n').slice(1).every(row=>row.split(',').includes('')))
 })
+
+import {geographicGroups,placeMapMarkers} from './network-core.js'
+test('Network maps documented anchors, groups coincident coordinates and never fabricates locations',()=>{
+ const nodes=[{model:{id:'a',geo_id:'a'}},{model:{id:'b',geo_id:'b'}},{model:{id:'c',geo_id:'c'}},{model:{id:'d',geo_id:'missing'}}]
+ const regions=[{id:'a',latitude:-15,longitude:35},{id:'b',latitude:-15,longitude:35},{id:'c',latitude:-15,longitude:36}]
+ const geo=geographicGroups(nodes,regions)
+ assert.equal(geo.groups.length,2);assert.equal(geo.groups[0].nodes.length,2)
+ assert.equal(geo.unmapped[0].model.id,'d')
+ assert.deepEqual([geo.groups[0].x,geo.groups[0].y],[430,210])
+ const p=placeMapMarkers(geo.groups)
+ assert.ok(Math.hypot(p[0].mx-p[1].mx,p[0].my-p[1].my)>=49)
+ assert.equal(p[1].x,432);assert.equal(p[1].y,210)
+})
