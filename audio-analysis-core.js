@@ -1,7 +1,17 @@
 import {estimatePitch,centsBetween,median,stablePitch,measuredPositions} from './workbench-core.js'
 // Offline monophonic analysis. Time windows are explicitly sampled, not an exact transcription.
+export const MAX_AUDIO_SECONDS=600,MAX_ANALYSIS_SECONDS=300,MAX_DECODED_BYTES=256*1024*1024
+// Convert a user-selected time range to exact sample offsets; never silently truncate.
+export function audioRange(length,rate,start,end){
+ if(!Number.isSafeInteger(length)||length<1||!Number.isFinite(rate)||rate<8000||rate>192000)throw Error('Invalid decoded recording.')
+ const duration=length/rate
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>duration+1e-8||end<=start)throw Error('Choose a start and end within the recording.')
+ const first=Math.round(start*rate),last=Math.min(length,Math.round(end*rate)),seconds=(last-first)/rate
+ if(seconds<.3||seconds>MAX_ANALYSIS_SECONDS)throw Error('Select between 0.3 seconds and 5 minutes.')
+ return {first,last,start:first/rate,end:last/rate,duration:seconds}
+}
 function* frameIterator(samples,rate,hop){
- if(!Number.isFinite(rate)||rate<8000||rate>192000||samples.length/rate>60.01||samples.length/rate<.3)throw Error('Use 0.3–60 seconds of decoded audio at 8–192 kHz.')
+ if(!Number.isFinite(rate)||rate<8000||rate>192000||samples.length/rate>MAX_ANALYSIS_SECONDS||samples.length/rate<.3)throw Error('Use 0.3 seconds–5 minutes of decoded audio at 8–192 kHz.')
  if(!Number.isFinite(hop)||hop<=0||Math.round(rate*hop)<1)throw Error('Invalid analysis hop.')
  const size=Math.round(rate*.093),stride=Math.round(rate*hop)
  for(let i=0;i+size<=samples.length;i+=stride){

@@ -1,7 +1,7 @@
 import {modes} from './modes.js'
 import {validateCatalog,filterModels,rankMatches,pitches} from './research.js'
 import {catalogStats,edoFit,edoRanking,ratioFit,pairAnalysis,sensitivity,distanceGrid,averageLinkage,pitchPCA} from './lab-core.js'
-import {pitchClusters,audioModel,analyzeFramesAsync,stableSegments,exampleAudioWav} from './audio-analysis-core.js'
+import {pitchClusters,audioModel,analyzeFramesAsync,stableSegments,exampleAudioWav,audioRange,MAX_AUDIO_SECONDS,MAX_ANALYSIS_SECONDS,MAX_DECODED_BYTES} from './audio-analysis-core.js'
 import {renderAnalysis} from './analysis-panel.js'
 import {documentFor,shareURL} from './scale-io.js'
 const by=id=>document.getElementById(id),fmt=n=>Number(n.toFixed(3)).toString(),ns='http://www.w3.org/2000/svg'
@@ -83,7 +83,7 @@ function compare(){
 by('compare-run').onclick=compare
 by('compare-export').onclick=()=>{if(comparisonData)download('atlas-comparison.json',JSON.stringify(comparisonData,null,2),'application/json')}
 for(const id of ['compare-a','compare-b','compare-penalty','compare-edo','ratio-limit','compare-tolerance'])by(id).onchange=()=>{comparisonData=null;by('compare-export').disabled=true;by('compare-atlas').removeAttribute('href');by('compare-status').textContent='Selection changed — analyze again.';for(const id of ['compare-result','compare-rotation','edo-results','ratio-results','sensitivity-results'])by(id).replaceChildren()}
-function clearAudio(clearFile=true){audioToken++;worker?.terminate();worker=null;audioBuffer=null;audioResult=null;identified=null;clusters=[];by('audio-results').hidden=true;by('audio-run').disabled=true;by('audio-cancel').disabled=true;by('audio-progress').value=0;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-status').textContent='No audio selected.';if(clearFile)by('audio-file').value=''}
+function clearAudio(clearFile=true){audioToken++;worker?.terminate();worker=null;audioBuffer=null;audioResult=null;identified=null;clusters=[];by('audio-results').hidden=true;by('audio-run').disabled=true;by('audio-cancel').disabled=true;by('audio-progress').value=0;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-status').textContent='No audio selected.';by('audio-range-fields').hidden=true;by('audio-range-note').hidden=true;for(const id of ['audio-start','audio-end','audio-full'])by(id).disabled=true;by('audio-start').value='0';by('audio-end').value='';if(clearFile)by('audio-file').value=''}
 by('audio-cancel').onclick=()=>clearAudio()
 async function loadAudio(file,label){
  clearAudio(false);if(!file)return
@@ -99,18 +99,38 @@ async function loadAudio(file,label){
   let decoded
   try{decoded=await ctx.decodeAudioData(bytes)}catch{throw Error('This browser could not decode the file. Try PCM WAV or MP3, or use the example recording.')}
   if(token!==audioToken)return
-  if(decoded.duration>60.001||decoded.duration<.3||decoded.numberOfChannels>8)throw Error('Choose a recording of 0.3–60 seconds and at most eight channels.')
+  if(decoded.duration<.3||decoded.duration>MAX_AUDIO_SECONDS||decoded.numberOfChannels>8)throw Error('Decoded duration is '+fmt(decoded.duration)+' seconds. Choose a recording of 0.3 seconds–10 minutes and at most eight channels.')
+  if(decoded.length*decoded.numberOfChannels*4>MAX_DECODED_BYTES)throw Error('Decoded audio exceeds 256 MiB. Choose a shorter or lower-channel-count file.')
+  if(decoded.sampleRate<8000||decoded.sampleRate>192000)throw Error('Unsupported decoded sample rate.')
   audioBuffer=decoded;by('audio-channel').replaceChildren(...Array.from({length:decoded.numberOfChannels},(_,i)=>new Option('Channel '+(i+1),String(i))))
-  by('audio-status').textContent=label+' · '+fmt(decoded.duration)+' seconds · '+decoded.sampleRate+' Hz · '+decoded.numberOfChannels+' channels decoded. Select Analyze recording.';by('audio-run').disabled=false
+  for(const id of ['audio-start','audio-end','audio-full'])by(id).disabled=false
+  by('audio-range-fields').hidden=false;by('audio-range-note').hidden=false
+  for(const id of ['audio-start','audio-end'])by(id).max=String(decoded.duration)
+  by('audio-start').value='0';by('audio-end').value=String(Math.min(decoded.duration,MAX_ANALYSIS_SECONDS))
+  by('audio-status').textContent=label+' · '+fmt(decoded.duration)+' seconds · '+decoded.sampleRate+' Hz · '+decoded.numberOfChannels+' channels decoded. '+(decoded.duration>MAX_ANALYSIS_SECONDS?'First 5 minutes selected; choose another excerpt if desired.':'Entire recording selected.')+' Select Analyze recording.';by('audio-run').disabled=false
  }catch(err){if(token===audioToken){by('audio-status').textContent='Audio rejected: '+(err.message||'Unable to decode.');by('audio-cancel').disabled=false}}
  finally{if(typeof ctx?.close==='function')try{await ctx.close()}catch{}}
 }
 by('audio-file').onchange=e=>{const file=e.target.files[0];loadAudio(file,file?.name||'Recording')}
 by('audio-demo').onclick=()=>{by('audio-file').value='';loadAudio(new Blob([exampleAudioWav()],{type:'audio/wav'}),'Example recording (440, 550, 660 Hz)')}
-by('audio-channel').onchange=()=>{audioToken++;worker?.terminate();worker=null;audioResult=null;identified=null;by('audio-results').hidden=true;by('audio-run').disabled=!audioBuffer;by('audio-progress').value=0;by('audio-status').textContent='Channel changed; analyze again.'}
+function selectedAudioRange(){
+ if(!audioBuffer)throw Error('Choose a recording first.')
+ if(by('audio-start').value===''||by('audio-end').value==='')throw Error('Enter both start and end times.')
+ return audioRange(audioBuffer.length,audioBuffer.sampleRate,Number(by('audio-start').value),Number(by('audio-end').value))
+}
+function audioSelectionChanged(){
+ if(!audioBuffer)return
+ audioToken++;worker?.terminate();worker=null;audioResult=null;identified=null;clusters=[];by('audio-results').hidden=true;by('audio-progress').value=0;by('audio-edit').disabled=true;by('audio-compare').disabled=true
+ try{const r=selectedAudioRange();by('audio-run').disabled=false;by('audio-status').textContent='Selected '+fmt(r.start)+'–'+fmt(r.end)+' seconds ('+fmt(r.duration)+' seconds). Analyze recording.'}
+ catch(err){by('audio-run').disabled=true;by('audio-status').textContent=err.message}
+}
+by('audio-channel').onchange=audioSelectionChanged
+for(const id of ['audio-start','audio-end'])by(id).oninput=audioSelectionChanged
+by('audio-full').onclick=()=>{if(!audioBuffer)return;by('audio-start').value='0';by('audio-end').value=String(Math.min(audioBuffer.duration,MAX_ANALYSIS_SECONDS));audioSelectionChanged()}
 by('audio-run').onclick=()=>{
  if(!audioBuffer)return
- worker?.terminate();worker=null;const token=++audioToken,buffer=audioBuffer,channel=Number(by('audio-channel').value);audioResult=null;identified=null;by('audio-run').disabled=true;by('audio-results').hidden=true;by('audio-progress').value=0;by('audio-status').textContent='Analyzing pitch windows…'
+ let range;try{range=selectedAudioRange()}catch(err){by('audio-status').textContent=err.message;by('audio-run').disabled=true;return}
+ worker?.terminate();worker=null;const token=++audioToken,buffer=audioBuffer,channel=Number(by('audio-channel').value),selected=buffer.getChannelData(channel).subarray(range.first,range.last);audioResult=null;identified=null;by('audio-run').disabled=true;by('audio-results').hidden=true;by('audio-progress').value=0;by('audio-status').textContent='Analyzing pitch windows…'
  const active=()=>token===audioToken
  const finish=()=>{if(active())by('audio-run').disabled=false}
  const fail=err=>{if(active()){by('audio-status').textContent='Analysis failed: '+(err.message||err);finish()}}
@@ -118,10 +138,10 @@ by('audio-run').onclick=()=>{
  const complete=data=>{
   if(!active())return
   try{
-   audioResult={...data,duration:buffer.duration,rate:buffer.sampleRate,channel:channel+1}
+   audioResult={...data,duration:range.duration,recordingDuration:buffer.duration,recordingStart:range.start,recordingEnd:range.end,timeReference:'seconds relative to selected excerpt',rate:buffer.sampleRate,channel:channel+1}
    by('audio-progress').value=1
    const detected=data.frames.filter(f=>f.hz!==null).length
-   by('audio-status').textContent=data.frames.length+' sampled windows · '+detected+' detected pitches · '+data.segments.length+' stable segments.'+(data.segments.length?'':' No stable notes found. Try a louder, clean monophonic recording with longer sustained notes, or select a different channel.')
+   by('audio-status').textContent=fmt(range.start)+'–'+fmt(range.end)+' s · '+data.frames.length+' sampled windows · '+detected+' detected pitches · '+data.segments.length+' stable segments.'+(data.segments.length?'':' No stable notes found. Try a louder, clean monophonic recording with longer sustained notes, or select a different channel.')
    renderAudio()
   }catch(err){fail(err)}finally{finish()}
  }
@@ -130,10 +150,10 @@ by('audio-run').onclick=()=>{
   if(!active()||fallbackStarted)return
   fallbackStarted=true;worker?.terminate();worker=null
   by('audio-status').textContent='Analyzing locally in compatibility mode…';progress(0)
-  try{const frames=await analyzeFramesAsync(buffer.getChannelData(channel),buffer.sampleRate,{onProgress:progress,isCancelled:()=>!active()});if(frames&&active())complete({frames,segments:stableSegments(frames)})}catch(err){fail(err)}
+  try{const frames=await analyzeFramesAsync(selected,buffer.sampleRate,{onProgress:progress,isCancelled:()=>!active()});if(frames&&active())complete({frames,segments:stableSegments(frames)})}catch(err){fail(err)}
  }
  try{
-  const samples=new Float32Array(buffer.getChannelData(channel)),current=new Worker(new URL('./audio-analysis-worker.js',location.href),{type:'module'});worker=current
+  const samples=new Float32Array(selected),current=new Worker(new URL('./audio-analysis-worker.js',location.href),{type:'module'});worker=current
   current.onmessage=e=>{if(!active()||fallbackStarted)return;const data=e.data;if(data.progress!==undefined){progress(data.progress);return}
    current.terminate();if(worker===current)worker=null
    if(data.error){fail(data.error);return}complete(data)
@@ -150,8 +170,8 @@ function renderAudio(){
  for(const hz of [65,130,260,520,1040,2000])s.append(svg('line',{x1:48,x2:578,y1:y(hz),y2:y(hz),class:'axis'}),svg('text',{x:43,y:y(hz)+4,'text-anchor':'end'},String(hz)))
  for(const f of audioResult.frames)if(f.hz!==null)s.append(svg('circle',{cx:x(f.time),cy:y(f.hz),r:2.4,class:'mark',opacity:.5}))
  for(const seg of audioResult.segments)s.append(svg('path',{d:'M'+x(seg.start)+' '+y(seg.hz)+'H'+x(seg.end),stroke:'var(--accent)','stroke-width':4,'stroke-linecap':'round'}))
- for(let i=0;i<=4;i++)s.append(svg('text',{x:x(audioResult.duration*i/4),y:249,'text-anchor':i===0?'start':i===4?'end':'middle'},fmt(audioResult.duration*i/4)+'s'))
- s.append(svg('text',{x:300,y:272,'text-anchor':'middle'},'Time · logarithmic frequency axis (Hz)'));by('audio-trajectory').replaceChildren(s);recluster()
+ for(let i=0;i<=4;i++)s.append(svg('text',{x:x(audioResult.duration*i/4),y:249,'text-anchor':i===0?'start':i===4?'end':'middle'},fmt(audioResult.recordingStart+audioResult.duration*i/4)+'s'))
+ s.append(svg('text',{x:300,y:272,'text-anchor':'middle'},'Recording time · logarithmic frequency axis (Hz)'));by('audio-trajectory').replaceChildren(s);recluster()
 }
 function recluster(){
  if(!audioResult)return;const tolerance=Number(by('audio-tolerance').value);if(!Number.isFinite(tolerance)||tolerance<1||tolerance>50){by('audio-tolerance').value='15';return recluster()}
