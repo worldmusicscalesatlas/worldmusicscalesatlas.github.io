@@ -47,7 +47,7 @@
 - [Hungarian folk-song traditions](https://worldmusicscalesatlas.github.io/traditions/b07-hungary.html): 1 models.
 - [Igbo ubọ-aka — modern teaching tuning](https://worldmusicscalesatlas.github.io/traditions/b25-igbo-uboaka.html): 1 models.
 - [Iran](https://worldmusicscalesatlas.github.io/traditions/iran.html): 15 models.
-- [Japan — Japanese modal theory and koto](https://worldmusicscalesatlas.github.io/traditions/b03-japan.html): 5 models.
+- [Japan — Japanese modal theory and koto](https://worldmusicscalesatlas.github.io/traditions/b03-japan.html): 8 models.
 - [Japanese shakuhachi](https://worldmusicscalesatlas.github.io/traditions/b26-japan-shakuhachi.html): 1 models.
 - [Jiahu — Neolithic bone flutes](https://worldmusicscalesatlas.github.io/traditions/b32-jiahu.html): 3 models.
 - [Jujuy siku — fieldwork pitch reference](https://worldmusicscalesatlas.github.io/traditions/b23-jujuy-siku.html): 1 models.
@@ -58,11 +58,11 @@
 - [Lao khene — Isan instrument study](https://worldmusicscalesatlas.github.io/traditions/b18-isan-khene.html): 1 models.
 - [Lithuanian monophonic folk singing](https://worldmusicscalesatlas.github.io/traditions/b26-lithuania-vocal.html): 6 models.
 - [Madagascar — valiha](https://worldmusicscalesatlas.github.io/traditions/b20-madagascar-valiha.html): 1 models.
-- [Malawi — Asena instrument tunings](https://worldmusicscalesatlas.github.io/traditions/b31-malawi-measured.html): 26 models.
+- [Malawi — Asena instrument tunings](https://worldmusicscalesatlas.github.io/traditions/b31-malawi-measured.html): 29 models.
 - [Mandé kora — modern teaching tunings](https://worldmusicscalesatlas.github.io/traditions/b17-mande-kora.html): 2 models.
 - [Mandinka balo — Gambia](https://worldmusicscalesatlas.github.io/traditions/b20-gambia-balo.html): 1 models.
 - [Mangwilo xylophone](https://worldmusicscalesatlas.github.io/traditions/mozambique.html): 1 models.
-- [Mongolia](https://worldmusicscalesatlas.github.io/traditions/b27-mongolia.html): 5 models.
+- [Mongolia](https://worldmusicscalesatlas.github.io/traditions/b27-mongolia.html): 6 models.
 - [Nicaragua — marimba de arco](https://worldmusicscalesatlas.github.io/traditions/b23-nicaragua-marimba.html): 1 models.
 - [Norway — Hardanger fiddle](https://worldmusicscalesatlas.github.io/traditions/b34-norway-hardanger.html): 1 models.
 - [Philippines — Maranao kolintang](https://worldmusicscalesatlas.github.io/traditions/b29-maranao.html): 2 models.

@@ -10,7 +10,7 @@ Created and developed by [Pouya Hosseini](https://drpouyahosseini.github.io/).
 
 The Atlas brings together ethnomusicological documentation, computational pitch analysis and interactive geographic visualization. Explore source-linked pitch systems across cultures, examine their intervals and compare their tuning structures.
 
-The public catalog contains 395 documented tuning models across 65 geographical entries, supported by 101 references. Seven Western diatonic modes are also available.
+The public catalog contains 402 documented tuning models across 65 geographical entries, supported by 104 references. Seven Western diatonic modes are also available.
 
 ## Features
 
@@ -30,7 +30,7 @@ The public catalog contains 395 documented tuning models across 65 geographical 
 - Playable scale-adaptive keyboard: two octaves for octave-closed models, documented pitches for open spans, laptop letters and simultaneous touch notes using the existing piano-like synthesis.
 
 - [Create & identify scales](https://worldmusicscalesatlas.github.io/workbench.html): temporary custom pitch editor, keyboard, local monophonic frequency capture and similarity identification.
-- [Catalog source audit](https://worldmusicscalesatlas.github.io/sources.html): structural checks, source-model links and explicit new review ledger. This release adds two nominal Chinese open-string models from indexed museum records; direct page retrieval was unavailable.
+- [Catalog source audit](https://worldmusicscalesatlas.github.io/sources.html): structural checks, source-model links and explicit new review ledger. The cumulative ledger distinguishes primary publication checks from nominal museum descriptions. This release adds three primary-table Malawian lamellophone profiles and four indexed nominal Japanese/Mongolian string inventories; nine existing bangwe frequencies were rechecked without changes.
 
 ## Research methodology
 
