@@ -136,9 +136,9 @@ by('audio-edit').onclick=()=>{if(identified){const d=documentFor(identified.mode
 by('audio-export').onclick=()=>{if(audioResult)download('atlas-audio-analysis.json',JSON.stringify({...audioResult,clusterWidth:Number(by('audio-tolerance').value),clusters,selectedClusters:selectedClusters(),identified},null,2),'application/json')}
 window.addEventListener('pagehide',()=>{worker?.terminate();audioBuffer=null})
 function evidence(){
- const pending=catalog.scales.filter(m=>/pending/i.test(m.audit_status)),checks=ledger.secondary_transcription_checks||[],counts=new Map()
+ const pending=catalog.scales.filter(m=>/pending/i.test(m.audit_status)),checks=[...(ledger.secondary_transcription_checks||[]),...(ledger.published_interval_checks||[])],counts=new Map()
  for(const m of pending)for(const sid of m.source_ids)counts.set(sid,(counts.get(sid)||0)+1)
- by('lab-evidence-metrics').replaceChildren(metric('Source-linked models',catalog.scales.length,'Catalog records'),metric('Pending',pending.length,'Not all primary sources verified'),metric('Secondary checks',checks.length,'New numerical comparisons'),metric('Primary ledger',ledger.primary_records.length,'Existing reviewed records'))
+ by('lab-evidence-metrics').replaceChildren(metric('Source-linked models',catalog.scales.length,'Catalog records'),metric('Pending',pending.length,'Not all primary sources verified'),metric('New checks',checks.length,'Secondary + publication text'),metric('Primary ledger',ledger.primary_records.length,'Existing reviewed records'))
  by('lab-review').replaceChildren(...checks.map(r=>box('source-card',el('strong',r.model_id+' · '+r.result),el('small',r.scope),el('p',r.limitations),link('Source',r.url),link('Open model','./?model='+encodeURIComponent(r.model_id)))))
  by('lab-queue').replaceChildren(table(['Source','Pending linked models'],[...counts].sort((a,b)=>b[1]-a[1]).map(([id,n])=>[id,n])))
 }

@@ -17,6 +17,7 @@ async function init(){
   const s=catalog.sources.find(x=>x.id===r.source_id)
   return box('source-card',node('strong',s?.citation||r.source_id),node('small',r.reviewed+' · '+r.access),node('p',r.pitch_names.join(' – ')+' → '+r.intervals_cents.join(' · ')+'¢'),node('p',r.limitations),link('Source record',s?.url||''),link('Open model','./?model='+encodeURIComponent(r.model_id)))
  }))
+ by('source-table-checks').replaceChildren(...[...(ledger.secondary_transcription_checks||[]),...(ledger.published_interval_checks||[])].map(r=>box('source-card',node('strong',r.model_id+' · '+r.result),node('small',r.scope),node('p',r.intervals_cents.join(' · ')+'¢'),node('p',r.limitations),link('Source',r.url),link('Open model','./?model='+encodeURIComponent(r.model_id)))))
  const evidence=evidenceSummary(catalog,ledger)
  by('evidence-status-list').replaceChildren(...evidence.counts.map(([status,count])=>{const meter=node('progress');meter.max=catalog.scales.length;meter.value=count;meter.setAttribute('aria-label',status);return box('evidence-row',box('evidence-label',node('span',status),node('strong',String(count))),meter)}))
  by('pending-summary').textContent=evidence.pending.length+' models explicitly marked pending in their existing review annotations. These remain unverified at the indicated level.'
