@@ -12,7 +12,7 @@ export function keyboardRows(model,tonic=0,pref='Sharps'){
  }))
 }
 export function mountKeyboard(panel,keys,audio,{onError=()=>{}}={}){
- let rows=[],flat=[],signature='',held=new Map(),mode='lower'
+ let rows=[],flat=[],signature='',held=new Map(),mode='lower',modelKey=''
  const tabs=panel.querySelector('#keyboard-octaves'),monitor=panel.querySelector('#keyboard-monitor')
  function setMode(next){mode=next;keys.dataset.octaves=next;for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.octave===next))}
  for(const b of tabs.querySelectorAll('button'))b.onclick=()=>{stop();setMode(b.dataset.octave)}
@@ -37,8 +37,9 @@ export function mountKeyboard(panel,keys,audio,{onError=()=>{}}={}){
   if(signature===next)return
   stop();signature=next;rows=keyboardRows(model,tonic,pref);flat=rows.flat()
   keys.dataset.cyclic=String(model.circle_ready);tabs.hidden=!model.circle_ready
-  setMode('lower');monitor.innerHTML=keyboardMonitor(model,tonic,pref)
-  keys.style.setProperty('--max-key-count',Math.max(...rows.map(r=>r.length)))
+  if(modelKey!==model.id){modelKey=model.id;setMode('lower')}
+  monitor.innerHTML=keyboardMonitor(model,tonic,pref)
+  keys.style.setProperty('--mobile-key-rows',Math.ceil(Math.max(...rows.map(r=>r.length))/4))
   panel.querySelector('#keyboard-range').textContent=model.circle_ready?'Two octaves · '+flat.length+' keys':'Documented pitch span · '+flat.length+' keys'
   panel.querySelector('#keyboard-range-note').textContent=model.circle_ready?'Second octave repeats the numerical pitch pattern; this is not a claim about traditional register or melodic practice.':'Open-span model: only documented pitches are available; no octave repetition is assumed.'
   keys.replaceChildren(...rows.map((row,i)=>{

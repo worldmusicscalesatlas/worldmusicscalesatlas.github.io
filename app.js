@@ -185,6 +185,7 @@ function highlightAudioFrame(frame){
  const models=[active?current():null,lookup(by('comparison').value)]
  for(const p of frame)segmentFor(p.layer,p.index,models[p.layer])?.classList.add('sounding-degree')
  showAudioFeedback(frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.keyboardIndex!==undefined?(p.note||'Key '+(p.keyboardIndex+1))+' · degree '+(p.index+1):p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | '))
+ by('keyboard-now').textContent=frame.map(p=>p.note||((p.layer?'Comparison ':'')+'Degree '+(p.index+1))).join(' · ')+(frame.length===1?' · '+frame[0].hz.toFixed(2)+' Hz':'')
 }
 // One piano-like sound, fixed tempo and conservative default gain.
 async function runAudio(kind,note){
