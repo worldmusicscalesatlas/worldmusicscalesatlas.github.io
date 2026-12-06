@@ -60,3 +60,36 @@ export function placeMapMarkers(groups){
  }
  return placed
 }
+
+// Descriptive, not perceptually calibrated: display bands for the existing distance.
+export function distanceBand(d){
+ return d===0?'Identical':d<5?'Near-identical':d<15?'Very close':d<=30?'Moderately close':'Larger distance'
+}
+// Fit a 2:1 crop, preserving the original equirectangular projection.
+// Fall back to the world when points span the date line or most of the globe.
+export function fitMap(groups,world=false){
+ if(world||!groups.length)return {x:0,y:0,w:720,h:360}
+ const xs=groups.map(p=>p.x),ys=groups.map(p=>p.y)
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys)
+ const w=Math.min(720,Math.max(120,(maxX-minX)*1.45+40,(maxY-minY)*2.9+80))
+ const h=w/2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
+ return {x:clamp((minX+maxX-w)/2,0,720-w),y:clamp((minY+maxY-h)/2,0,360-h),w,h}
+}
+export function projectMap(point,view){return {...point,x:(point.x-view.x)*720/view.w,y:(point.y-view.y)*360/view.h}}
+ // Cluster screen-near matches at a real representative anchor, never at an invented origin.
+ // The selected reference remains separate. Only cluster symbols, not pitch relationships.
+export function clusterMapMarkers(groups,referenceId,radius=55){
+ const out=[]
+ for(const g of groups){
+  const isRef=g.nodes.some(n=>n.model.id===referenceId)
+  const hit=!isRef&&out.find(p=>!p.isRef&&Math.hypot(p.x-g.x,p.y-g.y)<radius)
+  if(hit){hit.nodes.push(...g.nodes);hit.locations.push(g)}
+  else out.push({...g,nodes:[...g.nodes],locations:[g],isRef})
+ }
+ return out
+}
+export function parseNetworkState(params){
+ const one=(key,values,fallback)=>values.includes(params.get(key))?params.get(key):fallback
+ const n=params.get('threshold'),threshold=n!==null&&Number.isFinite(Number(n))?Math.max(0,Math.min(100,Math.round(Number(n)/5)*5)):20
+ return {model:params.get('model')||'',match:params.get('match')||'',threshold,limit:Number(one('limit',['5','10','20'],'5')),view:one('view',['map','list','compare','clusters'],'map'),group:one('group',['rank','location','tradition','cluster'],'rank'),cross:params.get('cross')==='1',region:params.get('region')||'',count:params.get('count')||'',micro:one('micro',['micro','equal'],'')}
+}
