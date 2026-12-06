@@ -697,7 +697,7 @@ test('Static navigation, images, scripts and styles resolve within the public si
 })
 test('All catalog keyboard pitches are finite and preserve the source interval sequence',()=>{
  for(const model of [...catalog.scales,...modes]){
-  const keys=keyboardRows(model).flat(),expected=pitches(model)
+  const keys=keyboardRows(model).flat(),expected=positions(model.intervals_cents).slice(0,model.notes_count)
   assert.equal(keys.length,model.circle_ready?2*model.notes_count+1:model.notes_count,model.id)
   for(let i=0;i<expected.length;i++)assert.ok(Math.abs(keys[i].cents-expected[i])<1e-8,model.id)
   assert.ok(keys.every(k=>Number.isFinite(k.hz)&&k.hz>0&&typeof k.note==='string'&&!/undefined|NaN/.test(k.note)),model.id)
