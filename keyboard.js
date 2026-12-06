@@ -64,6 +64,12 @@ export function mountKeyboard(panel,keys,audio,{onError=()=>{}}={}){
   const b=e.target.closest('button[data-pitch-index]');if(!b||e.button!==0)return
   e.preventDefault();b.focus({preventScroll:true});b.setPointerCapture?.(e.pointerId);press('pointer:'+e.pointerId,flat[Number(b.dataset.pitchIndex)])
  })
+ keys.addEventListener('pointermove',e=>{
+  const id='pointer:'+e.pointerId;if(!held.has(id))return
+  const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('button[data-pitch-index]');if(!b||!keys.contains(b))return
+  const next=flat[Number(b.dataset.pitchIndex)];if(next===held.get(id))return
+  release(id);press(id,next)
+ })
  for(const type of ['pointerup','pointercancel','lostpointercapture'])keys.addEventListener(type,e=>release('pointer:'+e.pointerId))
  // Native button activation for assistive technology and Enter/Space.
  keys.addEventListener('click',e=>{const b=e.target.closest('button[data-pitch-index]');if(b&&e.detail===0){const id='accessible:'+b.dataset.pitchIndex;press(id,flat[Number(b.dataset.pitchIndex)]);setTimeout(()=>release(id),350)}})
