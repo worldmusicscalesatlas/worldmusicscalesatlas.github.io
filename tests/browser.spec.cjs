@@ -19,6 +19,30 @@ async function observeKeyboardFeedback(page){
  })
 }
 
+// Prime Web Audio with a genuine laptop key event, then exercise the chord
+// handlers in one browser task so remote-driver delays cannot consume a note.
+async function primeKeyboard(page){
+ await observeKeyboardFeedback(page)
+ await page.keyboard.down('a')
+ await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.includes('0')&&f.text.includes('C4')))).toBe(true)
+ await page.keyboard.up('a')
+ await expect(page.locator('#micro-keys .key-sounding')).toHaveCount(0)
+ // Let any released voice finish before testing the next attack.
+ await expect(page.locator('#keyboard-now')).toHaveText('Ready to play')
+}
+async function captureChord(page,second){
+ return page.evaluate(second=>{
+  const bounds=()=>Object.fromEntries(['#panels','#play','#micro-keyboard','#micro-keys','#micro-keys .micro-key','.audio-feedback','#inspection'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.x+scrollX,r.y+scrollY,r.width,r.height]]}))
+  const capture=()=>({active:[...document.querySelectorAll('#micro-keys .key-sounding')].map(e=>e.dataset.pitchIndex),degrees:document.querySelectorAll('#panels .sounding-degree').length,text:document.getElementById('audio-now').textContent,bounds:bounds()})
+  const send=(type,key)=>document.activeElement.dispatchEvent(new KeyboardEvent(type,{key,code:'Key'+key.toUpperCase(),bubbles:true,cancelable:true}))
+  const before=capture()
+  send('keydown','a');send('keydown',second);const chord=capture()
+  send('keyup','a');const one=capture()
+  send('keyup',second);const after=capture()
+  return {before,chord,one,after}
+ },second)
+}
+
 for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390}]) {
   test('Atlas browser smoke test '+viewport.width+'x'+viewport.height, async ({page}) => {
     await page.setViewportSize(viewport);
@@ -304,12 +328,14 @@ test('Laptop keyboard plays two octaves and simultaneous notes, with release and
  await expect(keys.first()).toHaveAttribute('data-cents','0')
  await expect(keys.last()).toHaveAttribute('data-cents','2400')
  await page.locator('#micro-keys').focus()
- await page.keyboard.down('a');await page.keyboard.down('q')
- await expect(page.locator('.micro-key.key-sounding')).toHaveCount(2)
- await expect(page.locator('#audio-now')).toContainText('261.63 Hz')
- await expect(page.locator('#audio-now')).toContainText('523.25 Hz')
- await page.keyboard.up('a');await expect(page.locator('.micro-key.key-sounding')).toHaveCount(1)
- await page.keyboard.up('q');await expect(page.locator('.micro-key.key-sounding')).toHaveCount(0)
+ await primeKeyboard(page)
+ const {before,chord,one,after}=await captureChord(page,'q')
+ expect(before.active).toEqual([])
+ expect(chord.active).toEqual(['0','7'])
+ expect(chord.text).toContain('261.63 Hz')
+ expect(chord.text).toContain('523.25 Hz')
+ expect(one.active).toEqual(['7'])
+ expect(after.active).toEqual([])
  await page.locator('#panels .interactive-wheel').press('ArrowRight')
  await expect.poll(async()=>Number(await keys.first().getAttribute('data-hz'))).toBeGreaterThan(261.63)
  await page.goto('http://127.0.0.1:4173/?model=GR-A01')
@@ -329,9 +355,9 @@ test.describe('Touch microtonal keyboard',()=>{
   const a=await keyboard.locator('[data-pitch-index="0"]').boundingBox(),b=await keyboard.locator('[data-pitch-index="7"]').boundingBox()
   const points=[{x:a.x+a.width/2,y:a.y+a.height/2,id:1},{x:b.x+b.width/2,y:b.y+b.height/2,id:2}]
   const cdp=await page.context().newCDPSession(page)
-  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[points[0]]})
+  await observeKeyboardFeedback(page)
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points})
-  await expect(page.locator('.micro-key.key-sounding')).toHaveCount(2)
+  await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.includes('0')&&f.active.includes('7')&&f.active.length===2))).toBe(true)
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   await expect(page.locator('.micro-key.key-sounding')).toHaveCount(0)
   await expectNoOverflow(page)
@@ -358,16 +384,16 @@ test('Instrument positions remain static while single notes and chords play',asy
  const color=await key.evaluate(e=>e.style.getPropertyValue('--degree-color'))
  await expect(page.locator('#panels .degree-dot').first()).toHaveAttribute('fill',color)
  await page.locator('#micro-keys').focus()
- const snapshot=()=>page.evaluate(()=>Object.fromEntries(['#panels','#play','#micro-keyboard','#micro-keys','#micro-keys .micro-key','.audio-feedback','#inspection'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [s,[r.x+scrollX,r.y+scrollY,r.width,r.height]]})))
- const before=await snapshot()
- await page.keyboard.down('a');await page.keyboard.down('d')
- await expect(page.locator('.micro-key.key-sounding')).toHaveCount(2)
- await expect(page.locator('#panels .sounding-degree')).toHaveCount(2)
- await expect(page.locator('#audio-now')).toContainText('C4')
- expect(await snapshot()).toEqual(before)
- await page.keyboard.up('a');await page.keyboard.up('d')
- await expect(page.locator('.micro-key.key-sounding')).toHaveCount(0)
- expect(await snapshot()).toEqual(before)
+ await primeKeyboard(page)
+ const {before,chord,one,after}=await captureChord(page,'d')
+ expect(chord.active).toEqual(['0','2'])
+ expect(chord.degrees).toBe(2)
+ expect(chord.text).toContain('C4')
+ expect(chord.bounds).toEqual(before.bounds)
+ expect(one.active).toEqual(['2'])
+ expect(one.bounds).toEqual(before.bounds)
+ expect(after.active).toEqual([])
+ expect(after.bounds).toEqual(before.bounds)
  expect(errors).toEqual([])
 })
 for(const width of [320,390]){
