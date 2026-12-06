@@ -2,3 +2,11 @@
 @media(max-width:650px){.lab-main{width:calc(100% - 20px)}.lab-tabs,.lab-fields,.lab-split{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-tabs button{font-size:.85rem}.lab-fields{grid-template-columns:1fr}.lab-split{grid-template-columns:1fr}.lab-table th,.lab-table td{font-size:.75rem;padding:.3rem}.lab-main .research-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #lab-evidence #lab-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}#lab-evidence #lab-review .source-card{margin:0}#audio-distribution{max-height:300px;overflow:auto}#audio-clusters{max-height:420px;overflow:auto}.lab-main select:not([multiple]){appearance:none;-webkit-appearance:none;text-overflow:ellipsis;overflow:hidden;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23748e8e' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .65rem center;background-size:14px}.matrix-cell.high{font-weight:750}@media(max-width:650px){#lab-evidence #lab-review{grid-template-columns:1fr}}
+/* Keep the statistical filters short enough for results to appear sooner. */
+@media(max-width:650px){
+ #lab-statistics .lab-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+ #lab-statistics .lab-fields label{font-size:.79rem}
+ #lab-statistics .lab-fields select{font-size:.82rem;padding-inline:.5rem 1.65rem}
+ #lab-statistics .lab-fields .inline-option{font-size:.76rem;align-self:end}
+ .lab-tabs{margin:.55rem 0}
+}

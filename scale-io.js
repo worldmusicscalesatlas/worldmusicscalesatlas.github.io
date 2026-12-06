@@ -69,3 +69,16 @@ export function referenceAfterRemoval(reference,removed,length){
  return !length||reference===removed?-1:reference>removed?reference-1:reference
 }
 export function encodeShare(doc){const json=JSON.stringify(validateDocument({...doc,readings:[],referenceIndex:0,measurement:null}));return encodeURIComponent(json)}
+
+// A fragment is not part of an HTTP request. Explicitly shared documents
+// contain the pitch model and playback settings, not captured frequencies.
+export function shareURL(doc,base){
+ const d=validateDocument(doc),url=new URL(base)
+ url.search='';url.hash=new URLSearchParams({scale:JSON.stringify({...d,readings:[],referenceIndex:0,measurement:null})}).toString()
+ return url.href
+}
+export function shareInput(url){
+ const u=new URL(url)
+ const fragment=new URLSearchParams(u.hash.slice(1))
+ return fragment.has('scale')?fragment.get('scale'):u.searchParams.get('scale')
+}

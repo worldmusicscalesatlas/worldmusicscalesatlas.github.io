@@ -657,3 +657,49 @@ test('New source evidence reproduces 27 catalog records without changing pitch d
   if(r.reported_span_cents)assert.equal(r.intervals_cents.reduce((s,v)=>s+v,0),r.reported_span_cents)
  }
 })
+
+import {shareURL,shareInput} from './scale-io.js'
+import {existsSync,readdirSync as auditReadDir} from 'node:fs'
+import {fileURLToPath as auditPath} from 'node:url'
+test('Shared tuning data is confined to URL fragments and excludes raw captures',()=>{
+ const doc=documentFor(customModel([0,200,350,500,700,900,1050]),{readings:[440,550],referenceIndex:1,measurement:{octave:true,tolerance:8,offset:2}})
+ const url=new URL(shareURL(doc,'https://worldmusicscalesatlas.github.io/workbench.html?model=mode-ionian#scale-library'))
+ assert.equal(url.search,'');assert.match(url.hash,/^#scale=/)
+ const decoded=JSON.parse(shareInput(url));assert.deepEqual(decoded.positions,doc.positions);assert.deepEqual(decoded.readings,[]);assert.equal(decoded.measurement,null)
+ const legacy=new URL('https://worldmusicscalesatlas.github.io/workbench.html');legacy.searchParams.set('scale',JSON.stringify(doc));assert.deepEqual(JSON.parse(shareInput(legacy)),doc)
+ assert.equal(shareInput('https://worldmusicscalesatlas.github.io/workbench.html#scale-library'),null)
+})
+test('Licence and source metadata cover both DaMuSc attribution identifiers',()=>{
+ const licence=readFileSync(new URL('./LICENSE',import.meta.url),'utf8'),terms=readFileSync(new URL('./terms.html',import.meta.url),'utf8')
+ for(const id of ['B04-DAMUSC-2023','B35-DAMUSC-2023']){
+  const source=catalog.sources.find(s=>s.id===id);assert.match(source.license,/CC BY 4\.0/)
+  assert.ok(licence.includes(id));assert.ok(terms.includes(id))
+ }
+ for(const s of [licence,terms]){assert.match(s,/User-provided material and exported results/);assert.match(s,/No additional legal or technological restrictions/)}
+ assert.match(terms,/Privacy and local data/)
+})
+test('Static navigation, images, scripts and styles resolve within the public site',()=>{
+ const root=new URL('./',import.meta.url)
+ const pages=[...auditReadDir(auditPath(root)).filter(n=>n.endsWith('.html')),...['scales','traditions'].flatMap(dir=>auditReadDir(auditPath(new URL(dir+'/',root))).filter(n=>n.endsWith('.html')).map(n=>dir+'/'+n))]
+ const missing=[]
+ for(const page of pages){
+  const html=readFileSync(new URL(page,root),'utf8')
+  for(const match of html.matchAll(/\b(?:href|src)="([^"]*)"/g)){
+   const value=match[1].replaceAll('&amp;','&')
+   if(!value||value.startsWith('#')||/^(?:https?:|data:|mailto:|tel:)/i.test(value))continue
+   const target=new URL(value,'https://worldmusicscalesatlas.github.io/'+page)
+   if(target.origin!=='https://worldmusicscalesatlas.github.io')continue
+   const path=target.pathname.replace(/^\//,'')||'index.html'
+   if(!existsSync(new URL(path,root)))missing.push(page+' → '+path)
+  }
+ }
+ assert.deepEqual(missing,[])
+})
+test('All catalog keyboard pitches are finite and preserve the source interval sequence',()=>{
+ for(const model of [...catalog.scales,...modes]){
+  const keys=keyboardRows(model).flat(),expected=positions(model.intervals_cents).slice(0,model.notes_count)
+  assert.equal(keys.length,model.circle_ready?2*model.notes_count+1:model.notes_count,model.id)
+  for(let i=0;i<expected.length;i++)assert.ok(Math.abs(keys[i].cents-expected[i])<1e-8,model.id)
+  assert.ok(keys.every(k=>Number.isFinite(k.hz)&&k.hz>0&&typeof k.note==='string'&&!/undefined|NaN/.test(k.note)),model.id)
+ }
+})
