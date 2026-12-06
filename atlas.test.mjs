@@ -368,3 +368,32 @@ test('Playback always stops after a single ascending and descending pass',async(
  assert.equal(f.nodes.length,15)
  f.advance(8);assert.equal(f.nodes.length,15);assert.equal(f.frames.size,0)
 })
+
+import {distanceMatrix,lookupDistance,clustersAt,neighborhood,matrixCSV} from './network-core.js'
+test('Network uses the established distance and never joins incompatible spans',()=>{
+ const all=[...catalog.scales,...modes],matrix=distanceMatrix(all)
+ assert.equal(matrix.n,all.length)
+ for(const a of all){
+  assert.equal(lookupDistance(matrix,a.id,a.id),0)
+  for(const b of all){
+   const actual=lookupDistance(matrix,a.id,b.id),expected=pitchDistance(a,b)
+   if(expected===null)assert.ok(Number.isNaN(actual))
+   else assert.equal(actual,expected)
+  }
+ }
+ const exact=clustersAt(matrix,0),groups=clustersAt(matrix,20),wide=clustersAt(matrix,100)
+ assert.ok(exact.length>=groups.length&&groups.length>=wide.length)
+ for(const list of [exact,groups,wide]){
+  assert.equal(list.flatMap(g=>g.members).length,all.length)
+  assert.equal(new Set(list.flatMap(g=>g.members.map(m=>m.id))).size,all.length)
+  assert.ok(list.every(g=>g.members.every(m=>m.circle_ready===g.members[0].circle_ready)))
+ }
+ const a=modes[0],local=neighborhood(matrix,a.id,20,null,10)
+ assert.equal(local.nodes[0].model.id,a.id)
+ assert.ok(local.nodes.length<=11&&local.total>=local.nodes.length-1)
+ assert.deepEqual(local.nodes.slice(1).map(n=>n.model.id),rankMatches(a,all).filter(n=>n.distance<=20).slice(0,10).map(n=>n.model.id))
+ assert.ok(local.edges.every(e=>e.distance<=20))
+ assert.equal(neighborhood(matrix,a.id,20,new Set(),10).nodes.length,1)
+ const csv=matrixCSV(distanceMatrix([a,all.find(m=>!m.circle_ready)]))
+ assert.equal(csv.split('\n').length,3);assert.ok(csv.split('\n').slice(1).every(row=>row.split(',').includes('')))
+})

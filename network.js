@@ -14,7 +14,7 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))>>>0;ret
 const svg=(tag,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
 let audioId=null,playing=false,refreshAudio=()=>{}
 const audio=player(v=>{playing=v;if(!v)audioId=null;refreshAudio()},()=>{},{onError:()=>{by('network-status').textContent='Audio stopped. Please retry.'}})
-async function listen(m){if(playing&&audioId===m.id){audio.stop();return}audio.stop();audioId=m.id;try{await audio.start(m,0)}catch{audio.stop();by('network-status').textContent='Audio could not start.'}}
+async function listen(m){if(playing&&audioId===m.id){audio.stop();return}audio.stop();try{const pending=audio.start(m,0);audioId=m.id;refreshAudio();await pending}catch{audio.stop();by('network-status').textContent='Audio could not start.'}}
 window.addEventListener('pagehide',audio.stop)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop()})
 async function init(){
@@ -49,7 +49,7 @@ async function init(){
  function draw(){
   const eligible=new Set(filterModels(all,{region:by('network-region').value,count:by('network-count').value,micro:by('network-micro').value}).map(m=>m.id))
   const g=neighborhood(matrix,anchor.id,threshold,eligible,10)
-  if(selected&&!g.nodes.some(n=>n.model.id===selected.id))selected=null
+  if(selected&&!g.nodes.some(n=>n.model.id===selected.id)){audio.stop();selected=null}
   by('network-summary').textContent='Showing '+(g.nodes.length-1)+' of '+g.total+' matching neighbors · cluster '+groupBy.get(anchor.id)+' · '+anchor.name
   const chart=svg('svg',{viewBox:'0 0 360 310',role:'group','aria-label':'Local similarity network. Select a numbered node or use the cards below.'})
   const pts=g.nodes.map((n,i)=>i===0?{x:180,y:155}:{x:180+120*Math.sin((i-1)*Math.PI*2/(g.nodes.length-1)),y:155-120*Math.cos((i-1)*Math.PI*2/(g.nodes.length-1))})
@@ -60,7 +60,7 @@ async function init(){
    node.append(svg('circle',{cx:p.x,cy:p.y,r:r+5,class:'node-halo'}),svg('circle',{cx:p.x,cy:p.y,r,fill:color,class:'node-dot'}))
    const t=svg('text',{x:p.x,y:p.y});t.textContent=i?String(i):'A';node.append(t)
    const title=svg('title');title.textContent=label(m);node.append(title)
-   const choose=()=>{selected=i?m:null;draw();chart.parentElement?.querySelector('[data-node="'+CSS.escape(m.id)+'"]')?.focus({preventScroll:true})}
+   const choose=()=>{audio.stop();selected=i?m:null;draw();by('network-graph').querySelector('[data-node="'+CSS.escape(m.id)+'"]')?.focus({preventScroll:true})}
    node.addEventListener('click',choose);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});chart.append(node)
   })
   by('network-graph').replaceChildren(chart)
@@ -68,7 +68,7 @@ async function init(){
   by('network-selection').replaceChildren(box('selected-head',el('small',sel?'Selected comparison':'Reference model'),el('strong',sel?sel.name:anchor.name),el('small',region(sel||anchor))),box('network-actions',button('▶ Listen',()=>listen(sel||anchor),'network-listen'),link('Open atlas','./?model='+encodeURIComponent((sel||anchor).id),'network-action'),...(sel?[link('Compare with '+anchor.name,'./?model='+encodeURIComponent(anchor.id)+'&comparison='+encodeURIComponent(sel.id),'network-action'),button('Use as reference',()=>setAnchor(sel))]:[])))
   by('network-neighbors').replaceChildren(...g.nodes.slice(1).map(({model:m,distance:d},i)=>{
    const number=el('span',String(i+1),'network-number');number.style.background=hue(by('network-color').value==='region'?m.geo_id:groupBy.get(m.id))
-   return box('network-neighbor',number,box('neighbor-info',el('strong',m.name),el('small',region(m)),el('small',m.variant||m.id)),el('strong',fmt(d)+'¢','neighbor-distance'),button('Select',()=>{selected=m;draw();by('network-selection').scrollIntoView({block:'nearest'})}))
+   return box('network-neighbor',number,box('neighbor-info',el('strong',m.name),el('small',region(m)),el('small',m.variant||m.id)),el('strong',fmt(d)+'¢','neighbor-distance'),button('Select',()=>{audio.stop();selected=m;draw();by('network-selection').scrollIntoView({block:'nearest'})}))
   }))
   if(!g.total)by('network-neighbors').append(el('p','No neighbors under this threshold and filter combination.','research-note'))
   refreshAudio=()=>{const b=by('network-selection').querySelector('.network-listen');if(b)b.textContent=playing&&audioId===(selected||anchor).id?'■ Stop':'▶ Listen'}

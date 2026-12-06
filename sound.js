@@ -65,7 +65,17 @@ export function player(onChange,onFrame=()=>{},env={}){
   const real=new Float32Array(amplitudes.length),imag=new Float32Array(amplitudes.map((v,i)=>i*hz<nyquist?v:0))
   osc.frequency.setValueAtTime(hz,at)
   osc.setPeriodicWave(context.createPeriodicWave(real,imag))
-  osc.connect(gain);gain.connect(r.bus)
+  // A low-pass sweep softens the higher partials as the struck note decays.
+  // It shapes timbre, not oscillator frequency.
+  const tone=typeof context.createBiquadFilter==='function'?context.createBiquadFilter():null
+  if(tone){
+   tone.type='lowpass';tone.Q.value=.15
+   const high=Math.min(nyquist*.9,hz*8),low=Math.min(high,Math.max(hz*2.2,400))
+   tone.frequency.setValueAtTime(high,at)
+   tone.frequency.exponentialRampToValueAtTime(low,at+duration*.65)
+   osc.connect(tone);tone.connect(gain)
+  }else osc.connect(gain)
+  gain.connect(r.bus)
   const attack=Math.min(.009,duration*.08),release=Math.min(.065,duration*.25),hold=at+duration-release
   gain.gain.setValueAtTime(0,at)
   gain.gain.linearRampToValueAtTime(NOTE_LEVEL,at+attack)
@@ -73,7 +83,7 @@ export function player(onChange,onFrame=()=>{},env={}){
   gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL*.12,hold)
   gain.gain.linearRampToValueAtTime(0,at+duration)
   r.voices.add(osc)
-  osc.onended=()=>{r.voices.delete(osc);osc.disconnect();gain.disconnect()}
+  osc.onended=()=>{r.voices.delete(osc);osc.disconnect();tone?.disconnect();gain.disconnect()}
   osc.start(at);osc.stop(at+duration+.006)
  }
  function schedule(r,at){
