@@ -33,7 +33,7 @@
 - [Byzantine chant](https://worldmusicscalesatlas.github.io/traditions/byzantine.html): 4 models.
 - [Cambodia — Khmer scale theory](https://worldmusicscalesatlas.github.io/traditions/b22-cambodia-khmer.html): 2 models.
 - [Carnatic classical](https://worldmusicscalesatlas.github.io/traditions/carnatic.html): 72 models.
-- [China](https://worldmusicscalesatlas.github.io/traditions/china.html): 5 models.
+- [China](https://worldmusicscalesatlas.github.io/traditions/china.html): 7 models.
 - [China — flute and bronze bell measurements](https://worldmusicscalesatlas.github.io/traditions/b36-china-instruments.html): 9 models.
 - [Colombian Pacific marimba](https://worldmusicscalesatlas.github.io/traditions/b08-colombia.html): 9 models.
 - [Contemporary Native American flute](https://worldmusicscalesatlas.github.io/traditions/native-flute.html): 1 models.
