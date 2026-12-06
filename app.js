@@ -1,4 +1,5 @@
-import {player} from './sound.js?v=piano-2'
+import {player} from './sound.js?v=keyboard-1'
+import {mountKeyboard} from './keyboard.js?v=keyboard-1'
 import {modes,solfege} from './modes.js'
 import {esc} from './diagrams.js'
 import {nearestDegree} from './compare.js'
@@ -37,7 +38,8 @@ const audio=player(isPlaying=>{
  by('audition').textContent=isPlaying&&voice==='audition'?'■ Stop comparison':'▶ Play comparison'
  if(!isPlaying)by('audio-now').hidden=true
  else{by('audio-now').textContent='Starting playback…';by('audio-now').hidden=false}
-},highlightAudioFrame,{onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
+},highlightAudioFrame,{onManualFrame:frame=>{highlightAudioFrame(frame);if(!frame.length&&!playing)by('audio-now').hidden=true},onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
+const keyboard=mountKeyboard(by('micro-keyboard'),by('micro-keys'),audio,{onError:()=>{by('audio-message').textContent='Keyboard audio could not start. Tap a key to retry.'}})
 function storeView(push=false){
  const url=new URL(location.href);url.search='';url.hash=''
  if(region)url.searchParams.set('region',region)
@@ -56,7 +58,7 @@ for(const type of ['pointerdown','keydown','focusin'])by('atlas').addEventListen
 function chooseRegion(id,push=false,animate=true){
  const group=groups.find(g=>g.id===id);if(!group)return
  globe.stopRotation()
- closePanel();clearTimeout(menuTimer);audio.stop();active=null;region=id
+ closePanel();clearTimeout(menuTimer);audio.stop();keyboard.stop();active=null;region=id
  by('detail').hidden=true;by('atlas').hidden=false;by('region-list').open=false;by('region').value=id
  const models=all.filter(m=>m.geo_id===id)
  select('model',[['','Choose a scale'],...models.map(m=>[m.id,label(m)])],'')
@@ -68,11 +70,11 @@ function chooseRegion(id,push=false,animate=true){
  storeView(push);window.scrollTo(0,0)
 }
 function home(push=false,restart=false){
- clearTimeout(menuTimer);active=null;region='';audio.stop();globe.reset(restart)
+ clearTimeout(menuTimer);active=null;region='';audio.stop();keyboard.stop();globe.reset(restart)
  by('picker').hidden=true;by('region-list').open=false;by('region').value='';by('atlas').hidden=false;by('detail').hidden=true;storeView(push)
 }
 function openScale(m,start=0,push=true){
- globe.stopRotation();clearTimeout(menuTimer);audio.stop();by('audio-message').textContent='';active=m;region=m.geo_id
+ globe.stopRotation();clearTimeout(menuTimer);audio.stop();keyboard.stop();by('audio-message').textContent='';active=m;region=m.geo_id
  degree=m.circle_ready&&!m.reference_pitch_only&&Number.isInteger(Number(start))&&start>=0&&start<m.notes_count?Number(start):0
  by('detail').hidden=false;by('atlas').hidden=true
  for(const [button,panel] of [['info','explanation'],['signature','score'],['compare','compare-panel']]){by(button).setAttribute('aria-expanded','false');by(panel).hidden=true}
@@ -88,6 +90,7 @@ function render(){
  by('subtitle').textContent=[active.local_script,active.tradition,active.category,active.variant].filter(Boolean).join(' · ')
  by('panels').innerHTML='<div '+'class="interactive-wheel" tabindex="0" aria-label="Diatonic ring. Use left and right arrows to transpose."'+'>'+wheel(m,t,pref,ref,other)+'</div>'+'<p class="dial-tip">Drag to transpose · Tap left or right for ±50¢ · Tap a colored segment to listen</p>'
  by('steps').textContent='Steps in cents · '+m.intervals_cents.map(fmt).join(' · ')
+ keyboard.update(m,t,pref)
  by('score').querySelector('.content').innerHTML=notation(m,t,pref,ref)
  const refs=active.source_ids.map(id=>sources.find(s=>s.id===id)).filter(Boolean)
  by('explanation').querySelector('.content').innerHTML='<h2>About this tuning</h2><p>'+esc([active.name,active.tradition,active.tuning_model].filter(Boolean).join(' · '))+'</p>'+(active.context_note?'<p>'+esc(active.context_note)+'</p>':'')+(active.cultural_reuse_status?'<p><strong>Cultural reuse:</strong> '+esc(active.cultural_reuse_status)+'</p>':'')+(active.audit_status?'<p><strong>Evidence review:</strong> '+esc(active.audit_status)+(active.audit_note?' — '+esc(active.audit_note):'')+'</p>':'')+'<p>'+(m.circle_ready?'Read clockwise from the top. Each colored arc spans one step between successive scale notes. Its width shows the interval size in cents (100¢ = one equal-tempered semitone). The inner letters are diatonic reference notes. Drag them to transpose the reference pitch. Signature lists the sounding notes and their exact alterations.':'This open span ends at its documented final pitch.')+'</p>'+refs.map(s=>'<p><a href="'+esc(s.url)+'">'+esc(s.citation)+'</a></p>').join('')+(refs.length?'<small>Source interpretation under review.</small>':'')
@@ -171,11 +174,12 @@ function segmentFor(layer,index,model){
 }
 function highlightAudioFrame(frame){
  lastAudioFrame=frame
+ keyboard.highlight(frame)
  for(const el of by('panels').querySelectorAll('.sounding-degree'))el.classList.remove('sounding-degree')
  if(!frame.length){if(playing)by('audio-now').textContent='Between pitches…';return}
  const models=[active?current():null,lookup(by('comparison').value)]
  for(const p of frame)segmentFor(p.layer,p.index,models[p.layer])?.classList.add('sounding-degree')
- by('audio-now').textContent=frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | ')
+ by('audio-now').textContent=frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.keyboardIndex!==undefined?'Key '+(p.keyboardIndex+1):p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | ')
  by('audio-now').hidden=false
 }
 // One piano-like sound, fixed tempo and conservative default gain.
@@ -229,7 +233,7 @@ function applyTonic(value,step=0,save=true){
  const previous=tonic
  if(value===previous)return
  tonic=value
- if(playing)audio.stop()
+ audio.stop();keyboard.stop()
  render();if(save)storeView()
  if(step&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   by('panels').querySelector('.dial-notes')?.animate(

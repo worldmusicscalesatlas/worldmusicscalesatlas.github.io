@@ -37,7 +37,7 @@ const bounded=(n,fallback,lo,hi)=>Number.isFinite(Number(n))?clamp(Number(n),lo,
 // Timbres are synthesized, not recordings or claims about traditional instrument sound.
 const MASTER_LIMIT=.35, NOTE_LEVEL=.23
 export function player(onChange,onFrame=()=>{},env={}){
- let context,run=null,generation=0,volume=.6
+ let context,run=null,manual=null,generation=0,volume=.6
  const request=env.requestFrame|| (fn=>requestAnimationFrame(fn))
  const cancel=env.cancelFrame|| (id=>cancelAnimationFrame(id))
  const factory=env.createContext|| (()=>{const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)throw Error('Web Audio is unavailable');return new C()})
@@ -53,13 +53,51 @@ export function player(onChange,onFrame=()=>{},env={}){
   }
  }
  function stop(){
-  generation++;const old=run;run=null;clearRun(old);onFrame([]);onChange(false)
+  generation++;const old=run,keys=manual;run=null;manual=null;clearRun(old);clearRun(keys);env.onManualFrame?.([]);onFrame([]);onChange(false)
  }
+ function getContext(){
+  if(!context||context.state==='closed'){
+   context=factory()
+   const ctx=context
+   ctx.addEventListener?.('statechange',()=>{if(context===ctx&&(run?.bus||manual?.bus)&&ctx.state!=='running')stop()})
+  }
+  return context
+ }
+ function manualFrame(){
+  env.onManualFrame?.(manual?[...manual.keys.values()].filter(k=>k.release).map(k=>k.pitch):[])
+ }
+ async function press(key,pitch){
+  if(!pitch||!Number.isFinite(pitch.hz)||pitch.hz<=0)throw Error('Invalid keyboard frequency')
+  if(run)stop()
+  if(!manual)manual={keys:new Map(),voices:new Set(),frame:null,bus:null}
+  const r=manual
+  if(r.keys.has(key)||r.keys.size>=6||r.voices.size>=6)return
+  const k={pitch,release:null,released:false,pressedAt:Date.now()};r.keys.set(key,k)
+  try{
+   const ctx=getContext()
+   if(ctx.state!=='running')await ctx.resume()
+   if(manual!==r||r.keys.get(key)!==k)return
+   if(k.released&&Date.now()-k.pressedAt>500){r.keys.delete(key);return}
+   if(ctx.state!=='running')throw Error('Audio could not start')
+   if(r.voices.size>=6){r.keys.delete(key);return}
+   if(!r.bus){r.bus=ctx.createGain();r.bus.gain.value=volume*MASTER_LIMIT;r.bus.connect(ctx.destination)}
+   k.release=voice(r,pitch.hz,ctx.currentTime+.008,k.released ? .16 : 2.4,NOTE_LEVEL/4,()=>{
+    if(manual===r&&r.keys.get(key)===k){r.keys.delete(key);manualFrame()}
+   })
+   manualFrame()
+  }catch(error){if(manual===r){r.keys.delete(key);manualFrame();throw error}}
+ }
+ function release(key){
+  const k=manual?.keys.get(key);if(!k)return
+  if(!k.release){k.released=true;return}
+  manual.keys.delete(key);k.release();manualFrame()
+ }
+ function releaseKeys(){if(manual){const old=manual;manual=null;clearRun(old);manualFrame()}}
  function setVolume(value){
   volume=bounded(value,60,0,100)/100
   if(run?.bus){const now=context.currentTime;run.bus.gain.cancelScheduledValues(now);run.bus.gain.setTargetAtTime(volume*MASTER_LIMIT,now,.015)}
  }
- function voice(r,hz,at,duration){
+ function voice(r,hz,at,duration,level=NOTE_LEVEL,onDone=()=>{}){
   if(!Number.isFinite(hz)||hz<=0)throw Error('Invalid frequency')
   // A struck-string approximation: bright attack, rapidly decaying upper harmonics,
   // and a longer fundamental. Harmonics are exact multiples, never detuned.
@@ -82,13 +120,14 @@ export function player(onChange,onFrame=()=>{},env={}){
   gain.connect(r.bus)
   const attack=Math.min(.009,duration*.08),release=Math.min(.065,duration*.25),hold=at+duration-release
   gain.gain.setValueAtTime(0,at)
-  gain.gain.linearRampToValueAtTime(NOTE_LEVEL,at+attack)
-  gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL*.48,at+attack+(hold-at-attack)*.22)
-  gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL*.12,hold)
+  gain.gain.linearRampToValueAtTime(level,at+attack)
+  gain.gain.exponentialRampToValueAtTime(level*.48,at+attack+(hold-at-attack)*.22)
+  gain.gain.exponentialRampToValueAtTime(level*.12,hold)
   gain.gain.linearRampToValueAtTime(0,at+duration)
   r.voices.add(osc)
-  osc.onended=()=>{r.voices.delete(osc);osc.disconnect();tone?.disconnect();gain.disconnect()}
+  osc.onended=()=>{r.voices.delete(osc);osc.disconnect();tone?.disconnect();gain.disconnect();onDone()}
   osc.start(at);osc.stop(at+duration+.006)
+  return ()=>{const now=Math.max(context.currentTime,at+.055);try{gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,.012);osc.stop(now+.05)}catch{}}
  }
  function schedule(r,at){
   r.start=at;r.end=at+r.plan.length*r.beat;r.index=-1
@@ -113,11 +152,7 @@ export function player(onChange,onFrame=()=>{},env={}){
   const r={token,plan,beat,voices:new Set(),frame:null,bus:null}
   run=r;onChange(true)
   try{
-   if(!context||context.state==='closed'){
-    context=factory()
-    const ctx=context
-    ctx.addEventListener?.('statechange',()=>{if(context===ctx&&run?.bus&&ctx.state!=='running')stop()})
-   }
+   getContext()
    if(context.state!=='running')await context.resume()
    if(run!==r||token!==generation)return
    if(context.state!=='running')throw Error('Audio could not start')
@@ -125,5 +160,5 @@ export function player(onChange,onFrame=()=>{},env={}){
    r.first=context.currentTime+.03;schedule(r,r.first);tick(r)
   }catch(error){if(run===r){stop();throw error}}
  }
- return {stop,setVolume,startPlan,async start(model,tonic){return startPlan({primary:model,tonic,mode:'primary'})}}
+ return {stop,setVolume,startPlan,press,release,releaseKeys,async start(model,tonic){return startPlan({primary:model,tonic,mode:'primary'})}}
 }

@@ -27,6 +27,8 @@ The public catalog contains 393 documented tuning models across 65 geographical 
 
 - [Scale network](https://worldmusicscalesatlas.github.io/network.html): map-first exploration of similar scales, fit-to-results maps, grouped markers, pitch fingerprints and comparison explanations, shareable selections, threshold-based numerical clusters and full distance-matrix export.
 
+- Playable scale-adaptive keyboard: two octaves for octave-closed models, documented pitches for open spans, laptop letters and simultaneous touch notes using the existing piano-like synthesis.
+
 ## Research methodology
 
 The Atlas distinguishes theoretical modal structures, nominal instrument tunings, measured pitch inventories and secondary-source representations. Measured spans are preserved without imposing artificial octave closure. The first pitch is treated as a playback reference where a musical tonic is not established by the evidence.
