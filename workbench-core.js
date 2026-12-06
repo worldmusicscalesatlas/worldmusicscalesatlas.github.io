@@ -2,7 +2,7 @@
 export function customModel(values,{octave=true,name='My scale'}={}){
  if(!Array.isArray(values)||values.length<2||values.length>(octave?12:24)||values.some(v=>!Number.isFinite(v)))throw Error('Enter 2–'+(octave?12:24)+' finite pitch positions.')
  if(values[0]!==0)throw Error('The first position must be 0 cents.')
- if(values.some((v,i)=>i>0&&v-values[i-1]<.1))throw Error('Pitch positions must increase by at least 0.1 cent.')
+ if(values.some((v,i)=>i>0&&v-values[i-1]<.1-1e-8))throw Error('Pitch positions must increase by at least 0.1 cent.')
  if(octave&&values.at(-1)>1199.9)throw Error('For an octave scale, enter positions below 1200 cents; closure is added automatically.')
  if(!octave&&values.at(-1)>6000)throw Error('Open spans are limited to 6000 cents.')
  const p=octave?[...values,1200]:values

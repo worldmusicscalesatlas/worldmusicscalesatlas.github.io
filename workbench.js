@@ -1,6 +1,7 @@
 import {customModel,parsePositions,measuredPositions,centsBetween} from './workbench-core.js'
 import {microphone} from './microphone.js'
 import {modes} from './modes.js'
+import {geographicGroups,placeMapMarkers} from './network-core.js'
 import {validateCatalog,rankMatches,pitches} from './research.js'
 import {wheel} from './wheel.js'
 import {fmt} from './theory.js'
@@ -15,7 +16,7 @@ const link=(text,href)=>{const a=node('a',text);a.href=href;return a}
 const initial=[0,200,350,500,700,900,1050]
 const round=n=>Number(n.toFixed(6))
 const distanceText=d=>d===0?'0¢':d<.005?'<0.005¢':Number(d.toFixed(2))+'¢'
-let model=customModel(initial),all=[],catalogLoaded=false,selected=null,ranked=[],playing=false,voice='',stable=null,captured=[],micState='off'
+let model=customModel(initial),all=[],regions=[],catalogLoaded=false,selected=null,ranked=[],playing=false,voice='',stable=null,captured=[],micState='off'
 function status(id,message,error=false){const e=by(id);e.textContent=message;e.classList.toggle('workbench-error',error)}
 function feedback(frame){
  keyboard.highlight(frame)
@@ -134,10 +135,30 @@ by('add-position').onclick=()=>{
  values.push(round(gaps[0].p+gaps[0].g/2));values.sort((a,b)=>a-b);commit(customModel(values,{octave:model.circle_ready,name:model.name}))
 }
 by('reset-model').onclick=()=>{by('custom-span').value='octave';by('custom-name').value='My scale';commit(customModel(initial))}
+function renderMatchMap(matches){
+ const {groups,unmapped}=geographicGroups(matches,regions),markers=placeMapMarkers(groups),ns='http://www.w3.org/2000/svg'
+ const svg=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
+ const chart=svg('svg',{viewBox:'0 0 720 360',role:'group','aria-label':'Locations of the ten closest documented models'})
+ chart.append(svg('image',{href:'globe-relief.jpg',width:720,height:360,preserveAspectRatio:'none'}))
+ for(const p of markers){
+  if(p.x!==p.mx||p.y!==p.my)chart.append(svg('line',{x1:p.x,y1:p.y,x2:p.mx,y2:p.my,stroke:'white','stroke-width':1.5}),svg('circle',{cx:p.x,cy:p.y,r:3,fill:'white'}))
+  const names=[...new Set(p.nodes.map(n=>n.model.location||n.model.tradition||'Catalog entry'))].join(' / ')
+  const g=svg('g',{class:'custom-map-marker',tabindex:0,role:'button','aria-label':names+' · '+p.nodes.length+' matching models'})
+  g.append(svg('circle',{cx:p.mx,cy:p.my,r:22,fill:'#126269',stroke:'white','stroke-width':2.5}))
+  const t=svg('text',{x:p.mx,y:p.my,fill:'white','font-size':17,'font-weight':700,'text-anchor':'middle','dominant-baseline':'central'});t.textContent=p.nodes.length;g.append(t)
+  const title=svg('title',{});title.textContent=names+' · '+p.nodes.map(n=>n.model.name).join(', ');g.append(title)
+  const choose=()=>{by('custom-map-selection').replaceChildren(node('strong',names),...p.nodes.map(n=>button(n.model.name+' · '+distanceText(n.distance),()=>select(n.model))))}
+  g.onclick=choose;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};chart.append(g)
+ }
+ by('custom-match-map').replaceChildren(chart)
+ by('custom-map-selection').replaceChildren()
+ by('custom-map-note').textContent=markers.length+' mapped locations among the ten closest models; '+unmapped.length+' models have no map anchor. Locations are approximate catalog associations. Your custom or measured model has no inferred geographical origin. Natural Earth.'
+}
 function renderRanking(){
  by('custom-comparison').hidden=true
  if(!catalogLoaded){status('match-status','Loading catalog…');return}
  ranked=rankMatches(model,all)
+ renderMatchMap(ranked.slice(0,10))
  status('match-status',ranked.length?'Compared against '+ranked.length+' compatible models. Showing the 10 closest; '+(all.length-ranked.length)+' incompatible span classifications excluded.':'No compatible documented models.')
  by('custom-ranking').replaceChildren(...ranked.slice(0,10).map(({model:m,distance:d},i)=>{
   const head=group('custom-match-head',node('strong',(i+1)+'. '+m.name),node('span',distanceText(d),'custom-distance'))
@@ -183,5 +204,8 @@ window.addEventListener('pagehide',()=>{stopMic();stopAudio()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMic();stopAudio()}})
 renderCaptured();commit(model)
 fetch('catalog.json').then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()}).then(c=>{
- const report=validateCatalog(c,modes),invalid=new Set(report.invalid);all=[...c.scales,...modes].filter(m=>!invalid.has(m.id));catalogLoaded=true;renderRanking()
+ const report=validateCatalog(c,modes),invalid=new Set(report.invalid);all=[...c.scales,...modes].filter(m=>!invalid.has(m.id));regions=c.regions;catalogLoaded=true
+ const seed=all.find(m=>m.id===new URLSearchParams(location.search).get('model'))
+ if(seed){try{const next=customModel(pitches(seed).map(round),{octave:seed.circle_ready,name:seed.name+' (custom copy)'});by('custom-name').value=next.name;by('custom-span').value=next.circle_ready?'octave':'open';commit(next);return}catch{status('editor-status','This catalog model exceeds editor limits; the default scale is available.',true)}}
+ renderRanking()
 }).catch(()=>status('match-status','Catalog unavailable. You can still create and play your own model.',true))
