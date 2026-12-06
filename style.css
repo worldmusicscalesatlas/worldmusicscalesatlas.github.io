@@ -199,3 +199,18 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
 [data-endpoint-index].sounding-degree .endpoint-mark,[data-endpoint-index].selected-degree .endpoint-mark,[data-endpoint-index]:focus-visible .endpoint-mark{fill:var(--accent);stroke:var(--card);stroke-width:2}
 
 .atlas-research-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:min(450px,calc(100% - 24px))}@media(max-width:650px){.atlas-research-actions{width:min(360px,calc(100% - 16px));gap:.3rem}.atlas-research-actions a{font-size:.8rem;gap:.3rem;padding:.4rem .25rem}.atlas-research-actions .research-nav-icon{width:17px;height:17px}}
+
+/* Adaptive instrument: two visible octave rows, no Western piano-key assumptions. */
+.micro-keyboard{margin:1rem 0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.micro-keyboard summary{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.9rem 1rem;cursor:pointer;list-style:none}
+.micro-keyboard summary::-webkit-details-marker{display:none}.micro-keyboard summary strong,.micro-keyboard summary small{display:block}
+.micro-keyboard summary strong{font-size:1.12rem}.micro-keyboard summary small{font-size:.83rem;color:var(--muted)}
+.micro-keyboard[open] .analysis-chevron{transform:rotate(180deg)}.keyboard-content{padding:0 1rem 1rem}
+.keyboard-header{display:grid;gap:.25rem;margin:.5rem 0}.keyboard-header small{color:var(--muted)}
+#micro-keys{outline-offset:3px;min-width:0}.keyboard-row-label{margin:.65rem 0 .3rem;font-size:.81rem;font-weight:650;color:var(--muted)}
+.keyboard-keys{display:grid;grid-template-columns:repeat(var(--key-count),minmax(0,1fr));gap:4px}
+.micro-key{min-width:0;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.25rem;padding:.4rem .1rem;background:var(--bg);border:1px solid var(--line);border-bottom:4px solid var(--line);border-radius:7px;touch-action:none;user-select:none;-webkit-user-select:none;transition:background .08s}
+.micro-key.key-reference{background:var(--soft);border-color:var(--accent)}.micro-key.key-sounding{background:var(--accent);border-color:var(--accent);color:var(--bg);transform:translateY(2px)}
+.key-note{font-size:clamp(.85rem,2.4vw,1.15rem);font-weight:700;white-space:nowrap}.key-cents{font-size:.7rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.1}.key-shortcut{font-size:.76rem;font-weight:650;border:1px solid currentColor;border-radius:4px;padding:.08rem .3rem;opacity:.8}
+@media(max-width:650px){.keyboard-content{padding:0 .5rem .7rem}.micro-keyboard summary{padding:.75rem}.keyboard-keys{gap:2px}.micro-key{min-height:92px;border-radius:5px;padding:.3rem 0}.key-note{font-size:.76rem}.key-cents{font-size:.59rem}.key-shortcut{font-size:.65rem;padding:.06rem .2rem}.keyboard-header small{font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){.micro-key{transition:none}}

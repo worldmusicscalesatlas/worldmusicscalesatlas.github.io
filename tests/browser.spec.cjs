@@ -199,7 +199,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
   await expect(page.locator('.network-neighbor')).toHaveCount(20)
   await expect(page.locator('#network-more')).toBeHidden()
   await expect(page.locator('#network-advanced')).not.toHaveAttribute('open','')
-  await page.locator('#network-advanced summary').click()
+  await page.locator('#network-advanced > summary').click()
   await page.locator('#network-threshold').fill('0')
   await expect(page.locator('#network-threshold-value')).toHaveText('0¢')
   await page.locator('#network-search').fill('Abu Ata')
