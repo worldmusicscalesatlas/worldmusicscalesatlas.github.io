@@ -50,7 +50,7 @@ async function init(){
   if(selected&&!g.nodes.some(n=>n.model.id===selected.id)){audio.stop();selected=null}
   const matches=g.nodes.slice(1),locations=new Set(matches.map(n=>n.model.geo_id))
   const same=matches.filter(n=>n.distance===0).length,near=matches.filter(n=>n.distance>0&&n.distance<.005).length
-  by('network-summary').textContent=matches.length?'Showing '+matches.length+' of '+g.total+' matches in '+locations.size+' catalog geographical '+(locations.size===1?'entry':'entries')+'. '+(same+near?(same+near)+' of these have identical or almost identical pitch positions.':'The closest match is '+fmt(matches[0].distance)+'¢ away.'):'No matching scales at this distance. Try a different scale or widen the maximum distance in Advanced research options.'
+  by('network-summary').textContent=matches.length?'Showing '+matches.length+' of '+g.total+' matches in '+locations.size+' catalog region'+(locations.size===1?'':'s')+'. '+(same+near?(same+near)+' of these have identical or almost identical pitch positions.':'The closest match is '+fmt(matches[0].distance)+'¢ away.'):'No matching scales at this distance. Try a different scale or widen the maximum distance in Advanced research options.'
   const reference=box('selected-head',el('small','Selected scale'),el('strong',anchor.name),el('small',region(anchor)))
   by('network-reference').replaceChildren(reference,button('▶ Listen',()=>listen(anchor),'network-listen'),link('Open atlas','./?model='+encodeURIComponent(anchor.id),'network-action'))
   const geo=geographicGroups(g.nodes,catalog.regions),markers=placeMapMarkers(geo.groups),origin=markers.find(p=>p.nodes.some(n=>n.model.id===anchor.id))
@@ -76,7 +76,7 @@ async function init(){
    node.addEventListener('click',choose);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});chart.append(node)
   }
   by('network-graph').replaceChildren(chart)
-  by('network-map-note').textContent='Markers use approximate catalog locations, not exact origins. Lines show pitch similarity, not travel or cultural transmission.'+(origin?'':' The selected scale has no assigned map location; only mapped matches are shown.')+(geo.unmapped.some(n=>n.model.id!==anchor.id)?' Some matches have no map location; all are listed below.':'')+' Tap a marker to inspect its matches. Natural Earth.'
+  by('network-map-note').textContent='Markers use approximate catalog locations, not exact origins. A+number means matches share the selected scale’s map location. Lines show pitch similarity, not travel or cultural transmission.'+(origin?'':' The selected scale has no assigned map location; only mapped matches are shown.')+(geo.unmapped.some(n=>n.model.id!==anchor.id)?' Some matches have no map location; all are listed below.':'')+' Tap a marker to inspect its matches. Natural Earth.'
   const sel=selected,group=sel&&markers.find(p=>p.nodes.some(n=>n.model.id===sel.id))
   by('network-selection').hidden=!sel
   if(sel){
@@ -90,7 +90,9 @@ async function init(){
    return box('network-neighbor',number,details,box('distance-label',el('strong',fmt(d)+'¢','neighbor-distance'),el('small',d===0?'Identical':d<.005?'Almost identical':'Pitch distance')),actions)
   }))
   if(!g.total)by('network-neighbors').append(el('p','No matches under the current settings.','research-note'))
-  by('network-more').hidden=g.total<=limit
+  by('network-more').hidden=g.total<=limit||limit>=10
+  by('network-all-wrap').hidden=g.total<=limit
+  by('network-all').href='explore.html?model='+encodeURIComponent(anchor.id)+'#similar-panel'
   refreshAudio=()=>{const refButton=by('network-reference').querySelector('.network-listen'),selButton=by('network-selection').querySelector('.network-listen');if(refButton)refButton.textContent=playing&&audioId===anchor.id?'■ Stop':'▶ Listen';if(selButton)selButton.textContent=playing&&audioId===sel?.id?'■ Stop':'▶ Listen'}
   refreshAudio()
  }
@@ -99,7 +101,7 @@ async function init(){
  by('network-threshold').oninput=e=>{threshold=Number(e.target.value);limit=5;by('network-threshold-value').value=threshold+'¢';recompute();draw()}
  for(const id of ['network-region','network-count','network-micro'])by(id).onchange=()=>{limit=5;draw()}
  by('network-clear').onclick=()=>{for(const id of ['network-region','network-count','network-micro'])by(id).value='';threshold=20;limit=5;by('network-threshold').value='20';by('network-threshold-value').value='20¢';recompute();draw()}
- by('network-more').onclick=()=>{limit=Math.min(limit+5,all.length);draw()}
+ by('network-more').onclick=()=>{limit=Math.min(limit+5,10);draw()}
  by('cluster-prev').onclick=()=>{clusterPage--;renderClusters()};by('cluster-next').onclick=()=>{clusterPage++;renderClusters()}
  by('network-export').onclick=()=>{const url=URL.createObjectURL(new Blob([matrixCSV(matrix)],{type:'text/csv;charset=utf-8'})),a=link('Download',url);a.download='atlas-pitch-distance-100c.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  anchorOptions();recompute();draw();by('network-workspace').hidden=false;by('network-status').textContent=all.length+' models · fixed 100¢ alignment penalty'+(invalid.size?' · '+invalid.size+' invalid models excluded':'')
