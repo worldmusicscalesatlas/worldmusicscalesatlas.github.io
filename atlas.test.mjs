@@ -19,7 +19,7 @@ import {readFileSync} from 'node:fs'
 import {wheel,rotateModel,rotateTonic,notation} from './wheel.js'
 const catalog=JSON.parse(readFileSync(new URL('./catalog.json',import.meta.url)))
 test('Every geographic model is selectable and transposable through 24 ring positions',()=>{
- assert.equal(catalog.scales.length,393)
+ assert.equal(catalog.scales.length,395)
  for(const m of catalog.scales){
   assert.ok(catalog.regions.find(g=>g.id===m.geo_id).model_ids.includes(m.id))
   for(let t=0;t<12;t+=.5){
@@ -69,7 +69,7 @@ test('Batch 02 Javanese observations preserve the verified source values and dis
  const expected=[["EXP-IDN-ELLIS-1885-SLENDRO-MEAN",[228,256,244,232,240],true,5],["EXP-IDN-ELLIS-1885-SLENDRO-LOWER-GENDER",[191,251,249,261,220],false,6],["EXP-IDN-ELLIS-1885-SLENDRO-UPPER-GENDER",[219,256,261,223,288],false,6],["EXP-IDN-ELLIS-1885-SLENDRO-LAND-SARON",[270,200,266,239,243],false,6],["EXP-IDN-ELLIS-1885-PELOG-INVENTORY",[137,309,129,112,133,278,102],true,7],["EXP-IDN-ELLIS-1885-PELOG-DANGSOE",[137,550,133,278,102],true,5],["EXP-IDN-ELLIS-1885-PELOG-BEM-ELLIS",[137,438,112,411,102],true,5],["EXP-IDN-ELLIS-1885-PELOG-BEM-LAND",[147,416,96,429,112],true,5],["EXP-IDN-ELLIS-1885-PELOG-BARANG-ELLIS",[137,438,112,133,380],true,5],["EXP-IDN-ELLIS-1885-PELOG-BARANG-LAND",[151,426,111,179,333],true,5]]
  const region=catalog.regions.find(g=>g.id==='exp-idn')
  assert.ok(region);assert.deepEqual(region.country_iso3_for_navigation,['IDN'])
- assert.equal(catalog.regions.length,65);assert.equal(catalog.sources.length,99)
+ assert.equal(catalog.regions.length,65);assert.equal(catalog.sources.length,101)
  assert.deepEqual(region.model_ids,expected.map(row=>row[0]))
  for(const [id,steps,circular,n] of expected){
   const model=catalog.scales.find(m=>m.id===id)
@@ -141,7 +141,7 @@ test('Batches 09–10 evidence metadata, observed ranges and source integrity',(
  }
  assert.equal(catalog.scales.filter(m=>/^B09-|^B10-/.test(m.id)).length,11)
  assert.equal(new Set(catalog.scales.map(m=>m.id)).size,catalog.scales.length)
- for(const m of catalog.scales){assert.ok(m.audit_status&&m.audit_note);assert.ok(m.intervals_cents.every(x=>Number.isFinite(x)&&x>0));assert.equal(m.circle_ready,Math.abs(m.intervals_cents.reduce((a,b)=>a+b,0)-1200)<1e-8);assert.ok(m.source_ids.length&&m.source_ids.every(id=>catalog.sources.some(s=>s.id===id)));assert.ok(catalog.regions.find(g=>g.id===m.geo_id).model_ids.includes(m.id))}
+ for(const m of catalog.scales){assert.ok(m.audit_status&&m.audit_note);assert.ok(m.intervals_cents.every(x=>Number.isFinite(x)&&x>0));if(m.circle_ready)assert.ok(Math.abs(m.intervals_cents.reduce((a,b)=>a+b,0)-1200)<1e-8);assert.ok(m.source_ids.length&&m.source_ids.every(id=>catalog.sources.some(s=>s.id===id)));assert.ok(catalog.regions.find(g=>g.id===m.geo_id).model_ids.includes(m.id))}
  assert.equal(catalog.scales.filter(m=>m.audit_status==='Source-based numerical representation rechecked').length,94)
  assert.equal(catalog.scales.filter(m=>m.audit_status==='Historical primary table rechecked').length,4)
 })
@@ -158,13 +158,13 @@ test('Batches 11–14 preserve primary frequency observations',()=>{
 })
 
 test('Public navigation contains only 65 playable geographic entries and linked references',()=>{
- assert.equal(catalog.scales.length,393);assert.equal(catalog.regions.length,65)
+ assert.equal(catalog.scales.length,395);assert.equal(catalog.regions.length,65)
  assert.deepEqual(playableRegions(catalog.regions,catalog.scales),catalog.regions)
  const ids=new Set(catalog.scales.map(s=>s.id))
  for(const g of catalog.regions){assert.ok(g.model_ids.length);assert.ok(g.model_ids.every(id=>ids.has(id)&&catalog.scales.find(s=>s.id===id).geo_id===g.id));assert.equal(coverageLabel(g),g.model_ids.length+' models')}
- const assigned=catalog.regions.flatMap(g=>g.model_ids);assert.equal(assigned.length,393);assert.equal(new Set(assigned).size,393)
+ const assigned=catalog.regions.flatMap(g=>g.model_ids);assert.equal(assigned.length,395);assert.equal(new Set(assigned).size,395)
  for(const s of catalog.scales)assert.ok(assigned.includes(s.id))
- const referenced=new Set(catalog.scales.flatMap(m=>m.source_ids));assert.equal(referenced.size,99);assert.ok(catalog.sources.every(s=>referenced.has(s.id)))
+ const referenced=new Set(catalog.scales.flatMap(m=>m.source_ids));assert.equal(referenced.size,101);assert.ok(catalog.sources.every(s=>referenced.has(s.id)))
  const fake=[{id:'empty',model_ids:[]},{id:'missing',model_ids:['missing-id']},{id:'context',coverage_status:'context_only',model_ids:['example']},{id:'wrong',model_ids:['example']},{id:'ok',model_ids:['example']}]
  assert.deepEqual(playableRegions(fake,[{id:'example',geo_id:'ok'}]).map(g=>g.id),['ok'])
 })
@@ -246,7 +246,7 @@ test('Batches 39–45 preserve priority-region theoretical and nominal inventori
 import {pitches as researchPitches,distance as pitchDistance,rankMatches,filterModels,validateCatalog} from './research.js'
 test('Research explorer validates the full catalog without claiming source verification',()=>{
  const report=validateCatalog(catalog,modes)
- assert.equal(report.total,400)
+ assert.equal(report.total,402)
  assert.deepEqual(report.issues,[])
  const altered={...catalog,scales:catalog.scales.map((m,i)=>i===0?{...m,intervals_cents:[-1,...m.intervals_cents.slice(1)]}:m)}
  assert.ok(validateCatalog(altered,modes).invalid.includes(catalog.scales[0].id))
@@ -436,7 +436,7 @@ test('Location playlist preserves exact frequencies and finishes each scale befo
 })
 
 import {keyboardRows} from './keyboard.js'
-test('Keyboard preserves all 400 pitch models and extends only octave-closed models',()=>{
+test('Keyboard preserves all catalog pitch models and extends only octave-closed models',()=>{
  for(const model of [...catalog.scales,...modes]){
   const p=positions(model.intervals_cents),keys=keyboardRows(model,2.5).flat(),expected=model.circle_ready?[...p.slice(0,-1),...p.map(v=>v+1200)]:p
   assert.deepEqual(keys.map(k=>k.cents),expected)
@@ -487,5 +487,61 @@ test('Keyboard and pitch map use the same interval colors and numbered positions
    assert.equal((graphic.match(/class="degree-dot"/g)||[]).length,model.notes_count)
    assert.equal((graphic.match(/class="pitch-name"/g)||[]).length,model.notes_count)
   }
+ }
+})
+
+import {customModel,parsePositions,measuredPositions,estimatePitch,stablePitch,centsBetween} from './workbench-core.js'
+import {microphone} from './microphone.js'
+test('Custom models validate positions and preserve exact microtonal steps',()=>{
+ const m=customModel(parsePositions('0, 200; 351.25\n500 700 900 1050'))
+ assert.equal(m.notes_count,7);assert.equal(m.circle_ready,true);assert.equal(m.intervals_cents.reduce((a,b)=>a+b,0),1200)
+ assert.deepEqual(positions(m.intervals_cents).slice(0,-1),[0,200,351.25,500,700,900,1050])
+ assert.throws(()=>customModel([0,200,200]),/increase/)
+ assert.throws(()=>customModel([0,200,1200]),/below 1200/)
+ assert.throws(()=>parsePositions('0 100 junk'),/numbers/)
+ const open=customModel([0,500,700,1200],{octave:false})
+ assert.equal(open.circle_ready,false);assert.equal(open.notes_count,4)
+ assert.equal(positions(open.intervals_cents).at(-1),1200)
+ const twelve=customModel(Array.from({length:12},(_,i)=>i*100)),keys=keyboardRows(twelve).flat()
+ assert.equal(keys.length,25);assert.equal(new Set(keys.map(k=>k.key)).size,25);assert.ok(keys.every(k=>k.key))
+ assert.doesNotMatch(wheel(twelve,0,'Sharps','Major'),/NaN|undefined/)
+ const major=customModel([0,200,400,500,700,900,1100])
+ assert.equal(pitchDistance(major,modes[0]),0)
+})
+test('Measured frequencies keep open spans and explicitly fold octave classes',()=>{
+ const readings=[440,550,660,880]
+ const a=measuredPositions(readings),b=measuredPositions(readings,{octave:true,referenceIndex:0})
+ assert.deepEqual(a.values,[0,386.3,702,1200]);assert.equal(a.model.circle_ready,false);assert.equal(a.merged,0)
+ assert.deepEqual(b.values,[0,386.3,702]);assert.equal(b.model.circle_ready,true);assert.equal(b.merged,1)
+ assert.deepEqual(readings,[440,550,660,880])
+ const shifted=measuredPositions([550,440,880],{octave:true,referenceIndex:0});assert.equal(shifted.referenceHz,550);assert.deepEqual(shifted.values,[0,813.7])
+ assert.throws(()=>measuredPositions([440,440]),/2–/)
+})
+test('YIN-inspired detector estimates clean harmonic tones at common sample rates and rejects noise',()=>{
+ for(const rate of [44100,48000])for(const hz of [73.42,110,220,261.625565,440,523.25113,1000,1760]){
+  const frame=Float32Array.from({length:4096},(_,i)=>.3*Math.sin(2*Math.PI*hz*i/rate)+.1*Math.sin(4*Math.PI*hz*i/rate))
+  const p=estimatePitch(frame,rate);assert.ok(p);assert.ok(Math.abs(centsBetween(p.hz,hz))<3);assert.ok(p.periodicity>.88)
+ }
+ let seed=12345;const noise=Float32Array.from({length:4096},()=>{seed=(1664525*seed+1013904223)>>>0;return (seed/4294967296-.5)*.8})
+ assert.equal(estimatePitch(noise,48000),null);assert.equal(estimatePitch(new Float32Array(4096),48000),null)
+ const steady=Array.from({length:5},(_,i)=>({hz:440+i*.1,periodicity:.95}))
+ assert.ok(stablePitch(steady));assert.equal(stablePitch(steady.slice(0,4)),null)
+ assert.equal(stablePitch([...steady.slice(0,4),{hz:470,periodicity:.95}]),null)
+})
+test('Microphone cancellation releases a pending permission stream without starting audio',async()=>{
+ let resolve,stops=0,contexts=0;const states=[]
+ const mic=microphone(()=>{},s=>states.push(s),{media:()=>({getUserMedia:()=>new Promise(r=>resolve=r)}),context:()=>{contexts++;throw Error('must not start')}})
+ const pending=mic.start();mic.stop();resolve({getTracks:()=>[{stop:()=>stops++}]});await pending
+ assert.equal(stops,1);assert.equal(contexts,0);assert.equal(states.at(-1),'off')
+})
+test('New nominal museum entries match the review ledger and do not imply octave repetition',()=>{
+ const review=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
+ assert.equal(review.records.length,2)
+ for(const r of review.records){
+  const m=catalog.scales.find(x=>x.id===r.model_id)
+  assert.ok(m);assert.equal(m.circle_ready,false);assert.equal(m.reference_pitch_only,true)
+  assert.equal(m.notes_count,r.nominal_midi.length)
+  assert.deepEqual(m.intervals_cents,r.nominal_midi.slice(1).map((v,i)=>(v-r.nominal_midi[i])*100))
+  assert.ok(m.audit_note.includes('direct page retrieval was unavailable'));assert.ok(m.source_ids.includes(r.source_id))
  }
 })

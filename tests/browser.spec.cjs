@@ -369,3 +369,87 @@ for(const width of [320,390]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
  })
 }
+
+for(const width of [320,390,1440]){
+ test('Create and identify scale on viewport '+width,async({page})=>{
+  await page.setViewportSize({width,height:900})
+  const errors=[];page.on('pageerror',e=>errors.push(e.message))
+  await page.goto('http://127.0.0.1:4173/')
+  await page.locator('.atlas-research-actions').getByRole('link',{name:'Create'}).click()
+  await expect(page.locator('.custom-match-card')).toHaveCount(10)
+  await page.locator('#custom-positions').fill('0 200 400 500 700 900 1100')
+  await page.locator('#apply-model').click()
+  await expect(page.locator('#custom-summary')).toContainText('7 pitches')
+  await expect(page.locator('.custom-match-card').first()).toContainText('0¢')
+  await page.locator('#custom-map-section > summary').click()
+  await expect(page.locator('#custom-match-map svg')).toBeVisible()
+  await page.locator('.custom-match-card button').first().click()
+  await expect(page.locator('#custom-comparison')).toBeVisible()
+  await expect(page.locator('#custom-analysis')).toContainText('Alignment distance')
+  await page.locator('#micro-keyboard > summary').click()
+  await expect(page.locator('#micro-keys .micro-key')).toHaveCount(15)
+  await page.locator('#custom-positions').fill('0 200 200')
+  await page.locator('#apply-model').click()
+  await expect(page.locator('#editor-status')).toContainText('increase')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  expect(errors).toEqual([])
+ })
+}
+test('Measured frequencies can be entered without microphone permission and identified',async({page})=>{
+ await page.addInitScript(()=>{window.micRequests=0;Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{window.micRequests++;throw new DOMException('Denied','NotAllowedError')}}})})
+ await page.goto('http://127.0.0.1:4173/workbench.html')
+ await page.locator('#mode-measure').click()
+ expect(await page.evaluate(()=>window.micRequests)).toBe(0)
+ await page.locator('#mic-start').click()
+ await expect(page.locator('#mic-state')).toContainText('permission denied')
+ for(const hz of [440,550,660,880]){await page.locator('#manual-hz').fill(String(hz));await page.locator('#manual-hz-form button').click()}
+ await expect(page.locator('.capture-row')).toHaveCount(4)
+ await page.locator('#use-measured').click()
+ await expect(page.locator('#custom-span')).toHaveValue('open')
+ await expect(page.locator('#custom-positions')).toHaveValue('0 386.3 702 1200')
+ await expect(page.locator('.custom-match-card')).toHaveCount(10)
+ await page.locator('#measure-span').selectOption('octave')
+ await page.locator('#use-measured').click()
+ await expect(page.locator('#custom-positions')).toHaveValue('0 386.3 702')
+ await expect(page.locator('#custom-span')).toHaveValue('octave')
+})
+test('Simulated stable microphone input is captured and tracks stop on request',async({page})=>{
+ await page.addInitScript(()=>{
+  window.stoppedTracks=0;window.toneHz=440
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){window.stoppedTracks++},addEventListener(){}}]})}})
+  window.AudioContext=class{
+   state='running';sampleRate=48000;async resume(){}async close(){this.state='closed'}
+   createMediaStreamSource(){return {connect(){},disconnect(){}}}
+   createAnalyser(){return {fftSize:4096,disconnect(){},getFloatTimeDomainData(b){for(let i=0;i<b.length;i++)b[i]=.3*Math.sin(2*Math.PI*window.toneHz*i/48000)}}}
+  }
+ })
+ await page.goto('http://127.0.0.1:4173/workbench.html')
+ await page.locator('#mode-measure').click()
+ await page.locator('#mic-start').click()
+ await expect(page.locator('#capture')).toBeEnabled()
+ await page.locator('#capture').click()
+ await expect(page.locator('.capture-row')).toHaveCount(1)
+ await page.evaluate(()=>{window.toneHz=550})
+ await expect(page.locator('#live-hz')).toContainText('550')
+ await expect(page.locator('#capture')).toBeEnabled()
+ await page.locator('#capture').click()
+ await expect(page.locator('.capture-row')).toHaveCount(2)
+ await page.locator('#mic-stop').click()
+ await expect(page.locator('#mic-state')).toHaveText('Microphone off')
+ expect(await page.evaluate(()=>window.stoppedTracks)).toBe(1)
+})
+test('Source review distinguishes current indexed checks from prior annotations',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/sources.html')
+ await expect(page.locator('#source-metrics')).toContainText('395')
+ await expect(page.locator('#source-recent .source-card')).toHaveCount(2)
+ await expect(page.locator('#source-recent')).toContainText('direct page retrieval unavailable')
+ await page.locator('#source-filter').selectOption('recent')
+ await expect(page.locator('#source-list .source-card')).toHaveCount(2)
+ await page.locator('#source-search').fill('Pipa')
+ await expect(page.locator('#source-list .source-card')).toHaveCount(1)
+})
+test('Catalog model can seed the scale editor without changing the catalog',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/workbench.html?model=mode-ionian')
+ await expect(page.locator('#custom-name')).toHaveValue('Ionian (custom copy)')
+ await expect(page.locator('#custom-positions')).toHaveValue('0 200 400 500 700 900 1100')
+})

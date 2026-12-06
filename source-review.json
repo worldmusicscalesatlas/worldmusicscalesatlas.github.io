@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "scope": "This ledger records the new source checks performed for the workbench release. Existing catalog review annotations are retained; earlier sources have not been independently re-read in this release.",
+  "records": [
+    {
+      "source_id": "B46-CN-GRINNELL-PIPA",
+      "model_id": "B46-CN-PIPA",
+      "reviewed": "2026-12-06",
+      "access": "Indexed source text inspected; direct page retrieval unavailable",
+      "scope": "Nominal open-string pitch sequence in the Player – Instrument Interface and Sound Production section.",
+      "pitch_names": [
+        "A2",
+        "D3",
+        "E3",
+        "A3"
+      ],
+      "nominal_midi": [
+        45,
+        50,
+        52,
+        57
+      ],
+      "intervals_cents": [
+        500,
+        200,
+        500
+      ],
+      "limitations": "Open strings only. Numerical note-name representation, not a frequency measurement or full musical scale. No historical or performance tuning inference."
+    },
+    {
+      "source_id": "B46-CN-GRINNELL-YUEQIN",
+      "model_id": "B46-CN-YUEQIN",
+      "reviewed": "2026-12-06",
+      "access": "Indexed source text inspected; direct page retrieval unavailable",
+      "scope": "Open-string tuning attributed to Liang, p. 273, in the museum record; original Liang text not accessed.",
+      "pitch_names": [
+        "G3",
+        "D4",
+        "G4",
+        "D5"
+      ],
+      "nominal_midi": [
+        55,
+        62,
+        67,
+        74
+      ],
+      "intervals_cents": [
+        700,
+        500,
+        700
+      ],
+      "limitations": "Open strings only. Numerical note-name representation, not a frequency measurement or full musical scale. No historical or performance tuning inference."
+    }
+  ]
+}
