@@ -661,8 +661,11 @@ test('All catalog keyboard pitches are finite and preserve the source interval s
 
 test('Retired laboratory is redirect-only and removed from public navigation and offline assets',()=>{
  const root=new URL('./',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8')
- const home=read('index.html'),nav=home.match(/<nav class="atlas-research-actions"[^>]*>([\s\S]*?)<\/nav>/)[1]
- assert.deepEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['Search','Similarity','Network','Create'])
+ const home=read('index.html'),menu=read('theme.js')
+ assert.doesNotMatch(home,/atlas-research-actions/)
+ assert.doesNotMatch(menu,/atlas-bottom-nav|atlas-more-nav|atlas-footer-links/)
+ for(const destination of ['explore.html#search-panel','explore.html#similar-panel','network.html','workbench.html','workbench.html#scale-library','sources.html'])assert.ok(menu.includes(destination))
+ assert.doesNotMatch(read('explore.html'),/explorer-jump/)
  for(const path of ['index.html','theme.js','app.js','guide.html','explore.html','sitemap.xml','README.md'])assert.doesNotMatch(read(path),/lab\.html|advanced-lab-link|atlas-lab-action/)
  assert.match(read('lab.html'),/http-equiv="refresh" content="0;url=\.\//)
  assert.doesNotMatch(read('lab.html'),/<script|<input|<button/)

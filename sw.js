@@ -1,7 +1,7 @@
 // Keep the public catalog and instrument available on a return visit offline.
 const base = new URL('./', self.location.href)
 const prefix = 'world-scales:' + base.pathname + ':'
-const cacheName = prefix + '49'
+const cacheName = prefix + '50'
 const assets = [
   'index.html', 'lab.html', 'workbench.html', 'workbench.css', 'workbench.js', 'workbench-core.js', 'scale-io.js', 'microphone.js', 'sources.html', 'source-audit.js', 'evidence.js', 'source-review.json', 'network.html', 'network.css', 'network.js', 'network-core.js', 'explore.html', 'explore.css', 'explore.js', 'research.js', 'analysis-panel.js', 'geography.js', 'guide.html', 'about.html', 'terms.html', 'atlas.webmanifest',
   'style.css', 'theme.js', 'reference.html', 'reference.css', 'app.js', 'sound.js', 'keyboard.js', 'modes.js', 'diagrams.js',

@@ -75,15 +75,16 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
 }
 
 for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:640}]){
- test('Homepage research shortcuts open the intended section '+viewport.width,async({page})=>{
+ test('Unified menu opens the intended Explorer section '+viewport.width,async({page})=>{
   await page.setViewportSize(viewport);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   for(const [name,target] of [['Search','search-panel'],['Similarity','similar-panel']]){
    await page.goto('http://127.0.0.1:4173/');
-   const button=page.locator('.atlas-research-actions').getByRole('link',{name,exact:true});
+   await page.locator('.atlas-mobile-menu').click();
+   const button=page.locator('.atlas-global-nav').getByRole('link',{name,exact:true});
    await expect(button).toBeVisible();
    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(43.99);
-   await expect(button.locator('svg')).toBeVisible();
+   await expect(page.locator('.atlas-bottom-nav,.atlas-research-actions')).toHaveCount(0);
    await expect(page.locator('#earth')).toBeVisible();
    await expectNoOverflow(page);
    await button.click();
@@ -186,7 +187,8 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
   await page.setViewportSize(viewport)
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.goto('http://127.0.0.1:4173/')
-  await page.locator('.atlas-research-actions').getByRole('link',{name:'Network'}).click()
+  await page.locator('.atlas-mobile-menu').click()
+  await page.locator('.atlas-global-nav').getByRole('link',{name:'Network',exact:true}).click()
   await expect(page.locator('#network-workspace')).toBeVisible()
   await expect(page.locator('#network-anchor')).toHaveValue('AF-01')
   await expect(page.locator('.network-node').first()).toBeVisible()
@@ -379,7 +381,8 @@ for(const width of [320,390,1440]){
   await page.setViewportSize({width,height:900})
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.goto('http://127.0.0.1:4173/')
-  await page.locator('.atlas-research-actions').getByRole('link',{name:'Create'}).click()
+  await page.locator('.atlas-mobile-menu').click()
+  await page.locator('.atlas-global-nav').getByRole('link',{name:'Create',exact:true}).click()
   await expect(page.locator('.custom-match-card')).toHaveCount(10)
   await page.locator('#custom-positions').fill('0 200 400 500 700 900 1100')
   await page.locator('#apply-model').click()
@@ -464,11 +467,16 @@ for(const width of [320,390,1440])test('Shared navigation is accessible across A
  for(const path of ['','explore.html','network.html','workbench.html','sources.html','guide.html','about.html','terms.html','reference.html','scales/mode-ionian.html']){
   await page.goto('http://127.0.0.1:4173/'+path)
   await expect(page.locator('.atlas-global-nav')).toHaveCount(1)
-  if(width<=760){await expect(page.locator('.atlas-global-nav')).toBeHidden();await page.locator('.atlas-mobile-menu').click()}
+  await expect(page.locator('.atlas-global-nav')).toBeHidden();await page.locator('.atlas-mobile-menu').click()
   await expect(page.locator('.atlas-global-nav').getByRole('link',{name:'Create',exact:true})).toBeVisible()
-  await page.locator('.atlas-more-nav > summary').click()
+  await expect(page.locator('.atlas-global-nav a')).toHaveCount(14)
+  await expect(page.locator('.atlas-bottom-nav,.atlas-research-actions,.atlas-footer-links,.explorer-jump')).toHaveCount(0)
+  expect(await page.locator('.atlas-global-nav a').evaluateAll(as=>new Set(as.map(a=>a.href)).size)).toBe(14)
+  await expect(page.locator('.atlas-global-nav [aria-current=page]')).toHaveCount(1)
   await expect(page.locator('.atlas-global-nav').getByRole('link',{name:'Sources',exact:true})).toHaveAttribute('href','http://127.0.0.1:4173/sources.html')
   await page.keyboard.press('Escape')
+  await expect(page.locator('.atlas-global-nav')).toBeHidden()
+  await expect(page.locator('.atlas-mobile-menu')).toBeFocused()
   await expectNoOverflow(page)
  }
  expect(errors).toEqual([])
@@ -521,9 +529,10 @@ test('Dark mode active key contrast and mobile navigation',async({page,browserNa
  await page.emulateMedia({colorScheme:'dark'})
  await page.setViewportSize({width:390,height:844})
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
- await expect(page.locator('.atlas-bottom-nav')).toBeVisible()
+ await expect(page.locator('.atlas-bottom-nav')).toHaveCount(0)
+ await expect(page.locator('.atlas-mobile-menu')).toBeVisible()
  await page.locator('#micro-keyboard > summary').click()
- await expect(page.locator('.atlas-bottom-nav')).toBeHidden()
+ await expect(page.locator('.atlas-bottom-nav')).toHaveCount(0)
  const key=page.locator('.micro-key').first();await key.focus();await page.keyboard.down('a')
  await expect(key).toHaveClass(/key-sounding/)
  const contrast=()=>key.evaluate(e=>{const style=getComputedStyle(e),lum=s=>{const a=s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722},a=lum(style.color),b=lum(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
@@ -587,7 +596,10 @@ for(const width of [320,390,1440])test('Retired laboratory is absent and core na
  await page.setViewportSize({width,height:900})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:4173/')
- await expect(page.locator('.atlas-research-actions a')).toHaveText(['Search','Similarity','Network','Create'])
+ await expect(page.locator('.atlas-research-actions,.atlas-bottom-nav')).toHaveCount(0)
+ await page.locator('.atlas-mobile-menu').click()
+ await expect(page.locator('.atlas-global-nav').getByRole('link',{name:'Search',exact:true})).toBeVisible()
+ await page.locator('.atlas-mobile-menu').click()
  await expect(page.locator('a[href*="lab.html"]')).toHaveCount(0)
  await expect(page.locator('#earth')).toBeVisible()
  await expectNoOverflow(page)
@@ -659,4 +671,19 @@ test('Capture instrument and network states for visual inspection',async({page},
   await page.screenshot({path:testInfo.outputPath(width+'-network-map.png'),animations:'disabled'})
   await expectNoOverflow(page)
  }
+})
+
+for(const width of [320,390,1440])test('Menu does not move the globe and saved scales remain reachable '+width,async({page})=>{
+ await page.setViewportSize({width,height:700})
+ await page.goto('http://127.0.0.1:4173/')
+ const globe=page.locator('#earth');await expect(globe).toBeVisible()
+ const before=await globe.boundingBox()
+ const toggle=page.locator('.atlas-mobile-menu');await toggle.click()
+ await expect(toggle).toHaveAttribute('aria-expanded','true')
+ const after=await globe.boundingBox();expect(Math.abs(after.y-before.y)).toBeLessThan(1)
+ await expectNoOverflow(page)
+ await page.locator('.atlas-global-nav').getByRole('link',{name:'Saved scales',exact:true}).click()
+ await expect(page).toHaveURL(/workbench\.html#scale-library$/)
+ await expect(page.locator('#scale-library')).toHaveAttribute('open','')
+ await expect(page.locator('.atlas-global-nav')).toBeHidden()
 })
