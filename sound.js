@@ -5,7 +5,7 @@ export function frequencies(model,tonic){
 }
 export const instruments=['piano']
 export const canPair=(a,b)=>Boolean(a&&b&&a.circle_ready===b.circle_ready&&a.intervals_cents.length===b.intervals_cents.length)
-export function playbackPlan({primary,secondary,tonic=0,mode='primary',direction='both',note}){
+export function playbackPlan({primary,secondary,tonic=0,mode='primary',direction='both',note,playlist}){
  if(!['ascending','descending','both'].includes(direction))throw Error('Unknown playback direction')
  if(!Number.isFinite(tonic))throw Error('Invalid reference pitch')
  const sequence=(m,layer)=>{
@@ -14,6 +14,10 @@ export function playbackPlan({primary,secondary,tonic=0,mode='primary',direction
   const list=frequencies(m,tonic).map((hz,index)=>({hz,index,layer,cents:cents[index]}))
   if(list.some(p=>!Number.isFinite(p.hz)||p.hz<=0))throw Error('Invalid pitch frequency')
   return direction==='descending'?[...list].reverse():direction==='both'?[...list,...list.slice(0,-1).reverse()]:list
+ }
+ if(mode==='playlist'){
+  if(!Array.isArray(playlist)||!playlist.length||playlist.length>20)throw Error('Playlist requires 1–20 models')
+  return playlist.flatMap((m,i)=>sequence(m,i).map(p=>[p]))
  }
  if(mode==='note'){
   const m=note?.layer===0?primary:note?.layer===1?secondary:null
