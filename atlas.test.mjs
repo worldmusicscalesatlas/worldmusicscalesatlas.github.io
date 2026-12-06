@@ -465,6 +465,19 @@ test('Keyboard supports independent voices, bounded polyphony, release and autom
  assert.equal(frames.at(-1).length,0)
  audio.stop()
 })
+test('Manual keyboard and fixed-tempo scale use identical piano gain and envelope',async()=>{
+ const scale=fakeAudio(),manual=fakeAudio(),a=player(()=>{},()=>{},scale.env),b=player(()=>{},()=>{},manual.env)
+ const model=modes[0],pitch=keyboardRows(model).flat()[0]
+ await a.startPlan({primary:model});await b.press('a',pitch)
+ const noteA=scale.nodes[0],noteB=manual.nodes[0]
+ assert.equal(noteA.frequency.events[0][0],noteB.frequency.events[0][0])
+ assert.equal(scale.gains[0].gain.value,manual.gains[0].gain.value)
+ const events=(f,n)=>f.gains[1].gain.events.map(([v,t])=>[v,Math.round((t-n.started)*1e9)/1e9])
+ assert.deepEqual(events(scale,noteA),events(manual,noteB))
+ assert.equal(Math.round((noteA.stops[0]-noteA.started)*1e9),Math.round((noteB.stops[0]-noteB.started)*1e9))
+ b.release('a');assert.ok(noteB.stops.at(-1)<.2)
+ a.stop();b.stop()
+})
 test('Pending keyboard resume is cancelled when leaving the instrument',async()=>{
  const f=fakeAudio('suspended');let resume
  f.ctx.resume=()=>new Promise(resolve=>{resume=()=>{f.ctx.state='running';resolve()}})

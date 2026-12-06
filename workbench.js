@@ -7,7 +7,7 @@ import {wheel,rotateModel,rotateTonic} from './wheel.js'
 import {documentFor,validateDocument,modelFromDocument,exportScale,importScale,readLibrary,writeLibrary,referenceAfterRemoval,shareURL,shareInput} from './scale-io.js'
 import {fmt} from './theory.js'
 import {renderAnalysis} from './analysis-panel.js'
-import {player} from './sound.js'
+import {player} from './sound.js?v=shared-piano-1'
 import {mountKeyboard} from './keyboard.js?v=stability-1'
 const by=id=>document.getElementById(id)
 const node=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e}
