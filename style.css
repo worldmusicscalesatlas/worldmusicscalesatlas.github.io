@@ -214,3 +214,77 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
 .key-note{font-size:clamp(.85rem,2.4vw,1.15rem);font-weight:700;white-space:nowrap}.key-cents{font-size:.7rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.1}.key-shortcut{font-size:.76rem;font-weight:650;border:1px solid currentColor;border-radius:4px;padding:.08rem .3rem;opacity:.8}
 @media(max-width:650px){.keyboard-content{padding:0 .5rem .7rem}.micro-keyboard summary{padding:.75rem}.keyboard-keys{gap:2px}.micro-key{min-height:92px;border-radius:5px;padding:.3rem 0}.key-note{font-size:.76rem}.key-cents{font-size:.59rem}.key-shortcut{font-size:.65rem;padding:.06rem .2rem}.keyboard-header small{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){.micro-key{transition:none}}
+
+/* Instrument workspace: static geometry during playback, interval-coded key accents. */
+.instrument-workspace,.instrument-theory{min-width:0}
+.instrument-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+.audio-feedback{position:relative;display:grid;grid-template-rows:1.15rem 3.8rem;gap:.22rem;margin:.5rem 0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden}
+.feedback-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.audio-feedback #audio-now,.audio-feedback #audio-idle{grid-row:2;grid-column:1;margin:0;padding:0;text-align:left;background:transparent;overflow:auto;scrollbar-width:thin;font-size:.81rem;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.audio-feedback #audio-idle{color:var(--muted);align-self:center}
+.audio-feedback #audio-message{position:absolute;inset:auto .6rem .4rem;background:var(--card);font-size:.76rem;margin:0}
+#inspection,#inspection:empty{display:block;height:3.1rem;overflow:auto;margin:.4rem 0;scrollbar-width:thin;line-height:1.3}
+#steps{margin:.5rem 0;font-size:.83rem}
+#play{min-width:116px}#audition:not([hidden]){min-width:155px}
+.pitch-label,.inner-pitch-name{pointer-events:none}
+.pitch-label .degree-dot{stroke:var(--bg);stroke-width:1.2}
+.pitch-label .degree-number{font:700 8.5px system-ui;fill:white;stroke:none}
+.pitch-label .pitch-name{font:650 13px system-ui;fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:2px;stroke-linejoin:round}
+.pitch-reference .degree-dot{stroke:var(--text);stroke-width:2.5}
+.pitch-reference .pitch-name{font-weight:800}
+.inner-pitch-name{font:650 10px system-ui;fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:1.5px}
+.sounding-degree .degree-dot{stroke:var(--text);stroke-width:3}
+.sounding-degree .pitch-name,.sounding-degree .inner-pitch-name{fill:var(--accent);font-weight:800}
+.micro-keyboard{border-radius:18px;box-shadow:0 6px 24px #071c250b}
+.micro-keyboard summary{padding:1rem}
+.keyboard-header{margin:.2rem 0 .6rem}.keyboard-header>strong{font-size:1.02rem}
+.keyboard-row-label{margin:.7rem 0 .35rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em}
+.keyboard-keys{gap:5px}
+.micro-key{position:relative;min-height:124px;justify-content:center;gap:.3rem;isolation:isolate;overflow:hidden;padding:.65rem .15rem .45rem;border:1px solid var(--line);border-radius:9px;background:linear-gradient(180deg,var(--card),var(--bg));box-shadow:inset 0 -3px 0 var(--line);transition:background .1s,box-shadow .1s}
+.micro-key::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:var(--degree-color)}
+.micro-key.key-reference{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 -3px 0 var(--accent)}
+.key-degree{display:grid;place-items:center;min-width:19px;height:19px;border-radius:50%;background:var(--degree-color);color:white;font-size:.72rem;font-weight:750}
+.key-note{font-size:clamp(.85rem,1.8vw,1.16rem);font-weight:750}
+.key-cents{font-size:.68rem}
+.key-shortcut{font-size:.7rem;border:1px solid var(--line);background:var(--card);color:var(--text);padding:.08rem .3rem}
+.micro-key.key-sounding{transform:none;background:var(--accent);color:white;border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--card),inset 0 -4px 0 var(--degree-color)}
+.micro-key.key-sounding .key-degree{outline:2px solid white;outline-offset:1px}
+.keyboard-legend{display:flex;align-items:center;gap:.45rem;color:var(--muted);font-size:.76rem;line-height:1.35;margin:.65rem 0}
+.legend-degree-example{display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;background:#527f95;color:white;font-weight:700}
+#keyboard-octaves,.mobile-pitch-monitor{display:none}
+@media(min-width:1000px){
+ main:has(#micro-keyboard[open]){max-width:1380px}
+ #detail:has(#micro-keyboard[open]){width:100%;max-width:1320px}
+ .instrument-workspace:has(#micro-keyboard[open]){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.3rem}
+ .instrument-workspace:has(#micro-keyboard[open]) .micro-keyboard{margin:0;align-self:start}
+ .instrument-workspace:has(#micro-keyboard[open]) #panels .wheel{max-height:min(48svh,440px)}
+}
+@media(max-width:650px){
+ .micro-keyboard summary{padding:.75rem}
+ .keyboard-content{padding:0 .55rem .7rem}
+ .mobile-pitch-monitor{display:grid;grid-template-columns:minmax(100px,138px) minmax(0,1fr);gap:.5rem;align-items:center;min-height:146px;padding:.3rem .45rem;border:1px solid var(--line);background:var(--bg);border-radius:12px;margin:.45rem 0 .7rem}
+ #keyboard-monitor svg{display:block;width:100%;max-height:138px}
+ .monitor-description{min-width:0;font-size:.83rem}
+ .monitor-description small{display:block;font-size:.7rem;margin:.2rem 0}
+ #keyboard-now{height:4.7rem;overflow:auto;scrollbar-width:thin;font-size:.71rem;line-height:1.25;margin:.3rem 0;color:var(--muted);overflow-wrap:anywhere}
+ #keyboard-octaves:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;padding:.25rem;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin:.4rem 0}
+ #keyboard-octaves button{font-size:.83rem;min-height:44px;padding:.3rem;border:0;background:transparent}
+ #keyboard-octaves button[aria-pressed=true]{background:var(--accent);color:white}
+ #micro-keys[data-cyclic=true][data-octaves=lower] .keyboard-row[data-row="1"],#micro-keys[data-cyclic=true][data-octaves=upper] .keyboard-row[data-row="0"]{display:none}
+ .keyboard-keys{grid-template-columns:repeat(min(4,var(--key-count)),minmax(0,1fr));gap:5px}
+ #micro-keys[data-cyclic=true] .keyboard-row{min-height:calc(2 * 88px + 30px)}
+ .micro-key{min-height:88px;padding:.45rem .15rem .3rem;gap:.18rem}
+ .key-note{font-size:1rem}.key-cents{font-size:.66rem}.key-shortcut{font-size:.64rem;padding:0 .25rem}.key-degree{min-width:17px;height:17px;font-size:.65rem}
+ .audio-feedback{grid-template-rows:1.05rem 3.8rem;padding:.5rem .65rem}
+ #inspection,#inspection:empty{height:3.7rem}
+}
+.monitor-track{fill:none;stroke:var(--line);stroke-width:1.6}
+.monitor-dot{stroke:var(--bg);stroke-width:2}
+.monitor-reference .monitor-dot{stroke:var(--text);stroke-width:4}
+.monitor-number{font:700 13px system-ui;fill:white;text-anchor:middle;dominant-baseline:central}
+.monitor-note{font:700 20px system-ui;fill:var(--text);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--bg);stroke-width:2px}
+.monitor-center,.monitor-center-small{font:650 19px system-ui;fill:var(--muted);text-anchor:middle}
+.monitor-center-small{font-size:14px}
+.monitor-sounding .monitor-dot{stroke:var(--accent);stroke-width:7;filter:brightness(1.3)}
+.monitor-sounding .monitor-note{fill:var(--accent);font-weight:800}
+@media(prefers-reduced-motion:reduce){.micro-key{transition:none}}
