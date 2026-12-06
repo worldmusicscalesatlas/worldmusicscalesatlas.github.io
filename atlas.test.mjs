@@ -19,7 +19,7 @@ import {readFileSync} from 'node:fs'
 import {wheel,rotateModel,rotateTonic,notation} from './wheel.js'
 const catalog=JSON.parse(readFileSync(new URL('./catalog.json',import.meta.url)))
 test('Every geographic model is selectable and transposable through 24 ring positions',()=>{
- assert.equal(catalog.scales.length,402)
+ assert.equal(catalog.scales.length,413)
  for(const m of catalog.scales){
   assert.ok(catalog.regions.find(g=>g.id===m.geo_id).model_ids.includes(m.id))
   for(let t=0;t<12;t+=.5){
@@ -69,7 +69,7 @@ test('Batch 02 Javanese observations preserve the verified source values and dis
  const expected=[["EXP-IDN-ELLIS-1885-SLENDRO-MEAN",[228,256,244,232,240],true,5],["EXP-IDN-ELLIS-1885-SLENDRO-LOWER-GENDER",[191,251,249,261,220],false,6],["EXP-IDN-ELLIS-1885-SLENDRO-UPPER-GENDER",[219,256,261,223,288],false,6],["EXP-IDN-ELLIS-1885-SLENDRO-LAND-SARON",[270,200,266,239,243],false,6],["EXP-IDN-ELLIS-1885-PELOG-INVENTORY",[137,309,129,112,133,278,102],true,7],["EXP-IDN-ELLIS-1885-PELOG-DANGSOE",[137,550,133,278,102],true,5],["EXP-IDN-ELLIS-1885-PELOG-BEM-ELLIS",[137,438,112,411,102],true,5],["EXP-IDN-ELLIS-1885-PELOG-BEM-LAND",[147,416,96,429,112],true,5],["EXP-IDN-ELLIS-1885-PELOG-BARANG-ELLIS",[137,438,112,133,380],true,5],["EXP-IDN-ELLIS-1885-PELOG-BARANG-LAND",[151,426,111,179,333],true,5]]
  const region=catalog.regions.find(g=>g.id==='exp-idn')
  assert.ok(region);assert.deepEqual(region.country_iso3_for_navigation,['IDN'])
- assert.equal(catalog.regions.length,65);assert.equal(catalog.sources.length,104)
+ assert.equal(catalog.regions.length,66);assert.equal(catalog.sources.length,106)
  assert.deepEqual(region.model_ids,expected.map(row=>row[0]))
  for(const [id,steps,circular,n] of expected){
   const model=catalog.scales.find(m=>m.id===id)
@@ -157,14 +157,14 @@ test('Batches 11–14 preserve primary frequency observations',()=>{
  }
 })
 
-test('Public navigation contains only 65 playable geographic entries and linked references',()=>{
- assert.equal(catalog.scales.length,402);assert.equal(catalog.regions.length,65)
+test('Public navigation contains only 66 playable geographic entries and linked references',()=>{
+ assert.equal(catalog.scales.length,413);assert.equal(catalog.regions.length,66)
  assert.deepEqual(playableRegions(catalog.regions,catalog.scales),catalog.regions)
  const ids=new Set(catalog.scales.map(s=>s.id))
  for(const g of catalog.regions){assert.ok(g.model_ids.length);assert.ok(g.model_ids.every(id=>ids.has(id)&&catalog.scales.find(s=>s.id===id).geo_id===g.id));assert.equal(coverageLabel(g),g.model_ids.length+' models')}
- const assigned=catalog.regions.flatMap(g=>g.model_ids);assert.equal(assigned.length,402);assert.equal(new Set(assigned).size,402)
+ const assigned=catalog.regions.flatMap(g=>g.model_ids);assert.equal(assigned.length,413);assert.equal(new Set(assigned).size,413)
  for(const s of catalog.scales)assert.ok(assigned.includes(s.id))
- const referenced=new Set(catalog.scales.flatMap(m=>m.source_ids));assert.equal(referenced.size,104);assert.ok(catalog.sources.every(s=>referenced.has(s.id)))
+ const referenced=new Set(catalog.scales.flatMap(m=>m.source_ids));assert.equal(referenced.size,106);assert.ok(catalog.sources.every(s=>referenced.has(s.id)))
  const fake=[{id:'empty',model_ids:[]},{id:'missing',model_ids:['missing-id']},{id:'context',coverage_status:'context_only',model_ids:['example']},{id:'wrong',model_ids:['example']},{id:'ok',model_ids:['example']}]
  assert.deepEqual(playableRegions(fake,[{id:'example',geo_id:'ok'}]).map(g=>g.id),['ok'])
 })
@@ -246,7 +246,7 @@ test('Batches 39–45 preserve priority-region theoretical and nominal inventori
 import {pitches as researchPitches,distance as pitchDistance,rankMatches,filterModels,validateCatalog} from './research.js'
 test('Research explorer validates the full catalog without claiming source verification',()=>{
  const report=validateCatalog(catalog,modes)
- assert.equal(report.total,409)
+ assert.equal(report.total,420)
  assert.deepEqual(report.issues,[])
  const altered={...catalog,scales:catalog.scales.map((m,i)=>i===0?{...m,intervals_cents:[-1,...m.intervals_cents.slice(1)]}:m)}
  assert.ok(validateCatalog(altered,modes).invalid.includes(catalog.scales[0].id))

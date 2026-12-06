@@ -440,7 +440,7 @@ test('Simulated stable microphone input is captured and tracks stop on request',
 })
 test('Source review distinguishes current indexed checks from prior annotations',async({page})=>{
  await page.goto('http://127.0.0.1:4173/sources.html')
- await expect(page.locator('#source-metrics')).toContainText('402')
+ await expect(page.locator('#source-metrics')).toContainText('413')
  await expect(page.locator('#source-recent .source-card')).toHaveCount(6)
  await expect(page.locator('#source-recent')).toContainText('direct page retrieval unavailable')
  await page.locator('#source-filter').selectOption('recent')
@@ -472,7 +472,7 @@ for(const width of [320,390,1440])test('Shared navigation is accessible across A
 test('Source audit shows complete status counts and primary evidence separately',async({page})=>{
  await page.goto('http://127.0.0.1:4173/sources.html')
  await expect(page.locator('#source-primary .source-card')).toHaveCount(12)
- await expect(page.locator('#pending-summary')).toContainText('186 models')
+ await expect(page.locator('#pending-summary')).toContainText('197 models')
  await expect(page.locator('#frequency-summary')).toContainText('39 / 39')
  await expect(page.locator('#source-exclusions')).toContainText('Rosi Lenso')
 })

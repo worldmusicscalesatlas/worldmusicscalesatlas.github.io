@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "Cumulative review ledger: indexed museum descriptions and primary-source numerical checks are separated. Earlier catalog annotations remain distinct; not every reference has been re-read.",
+  "scope": "Cumulative review ledger: indexed museum descriptions and primary-source numerical checks are separated. Earlier catalog annotations remain distinct; not every reference has been re-read. Stabilization release: eleven additional Oceania instrument rows reproduced from the pinned DaMuSc raw file; original numerical publications remain pending.",
   "records": [
     {
       "source_id": "B46-CN-GRINNELL-PIPA",
@@ -1022,6 +1022,192 @@
       ],
       "result": "Exact database row match",
       "limitations": "Database transcription only; underlying primary numerical evidence not rechecked."
+    },
+    {
+      "model_id": "B48-DM-M0086",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0086",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        161,
+        152,
+        110,
+        239,
+        163,
+        171,
+        189,
+        197,
+        113,
+        153
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0087",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0087",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        143,
+        235,
+        259,
+        196,
+        200,
+        145,
+        165,
+        243
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0088",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0088",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        260,
+        393,
+        180,
+        288,
+        167,
+        158,
+        162
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0089",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0089",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        382,
+        303,
+        222,
+        160,
+        144,
+        179,
+        199
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0090",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0090",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        308,
+        380,
+        188,
+        164,
+        173,
+        310,
+        192
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0091",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0091",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        343,
+        403,
+        144,
+        158,
+        141,
+        352
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0092",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0092",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        122,
+        333,
+        172,
+        231,
+        252,
+        221
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0093",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0093",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        398,
+        202,
+        175,
+        322
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0251",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0251",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        435,
+        362,
+        319,
+        165
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0252",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0252",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        894,
+        586,
+        450
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B48-DM-M0253",
+      "source_id": "B35-DAMUSC-2023",
+      "row": "M0253",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        134,
+        790,
+        68
+      ],
+      "result": "Exact database row match",
+      "limitations": "Raw database record only; original numerical source remains pending."
     }
   ]
 }
