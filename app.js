@@ -1,5 +1,5 @@
 import {player} from './sound.js?v=keyboard-1'
-import {mountKeyboard} from './keyboard.js?v=workbench-1'
+import {mountKeyboard} from './keyboard.js?v=stability-1'
 import {modes,solfege} from './modes.js'
 import {esc} from './diagrams.js'
 import {nearestDegree} from './compare.js'

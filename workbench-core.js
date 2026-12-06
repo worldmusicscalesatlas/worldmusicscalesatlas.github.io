@@ -34,8 +34,8 @@ export function measuredPositions(readings,{octave=false,referenceIndex=0,tolera
 // YIN-inspired cumulative mean normalized difference, followed by parabolic
 // interpolation. Monophonic estimator; confidence is periodicity, not calibrated probability.
 export function estimatePitch(input,sampleRate,{minHz=65,maxHz=2000,threshold=.12,minRms=.006}={}){
- if(!Number.isFinite(sampleRate)||sampleRate<8000||!input||input.length<1024)return null
- const stride=1,rate=sampleRate/stride,n=Math.floor(input.length/stride),x=new Float64Array(n)
+ if(!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>192000||!input||input.length<1024)return null
+ const stride=Math.max(1,Math.floor(sampleRate/48000)),rate=sampleRate/stride,n=Math.floor(input.length/stride),x=new Float64Array(n)
  let mean=0
  for(let i=0;i<n;i++){let s=0;for(let j=0;j<stride;j++)s+=input[i*stride+j];x[i]=s/stride;mean+=x[i]}
  mean/=n;let power=0

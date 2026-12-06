@@ -346,3 +346,12 @@ body[data-atlas-page] :is(.research-note,.caption,.reference-muted){line-height:
 .atlas-mobile-menu{min-height:44px}
 .atlas-global-nav a[aria-current=page]{box-shadow:inset 0 -2px 0 var(--accent)}
 @media(max-width:760px){.atlas-global-nav.atlas-menu-open{max-height:65svh;overflow:auto}}
+
+.atlas-bottom-nav{display:none}
+@media(max-width:650px) and (min-height:500px){
+ body:has(.atlas-bottom-nav){padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+ .atlas-bottom-nav{position:fixed;inset:auto 0 0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--card);border-top:1px solid var(--line);padding:.2rem max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left))}
+ .atlas-bottom-nav a{min-height:52px;display:grid;place-content:center;text-align:center;gap:0;color:var(--muted);text-decoration:none;font-size:.7rem;line-height:1.15}
+ .atlas-bottom-nav a span:first-child{font-size:1.5rem;line-height:1.05}.atlas-bottom-nav a[aria-current=page]{color:var(--accent);font-weight:750;background:var(--soft);border-radius:8px}
+ body:has(#micro-keyboard[open]) .atlas-bottom-nav,body:has(.atlas-menu-open) .atlas-bottom-nav,body:has(.overlay:not([hidden])) .atlas-bottom-nav{display:none}
+}
