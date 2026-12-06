@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+// CI audio tests use real Web Audio nodes and an isolated runner audio sink.
+// Autoplay policy itself is not certified by these automated playback tests.
+
 for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390}]) {
   test('Atlas browser smoke test '+viewport.width+'x'+viewport.height, async ({page}) => {
     await page.setViewportSize(viewport);
@@ -124,7 +127,6 @@ test('Simple piano playback supports primary, comparison, and individual pitch a
  // Record brief note displays without depending on the duration of a single tone.
  await page.addInitScript(()=>{window.playedPitches=[];new MutationObserver(()=>{const n=document.getElementById('audio-now');if(n&&!n.hidden&&n.textContent.includes(' Hz'))window.playedPitches.push(n.textContent)}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})})
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02')
- if(browserName==='firefox')await activateAudio(page)
  const segment=page.locator('[data-layer="0"][data-degree="0"]')
  await segment.focus()
  await expect(page.locator('#audio-now')).toBeHidden()
@@ -156,8 +158,7 @@ test.describe('Touch piano playback',()=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message))
   await page.addInitScript(()=>{window.playedPitches=[];new MutationObserver(()=>{const n=document.getElementById('audio-now');if(n&&!n.hidden&&n.textContent.includes(' Hz'))window.playedPitches.push(n.textContent)}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})})
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02')
-  if(browserName==='firefox')await activateAudio(page)
-  const arc=page.locator('[data-layer="0"][data-degree="0"] path').first()
+   const arc=page.locator('[data-layer="0"][data-degree="0"] path').first()
   await arc.scrollIntoViewIfNeeded()
   const p=await arc.evaluate(el=>{const point=el.getPointAtLength(el.getTotalLength()/2);const pos=new DOMPoint(point.x,point.y).matrixTransform(el.getScreenCTM());return {x:pos.x,y:pos.y}})
   await page.touchscreen.tap(p.x,p.y)
@@ -278,7 +279,6 @@ test('Explorer ranking can be expanded beyond twenty matches',async({page})=>{
 test('Laptop keyboard plays two octaves and simultaneous notes, with release and transposition',async({page,browserName})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
- if(browserName==='firefox')await activateAudio(page)
  await page.locator('#micro-keyboard > summary').click()
  const keys=page.locator('#micro-keys .micro-key')
  await expect(keys).toHaveCount(15)
@@ -331,7 +331,6 @@ test('Instrument positions remain static while single notes and chords play',asy
  await page.setViewportSize({width:1440,height:1000})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
- if(browserName==='firefox')await activateAudio(page)
  await page.locator('#micro-keyboard > summary').click()
  const key=page.locator('#micro-keys .micro-key').first()
  await expect(page.locator('#panels .pitch-label')).toHaveCount(7)
@@ -356,8 +355,7 @@ for(const width of [320,390]){
  test('Phone octave controls, large keys and live pitch map '+width,async({page,browserName})=>{
   await page.setViewportSize({width,height:844})
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
-  if(browserName==='firefox')await activateAudio(page)
- await page.locator('#micro-keyboard > summary').click()
+  await page.locator('#micro-keyboard > summary').click()
   const lower=page.locator('.keyboard-row[data-row="0"]'),upper=page.locator('.keyboard-row[data-row="1"]')
   await expect(lower).toBeVisible();await expect(upper).toBeHidden()
   await expect(page.locator('#keyboard-monitor svg')).toBeVisible()
@@ -524,7 +522,6 @@ test('Dark mode active key contrast and mobile navigation',async({page,browserNa
  await page.setViewportSize({width:390,height:844})
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
  await expect(page.locator('.atlas-bottom-nav')).toBeVisible()
- if(browserName==='firefox')await activateAudio(page)
  await page.locator('#micro-keyboard > summary').click()
  await expect(page.locator('.atlas-bottom-nav')).toBeHidden()
  const key=page.locator('.micro-key').first();await key.focus();await page.keyboard.down('a')
@@ -542,14 +539,22 @@ test('Alternative reference matching and catalog transposition transfer',async({
  const hz=Number(await page.locator('.micro-key').first().getAttribute('data-hz'))
  expect(hz).toBeGreaterThan(300)
 })
-test('Core app is recoverable offline after service worker installation',async({page,context})=>{
- await page.goto('http://127.0.0.1:4173/workbench.html')
- await expect(page.locator('.custom-match-card')).toHaveCount(10)
- await page.evaluate(async()=>{await navigator.serviceWorker.ready})
- await page.reload();await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller))).toBe(true)
- await context.setOffline(true)
- await page.reload();await expect(page.locator('.custom-match-card')).toHaveCount(10)
- await context.setOffline(false)
+test('Core app is recoverable offline after service worker installation',async({page})=>{
+ // Use an actual disconnected local origin, rather than WebKit's offline
+ // emulation, which can fail navigation before the service worker runs.
+ const {spawn}=require('node:child_process'),port=4183,origin='http://127.0.0.1:'+port
+ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'})
+ try{
+  await expect.poll(async()=>{try{return (await fetch(origin)).ok}catch{return false}}).toBe(true)
+  await page.goto(origin+'/workbench.html')
+  await expect(page.locator('.custom-match-card')).toHaveCount(10)
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready})
+  await page.reload();await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller))).toBe(true)
+  const exited=new Promise(resolve=>server.once('exit',resolve));server.kill();await exited
+  await expect.poll(async()=>{try{await fetch(origin);return false}catch{return true}}).toBe(true)
+  await page.goto(origin+'/workbench.html?offline-test=1')
+  await expect(page.locator('.custom-match-card')).toHaveCount(10)
+ }finally{if(server.exitCode===null&&server.signalCode===null)server.kill()}
 })
 test('Capture representative responsive screenshots',async({page},testInfo)=>{
  for(const [width,height] of [[1440,900],[390,844]])for(const scheme of ['light','dark']){
@@ -573,13 +578,7 @@ test('Undoing pitch edits does not discard captured frequencies',async({page})=>
  await expect(page.locator('.capture-row')).toHaveCount(3)
 })
 
-async function activateAudio(page){
- await page.locator('#play').click()
- await expect(page.locator('#audio-now')).toContainText('Hz',{timeout:5000})
- await page.locator('#play').click()
- await expect(page.locator('#audio-now')).toBeHidden()
-}
 async function expectNoOverflow(page){
- const diagnostic=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='absolute'&&!e.closest('svg')}).slice(0,12).map(e=>[e.tagName,e.id,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])}))
+ const diagnostic=await page.evaluate(()=>({url:location.pathname,width:innerWidth,scroll:document.documentElement.scrollWidth,internal:[...document.querySelectorAll('main *')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+20).slice(0,20).map(e=>[e.tagName,e.id,e.className?.baseVal??e.className,e.clientWidth,e.scrollWidth]),offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='absolute'&&!e.closest('svg')}).slice(0,12).map(e=>[e.tagName,e.id,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])}))
  expect(diagnostic.scroll,JSON.stringify(diagnostic)).toBeLessThanOrEqual(diagnostic.width+1)
 }

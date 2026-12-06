@@ -23,6 +23,15 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-audit --no-fund @playwright/test@1.58.2
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Configure isolated audio output for Firefox
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=atlas_ci
+          pactl set-default-sink atlas_ci
+          pactl info
       - name: Start local server
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/atlas-server.log 2>&1 &

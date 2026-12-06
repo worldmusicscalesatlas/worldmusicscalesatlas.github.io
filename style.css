@@ -383,3 +383,19 @@ body[data-atlas-page] main :is(.network-actions,.neighbor-actions,.model-actions
  .network-neighbor{grid-template-columns:29px minmax(0,1fr) minmax(0,85px)}
  .network-selection .research-metric small{overflow-wrap:anywhere}
 }
+
+/* Keep long option labels inside the actual control in WebKit. Native
+   select semantics remain intact, including keyboard and touch selection. */
+body[data-atlas-page] :is(.explorer-main,.network-main) select{
+ appearance:none;-webkit-appearance:none;display:block;width:100%;max-width:100%;
+ min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ padding-inline-end:2rem;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23748e8e' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right .65rem center;background-size:14px;
+}
+details:not([open])>:not(summary){display:none}
+.skip:not(:focus){position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:650px){
+ .explorer-main,.network-main{overflow-wrap:anywhere}
+ .explorer-main label,.network-main label{display:block;min-width:0;max-width:100%}
+}
