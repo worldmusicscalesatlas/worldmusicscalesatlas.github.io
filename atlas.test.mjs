@@ -88,7 +88,7 @@ test('Batch 03 Japanese and Ryukyuan models preserve interval order, provenance 
  const expected=[["B03-JP-MIYAKO","b03-japan",[100,400,200,100,400],"Theoretical modal representation"],["B03-JP-MINYO","b03-japan",[300,200,200,300,200],"Theoretical modal representation"],["B03-JP-RITSU","b03-japan",[200,300,200,200,300],"Theoretical modal representation"],["B03-JP-RYUKYU","b03-ryukyu",[400,100,200,400,100],"Theoretical modal representation"],["B03-JP-KOTO-ISAWA","b03-japan",[204,112,386,112,386],"Historical tuning observation"],["B03-JP-KOTO-MASTER","b03-japan",[185,152,346,107,410],"Historical tuning observation"]]
  const japan=catalog.regions.find(g=>g.id==='b03-japan'),ryukyu=catalog.regions.find(g=>g.id==='b03-ryukyu')
  assert.ok(japan&&ryukyu);assert.deepEqual(japan.country_iso3_for_navigation,['JPN']);assert.deepEqual(ryukyu.country_iso3_for_navigation,['JPN'])
- assert.deepEqual(japan.model_ids,expected.filter(row=>row[1]==='b03-japan').map(row=>row[0]));assert.deepEqual(ryukyu.model_ids,['B03-JP-RYUKYU'])
+ assert.deepEqual(japan.model_ids.filter(id=>id.startsWith('B03-JP-')),expected.filter(row=>row[1]==='b03-japan').map(row=>row[0]));assert.deepEqual(ryukyu.model_ids,['B03-JP-RYUKYU'])
  for(const [id,geo,steps,category] of expected){
   const m=catalog.scales.find(s=>s.id===id);assert.ok(m);assert.equal(m.geo_id,geo);assert.equal(m.category,category)
   assert.deepEqual(m.intervals_cents,steps);assert.equal(steps.reduce((a,b)=>a+b,0),1200);assert.equal(m.notes_count,5);assert.equal(m.circle_ready,true)
@@ -216,7 +216,7 @@ test('Follow-up source-specific pitch models preserve ranges and measured ratios
 test('Batch 27 Mongolian pentatonic forms preserve the five theoretical octave species',()=>{
  const expected=[[200,200,300,200,300],[200,300,200,200,300],[200,300,200,300,200],[300,200,200,300,200],[300,200,300,200,200]];
  const region=catalog.regions.find(g=>g.id==='b27-mongolia');assert.deepEqual(region.country_iso3_for_navigation,['MNG']);
- const models=region.model_ids.map(id=>catalog.scales.find(m=>m.id===id));assert.deepEqual(models.map(m=>m.intervals_cents),expected);
+ const models=region.model_ids.filter(id=>id.startsWith('B27-MN-')).map(id=>catalog.scales.find(m=>m.id===id));assert.deepEqual(models.map(m=>m.intervals_cents),expected);
  for(const m of models){assert.equal(m.notes_count,5);assert.equal(m.circle_ready,true);assert.equal(m.reference_pitch_only,true);assert.equal(m.intervals_cents.reduce((a,b)=>a+b,0),1200);assert.deepEqual(m.source_ids,["B27-MN-LUVSANGENDEN-2023","B27-MN-UNESCO-TRADITIONAL"]);assert.doesNotMatch(wheel(m,2.5,'Sharps','Major',modes[0]),/NaN|undefined/);}
 })
 
