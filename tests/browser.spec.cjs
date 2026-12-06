@@ -2,6 +2,23 @@ const { test, expect } = require('@playwright/test');
 // CI audio tests use real Web Audio nodes and an isolated runner audio sink.
 // Autoplay policy itself is not certified by these automated playback tests.
 
+// Capture transient note feedback in the page itself. A 440 ms piano note can
+// finish before a remote browser assertion polls, particularly on loaded CI runners.
+async function observeKeyboardFeedback(page){
+ await page.evaluate(()=>{
+  const keys=document.getElementById('micro-keys'),monitor=document.getElementById('keyboard-monitor'),now=document.getElementById('keyboard-now')
+  const luminance=color=>{const values=color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return values[0]*.2126+values[1]*.7152+values[2]*.0722}
+  window.__keyboardFeedback=[]
+  const capture=()=>{
+   const active=[...keys.querySelectorAll('.key-sounding')]
+   const contrast=active.map(key=>{const style=getComputedStyle(key),a=luminance(style.color),b=luminance(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
+   window.__keyboardFeedback.push({active:active.map(key=>key.dataset.pitchIndex),monitor:monitor.querySelectorAll('.monitor-sounding').length,text:now.textContent,contrast})
+  }
+  const observer=new MutationObserver(capture)
+  for(const node of [keys,monitor,now])observer.observe(node,{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true})
+ })
+}
+
 for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390}]) {
   test('Atlas browser smoke test '+viewport.width+'x'+viewport.height, async ({page}) => {
     await page.setViewportSize(viewport);
@@ -365,11 +382,14 @@ for(const width of [320,390]){
   await page.locator('#keyboard-octaves [data-octave="upper"]').click()
   await expect(lower).toBeHidden();await expect(upper).toBeVisible()
   await upper.locator('.micro-key').first().focus()
+  await observeKeyboardFeedback(page)
   await page.keyboard.down('q')
-  await expect(page.locator('#keyboard-monitor .monitor-sounding')).toHaveCount(1)
-  await expect(page.locator('#keyboard-now')).toContainText('C5')
-  await page.keyboard.up('q')
+  await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.length===1&&f.monitor===1&&f.text.includes('C5')))).toBe(true)
+  // The original piano voice decays even if the physical key is still held.
   await expect(page.locator('#keyboard-monitor .monitor-sounding')).toHaveCount(0)
+  await expect(page.locator('#keyboard-now')).toHaveText('Ready to play')
+  await page.keyboard.up('q')
+  await expect(page.locator('#micro-keys .key-sounding')).toHaveCount(0)
   await page.locator('#keyboard-octaves [data-octave="both"]').click()
   await expect(lower).toBeVisible();await expect(upper).toBeVisible()
   await expectNoOverflow(page)
@@ -533,10 +553,12 @@ test('Dark mode active key contrast and mobile navigation',async({page,browserNa
  await expect(page.locator('.atlas-mobile-menu')).toBeVisible()
  await page.locator('#micro-keyboard > summary').click()
  await expect(page.locator('.atlas-bottom-nav')).toHaveCount(0)
- const key=page.locator('.micro-key').first();await key.focus();await page.keyboard.down('a')
- await expect(key).toHaveClass(/key-sounding/)
- const contrast=()=>key.evaluate(e=>{const style=getComputedStyle(e),lum=s=>{const a=s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722},a=lum(style.color),b=lum(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
- await expect.poll(contrast).toBeGreaterThan(4.5);await page.keyboard.up('a')
+ const key=page.locator('.micro-key').first();await key.focus()
+ await observeKeyboardFeedback(page)
+ await page.keyboard.down('a')
+ await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.length===1&&f.contrast[0]>4.5))).toBe(true)
+ await page.keyboard.up('a')
+ await expect(key).not.toHaveClass(/key-sounding/)
 })
 test('Alternative reference matching and catalog transposition transfer',async({page})=>{
  await page.goto('http://127.0.0.1:4173/workbench.html?model=mode-ionian&degree=1&tonic=2.5&spelling=Flats')
