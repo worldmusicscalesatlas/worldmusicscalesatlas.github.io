@@ -3,7 +3,7 @@ import {validateCatalog,filterModels,rankMatches,pitches} from './research.js'
 import {catalogStats,edoFit,edoRanking,ratioFit,pairAnalysis,sensitivity,distanceGrid,averageLinkage,pitchPCA} from './lab-core.js'
 import {pitchClusters,audioModel} from './audio-analysis-core.js'
 import {renderAnalysis} from './analysis-panel.js'
-import {documentFor} from './scale-io.js'
+import {documentFor,shareURL} from './scale-io.js'
 const by=id=>document.getElementById(id),fmt=n=>Number(n.toFixed(3)).toString(),ns='http://www.w3.org/2000/svg'
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const box=(cls,...kids)=>{const e=el('div',undefined,cls);e.append(...kids);return e}
@@ -71,7 +71,7 @@ by('matrix-export').onclick=()=>{if(matrixData)download('atlas-distance-matrix.c
 function compare(){
  const a=by('compare-a').value===comparisonInput?.id?comparisonInput:all.find(m=>m.id===by('compare-a').value),b=all.find(m=>m.id===by('compare-b').value);if(!a||!b)return
  const penalty=Number(by('compare-penalty').value),n=Number(by('compare-edo').value),limit=Number(by('ratio-limit').value),tol=Number(by('compare-tolerance').value)
- by('compare-status').textContent=modelLabel(a)+' vs '+modelLabel(b);by('compare-atlas').href=a===comparisonInput?'workbench.html?'+new URLSearchParams({scale:JSON.stringify(documentFor(a))}):'./?'+new URLSearchParams({model:a.id,comparison:b.id});by('compare-atlas').textContent=a===comparisonInput?'Open measured model in editor':'Open in Atlas'
+ by('compare-status').textContent=modelLabel(a)+' vs '+modelLabel(b);by('compare-atlas').href=a===comparisonInput?shareURL(documentFor(a),new URL('workbench.html',location.href)):'./?'+new URLSearchParams({model:a.id,comparison:b.id});by('compare-atlas').textContent=a===comparisonInput?'Open measured model in editor':'Open in Atlas'
  by('compare-result').innerHTML=renderAnalysis(a,b,a.name,penalty)
  const pair=pairAnalysis(a,b,penalty),fit=edoFit(a,n),ranking=edoRanking(a),ratios=pitches(a).map(p=>({p,...ratioFit(p,limit)})),stress=sensitivity(a,all,tol)
  by('compare-rotation').textContent=pair.fixed===null?'Mixed span classifications: no alignment reported.':a.circle_ready?'Fixed '+fmt(pair.fixed)+'¢ · best primary rotation '+fmt(pair.rotated.distance)+'¢ at degree '+(pair.rotated.degree+1)+'.':'Open span: reference rotation is not applied.'
@@ -82,7 +82,7 @@ function compare(){
 }
 by('compare-run').onclick=compare
 by('compare-export').onclick=()=>{if(comparisonData)download('atlas-comparison.json',JSON.stringify(comparisonData,null,2),'application/json')}
-for(const id of ['compare-a','compare-b','compare-penalty','compare-edo','ratio-limit','compare-tolerance'])by(id).onchange=()=>{comparisonData=null;by('compare-export').disabled=true;by('compare-status').textContent='Selection changed — analyze again.';for(const id of ['compare-result','compare-rotation','edo-results','ratio-results','sensitivity-results'])by(id).replaceChildren()}
+for(const id of ['compare-a','compare-b','compare-penalty','compare-edo','ratio-limit','compare-tolerance'])by(id).onchange=()=>{comparisonData=null;by('compare-export').disabled=true;by('compare-atlas').removeAttribute('href');by('compare-status').textContent='Selection changed — analyze again.';for(const id of ['compare-result','compare-rotation','edo-results','ratio-results','sensitivity-results'])by(id).replaceChildren()}
 function clearAudio(clearFile=true){audioToken++;worker?.terminate();worker=null;audioBuffer=null;audioResult=null;identified=null;clusters=[];by('audio-results').hidden=true;by('audio-run').disabled=true;by('audio-cancel').disabled=true;by('audio-progress').value=0;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-status').textContent='No audio selected.';if(clearFile)by('audio-file').value=''}
 by('audio-cancel').onclick=()=>clearAudio()
 by('audio-file').onchange=async e=>{
@@ -124,18 +124,18 @@ function recluster(){
  clusters=pitchClusters(audioResult.segments,tolerance);by('audio-reference').value='';bars(by('audio-distribution'),clusters.map(c=>[fmt(c.hz)+' Hz',c.frames]),clusters.reduce((s,c)=>s+c.frames,0));by('audio-clusters').replaceChildren(...clusters.map((c,i)=>{const label=el('label',undefined,'audio-cluster'),cb=el('input');cb.type='checkbox';cb.checked=true;cb.value=String(i);cb.onchange=referenceOptions;label.append(cb,el('span',fmt(c.hz)+' Hz · '+c.segments+' segments · '+c.frames+' frames · spread '+fmt(c.spread)+'¢'));return label}));referenceOptions()
 }
 function selectedClusters(){return [...by('audio-clusters').querySelectorAll('input:checked')].map(e=>Number(e.value))}
-function referenceOptions(){const ids=selectedClusters(),prior=by('audio-reference').value;by('audio-reference').replaceChildren(new Option('Choose reference',''),...ids.map(i=>new Option(fmt(clusters[i].hz)+' Hz',String(i))));if(ids.some(i=>String(i)===prior))by('audio-reference').value=prior;by('audio-ref-label').hidden=by('audio-span').value!=='octave';by('audio-merge-label').hidden=by('audio-span').value!=='octave';identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-matches').replaceChildren();by('audio-match-status').textContent=ids.length+' selected pitch clusters.';by('audio-identify').disabled=ids.length<2||ids.length>48}
-by('audio-tolerance').onchange=recluster;by('audio-span').onchange=referenceOptions;by('audio-merge').onchange=()=>referenceOptions();by('audio-reference').onchange=()=>{identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-matches').replaceChildren()}
+function referenceOptions(){const ids=selectedClusters(),prior=by('audio-reference').value;by('audio-reference').replaceChildren(new Option('Choose reference',''),...ids.map(i=>new Option(fmt(clusters[i].hz)+' Hz',String(i))));if(ids.some(i=>String(i)===prior))by('audio-reference').value=prior;by('audio-ref-label').hidden=by('audio-span').value!=='octave';by('audio-merge-label').hidden=by('audio-span').value!=='octave';identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-matches').replaceChildren();by('audio-match-status').textContent=ids.length+' selected pitch clusters.';by('audio-identify').disabled=ids.length<2||ids.length>48||(by('audio-span').value==='octave'&&by('audio-reference').value==='')}
+by('audio-tolerance').onchange=recluster;by('audio-span').onchange=referenceOptions;by('audio-merge').onchange=()=>referenceOptions();by('audio-reference').onchange=referenceOptions
 by('audio-identify').onclick=()=>{
  try{const ids=selectedClusters(),hz=ids.map(i=>clusters[i].hz),octave=by('audio-span').value==='octave',referenceIndex=octave?(by('audio-reference').value===''?-1:ids.indexOf(Number(by('audio-reference').value))):0
  identified=audioModel(hz,{octave,referenceIndex,tolerance:octave?Number(by('audio-merge').value):0});const ranks=rankMatches(identified.model,all)
  by('audio-match-status').textContent='Reference '+fmt(identified.referenceHz)+' Hz · positions '+identified.values.map(fmt).join(' · ')+'¢ · '+ranks.length+' compatible candidates. Numerical matches only.'
  by('audio-matches').replaceChildren(table(['Model','Distance (¢)'],ranks.slice(0,10).map(r=>[link(modelLabel(r.model),'./?model='+encodeURIComponent(r.model.id)),fmt(r.distance)])));by('audio-edit').disabled=false;by('audio-compare').disabled=false
- }catch(err){identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-match-status').textContent=err.message}
+ }catch(err){identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-matches').replaceChildren();by('audio-match-status').textContent=err.message}
 }
-by('audio-edit').onclick=()=>{if(identified){const d=documentFor(identified.model);location.href='workbench.html?'+new URLSearchParams({scale:JSON.stringify(d)})}}
+by('audio-edit').onclick=()=>{if(identified){const d=documentFor(identified.model);location.href=shareURL(d,new URL('workbench.html',location.href))}}
 by('audio-compare').onclick=()=>{if(!identified)return;comparisonInput=identified.model;const a=by('compare-a');a.querySelector('option[value="custom-local"]')?.remove();a.prepend(new Option('Measured pitch collection (local)',comparisonInput.id));a.value=comparisonInput.id;const best=rankMatches(comparisonInput,all)[0];if(best)by('compare-b').value=best.model.id;tab('comparison');compare()}
-by('audio-export').onclick=()=>{if(audioResult)download('atlas-audio-analysis.json',JSON.stringify({...audioResult,clusterWidth:Number(by('audio-tolerance').value),clusters,selectedClusters:selectedClusters(),identified},null,2),'application/json')}
+by('audio-export').onclick=()=>{if(audioResult)download('atlas-audio-analysis.json',JSON.stringify({...audioResult,schema:1,method:'Monophonic sampled-window periodicity analysis',windowSeconds:.093,hopSeconds:.1,clusterWidth:Number(by('audio-tolerance').value),interpretation:by('audio-span').value,referenceCluster:by('audio-reference').value===''?null:Number(by('audio-reference').value),octaveMergeTolerance:Number(by('audio-merge').value),clusters,selectedClusters:selectedClusters(),identified},null,2),'application/json')}
 window.addEventListener('pagehide',()=>{worker?.terminate();audioBuffer=null})
 function evidence(){
  const pending=catalog.scales.filter(m=>/pending/i.test(m.audit_status)),checks=[...(ledger.secondary_transcription_checks||[]),...(ledger.published_interval_checks||[])],counts=new Map()

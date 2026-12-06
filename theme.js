@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  mast.classList.add('atlas-unified-mast')
  const skip=make('a','Skip to content');skip.className='skip';const main=document.querySelector('main');if(main){if(!main.id)main.id='atlas-main';skip.href='#'+main.id;document.body.prepend(skip)}
  const footer=document.querySelector('footer')
- if(footer){footer.classList.add('atlas-unified-footer');const help=make('div');help.className='atlas-footer-links';help.append(...secondary.filter(([id])=>['lab','sources','guide','about'].includes(id)).map(makeLink));footer.append(help)}
+ if(footer){footer.classList.add('atlas-unified-footer');const help=make('div');help.className='atlas-footer-links';help.append(...secondary.filter(([id])=>['lab','sources','guide','about'].includes(id)).map(makeLink),makeLink(['privacy','Privacy','terms.html#privacy']));footer.append(help)}
 })
 
 document.addEventListener('DOMContentLoaded',()=>{

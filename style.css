@@ -399,3 +399,15 @@ details:not([open])>:not(summary){display:none}
  .explorer-main,.network-main{overflow-wrap:anywhere}
  .explorer-main label,.network-main label{display:block;min-width:0;max-width:100%}
 }
+
+/* Audit refinement: retain full labels rather than breaking words, and
+   make mobile workspace hierarchy more compact without moving the instrument. */
+@media(max-width:650px){
+ .explorer-jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+ .explorer-jump a{min-width:0;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:.81rem}
+ .explorer-jump a:last-child{grid-column:1/-1}
+ .network-hero .discovery-steps{display:none}
+ .network-hero{padding-block:.2rem}
+ .network-main #network-status{margin:.25rem 0}
+ .network-reference{margin:.45rem 0 .65rem}
+}

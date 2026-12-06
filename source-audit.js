@@ -10,8 +10,9 @@ async function init(){
  const [catalog,ledger]=await Promise.all(['catalog.json','source-review.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Missing '+path);return r.json()}))
  const report=validateCatalog(catalog,modes),review=new Map([...ledger.records,...(ledger.primary_records||[])].map(r=>[r.source_id,r])),bySource=new Map(catalog.sources.map(s=>[s.id,catalog.scales.filter(m=>m.source_ids.includes(s.id))]))
  const referenced=new Set(catalog.scales.flatMap(m=>m.source_ids)),unlinked=catalog.sources.filter(s=>!referenced.has(s.id))
- by('source-metrics').replaceChildren(metric('Documented models',catalog.scales.length,'Original annotations retained'),metric('References',catalog.sources.length,'Metadata checked'),metric('Structural issues',report.issues.length,'Not a primary-source audit'),metric('Review ledger sources',review.size,'Primary and indexed evidence'))
- by('source-status').textContent=ledger.scope+' '+unlinked.length+' unreferenced source records.'
+ by('source-metrics').replaceChildren(metric('Documented models',catalog.scales.length,'Original annotations retained'),metric('References',catalog.sources.length,'Metadata checked'),metric('Structural issues',report.issues.length,'Not a primary-source audit'),metric('Primary / indexed sources',review.size,'Separate from database checks'))
+ by('source-status').textContent='Structural audit: '+report.issues.length+' detected issues · '+unlinked.length+' unreferenced source records.'
+ by('source-scope').textContent=ledger.scope
  by('source-issues').replaceChildren(...report.issues.map(i=>node('p',i.id+' · '+i.message)))
  by('source-recent').replaceChildren(...ledger.records.map(r=>{
   const s=catalog.sources.find(x=>x.id===r.source_id)

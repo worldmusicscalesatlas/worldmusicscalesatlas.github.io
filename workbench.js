@@ -4,7 +4,7 @@ import {modes} from './modes.js'
 import {geographicGroups,placeMapMarkers} from './network-core.js'
 import {validateCatalog,rankMatches,pitches,rankReferenceCandidates} from './research.js'
 import {wheel,rotateModel,rotateTonic} from './wheel.js'
-import {documentFor,validateDocument,modelFromDocument,exportScale,importScale,readLibrary,writeLibrary,referenceAfterRemoval} from './scale-io.js'
+import {documentFor,validateDocument,modelFromDocument,exportScale,importScale,readLibrary,writeLibrary,referenceAfterRemoval,shareURL,shareInput} from './scale-io.js'
 import {fmt} from './theory.js'
 import {renderAnalysis} from './analysis-panel.js'
 import {player} from './sound.js'
@@ -18,7 +18,7 @@ const initial=[0,200,350,500,700,900,1050]
 const round=n=>Number(n.toFixed(6))
 const distanceText=d=>d===0?'0¢':d<.005?'<0.005¢':Number(d.toFixed(2))+'¢'
 let model=customModel(initial),all=[],regions=[],catalogLoaded=false,selected=null,ranked=[],playing=false,voice='',comparisonAudition=false,stable=null,captured=[],micState='off',tonic=0,spelling='Sharps',offset=0,referenceIndex=0,library={draft:null,saved:[]},undo=[],redo=[],lastDoc=null,restoring=false,ready=false,storageBlocked=false
-const params=new URLSearchParams(location.search)
+const params=new URLSearchParams(location.search),shared=shareInput(location.href)
 try{library=readLibrary(localStorage)}catch{storageBlocked=true;status('library-status','Local collection could not be read. Import a backup or use this session without saving.',true)}
 function status(id,message,error=false){const e=by(id);e.textContent=message;e.classList.toggle('workbench-error',error)}
 function feedback(frame){
@@ -248,16 +248,31 @@ function renderLibrary(){
  if(!library.saved.length)list.append(node('p','No saved scales yet.','research-note'))
 }
 by('save-model').onclick=()=>{if(storageBlocked){status('library-status','Local collection is unreadable; export a JSON backup before clearing site data.',true);return}if(!apply())return;if(library.saved.length>=100){status('library-status','Collection limit is 100; export or remove an entry.',true);return}try{const entry={id:crypto.randomUUID?.()||String(Date.now()),doc:snapshot()},next={draft:entry.doc,saved:[...library.saved,entry]};writeLibrary(localStorage,next);library=next;renderLibrary();status('library-status','Saved on this browser.')}catch(e){status('library-status','Could not save: '+e.message,true)}}
-by('share-model').onclick=async()=>{if(!apply())return;const doc=snapshot(),url=new URL(location.pathname,location.origin);url.searchParams.set('scale',JSON.stringify({...doc,readings:[],referenceIndex:0,measurement:null}));try{await navigator.clipboard.writeText(url.href);status('library-status','Share link copied (no measured frequencies).')}catch{const input=node('input');input.readOnly=true;input.value=url.href;by('library-status').replaceChildren(node('span','Copy this link: '),input);input.select()}}
+by('share-model').onclick=async()=>{if(!apply())return;const url=new URL(shareURL(snapshot(),location.href));try{await navigator.clipboard.writeText(url.href);status('library-status','Share link copied (no measured frequencies).')}catch{const input=node('input');input.readOnly=true;input.value=url.href;by('library-status').replaceChildren(node('span','Copy this link: '),input);input.select()}}
 for(const format of ['json','csv','scl'])by('export-'+format).onclick=()=>{if(!apply())return;try{const data=exportScale(snapshot(),format),url=URL.createObjectURL(new Blob([data],{type:format==='json'?'application/json':'text/plain'})),a=link('Download',url);a.download='atlas-tuning.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){status('library-status',e.message,true)}}
 by('import-scale').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>262144)throw Error('File exceeds the 256 KiB tuning limit.');const doc=importScale(await file.text(),file.name.split('.').at(-1).toLowerCase());restore(doc);status('library-status','Imported '+doc.name)}catch(e){status('library-status','Import rejected: '+e.message,true)}finally{e.target.value=''}}
 renderCaptured();commit(model,{record:false});renderLibrary()
-if(params.has('scale')){try{if(params.get('scale').length>8192)throw Error('Share link too large');restore({...JSON.parse(params.get('scale')),readings:[],referenceIndex:0,measurement:null},{record:false});history.replaceState(null,'',location.pathname)}catch(e){status('library-status','Invalid share link: '+e.message,true)}}
-else if(!params.has('model')&&library.draft){restore(library.draft,{record:false});status('library-status','Recovered the previous local draft.')}
-ready=true;if(!params.has('model')||params.has('scale'))persist()
+let restoredShare=false
+if(shared!==null){
+ try{
+  if(shared.length>8192)throw Error('Share link too large')
+  restore({...JSON.parse(shared),readings:[],referenceIndex:0,measurement:null},{record:false})
+  restoredShare=true
+ }catch(e){
+  if(library.draft)restore(library.draft,{record:false})
+  status('library-status','Invalid share link: '+e.message+'. Previous local draft retained.',true)
+ }
+ history.replaceState(null,'',location.pathname)
+}else if(library.draft){
+ restore(library.draft,{record:false})
+ if(!params.has('model'))status('library-status','Recovered the previous local draft.')
+}
+ready=true
+if((shared===null&&!params.has('model'))||restoredShare)persist()
 fetch('catalog.json').then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()}).then(c=>{
  const report=validateCatalog(c,modes),invalid=new Set(report.invalid);all=[...c.scales,...modes].filter(m=>!invalid.has(m.id));regions=c.regions;catalogLoaded=true
- const seed=!params.has('scale')&&all.find(m=>m.id===params.get('model'))
- if(seed){try{const d=Number(params.get('degree')),rotation=Number.isInteger(d)&&d>=0&&d<seed.notes_count?d:0;const t=Number(params.get('tonic'));tonic=Number.isFinite(t)?rotateTonic(t,0):0;spelling=params.get('spelling')==='Flats'?'Flats':'Sharps';const next=customModel(pitches(rotateModel(seed,rotation)),{octave:seed.circle_ready,name:seed.name+' (custom copy)'});by('custom-name').value=next.name;by('custom-span').value=next.circle_ready?'octave':'open';commit(next);undo=[];redo=[];updateHistory();history.replaceState(null,'',location.pathname);return}catch{status('editor-status','This catalog model exceeds editor limits; the default scale is available.',true)}}
+ const seed=shared===null&&all.find(m=>m.id===params.get('model'))
+ if(seed){try{const d=Number(params.get('degree')),rotation=Number.isInteger(d)&&d>=0&&d<seed.notes_count?d:0;const t=Number(params.get('tonic'));tonic=Number.isFinite(t)?rotateTonic(t,0):0;spelling=params.get('spelling')==='Flats'?'Flats':'Sharps';const next=customModel(pitches(rotateModel(seed,rotation)),{octave:seed.circle_ready,name:seed.name+' (custom copy)'});by('custom-name').value=next.name;by('custom-span').value=next.circle_ready?'octave':'open';commit(next);undo=[];redo=[];updateHistory();history.replaceState(null,'',location.pathname);return}catch{status('editor-status','This catalog model exceeds editor limits; the existing draft is retained.',true)}}
+ if(shared===null&&params.has('model')&&!seed)status('editor-status','Catalog model not found; the existing draft is retained.',true)
  renderRanking()
 }).catch(()=>status('match-status','Catalog unavailable. You can still create and play your own model.',true))
