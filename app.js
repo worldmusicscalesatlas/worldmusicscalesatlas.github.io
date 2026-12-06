@@ -1,4 +1,4 @@
-import {player,canPair} from './sound.js?v=audio-1'
+import {player,canPair} from './sound.js?v=piano-2'
 import {modes,solfege} from './modes.js'
 import {esc} from './diagrams.js'
 import {nearestDegree} from './compare.js'
@@ -185,7 +185,7 @@ function highlightAudioFrame(frame){
  by('audio-now').textContent=frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | ')
  by('audio-now').hidden=false
 }
-function audioSettings(){return {instrument:by('audio-instrument').value,direction:by('audio-direction').value,tempo:Number(by('audio-tempo').value),loop:by('audio-loop').checked,drone:by('audio-drone').checked}}
+function audioSettings(){return {tempo:Number(by('audio-tempo').value)}}
 async function runAudio(kind,note){
  if(!active)return
  if(playing&&(kind==='play'||kind===voice&&kind!=='note')){audio.stop();return}
@@ -193,7 +193,7 @@ async function runAudio(kind,note){
  by('audio-message').textContent=''
  audio.setVolume(by('audio-volume').value)
  const settings=audioSettings(),mode=kind==='play'?'primary':kind==='audition'?'secondary':kind==='both'?by('audio-pair').value:'note'
- try{await audio.startPlan({primary:current(),secondary:lookup(by('comparison').value),tonic,mode,direction:settings.direction,note},settings)}
+ try{await audio.startPlan({primary:current(),secondary:lookup(by('comparison').value),tonic,mode,note},settings)}
  catch{audio.stop();by('audio-message').textContent='Audio could not start. Tap Play to retry.'}
 }
 by('play').onclick=()=>runAudio('play')
@@ -202,7 +202,7 @@ by('audio-both').onclick=()=>runAudio('both')
 by('audio-stop').onclick=()=>audio.stop()
 by('audio-volume').oninput=e=>{by('audio-volume-value').value=e.target.value+'%';audio.setVolume(e.target.value)}
 by('audio-tempo').oninput=e=>{by('audio-tempo-value').value=e.target.value+' BPM';if(playing)audio.stop()}
-for(const id of ['audio-instrument','audio-direction','audio-loop','audio-drone','audio-pair'])by(id).onchange=()=>{if(playing)audio.stop()}
+for(const id of ['audio-pair'])by(id).onchange=()=>{if(playing)audio.stop()}
 by('comparison').onchange=()=>{audio.stop();render();storeView();closePanel(true)}
 by('remove-comparison').onclick=()=>{by('comparison').value='';by('comparison').onchange()}
 function pitchTarget(e){
