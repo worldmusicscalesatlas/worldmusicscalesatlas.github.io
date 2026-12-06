@@ -440,11 +440,11 @@ test('Simulated stable microphone input is captured and tracks stop on request',
 })
 test('Source review distinguishes current indexed checks from prior annotations',async({page})=>{
  await page.goto('http://127.0.0.1:4173/sources.html')
- await expect(page.locator('#source-metrics')).toContainText('395')
- await expect(page.locator('#source-recent .source-card')).toHaveCount(2)
+ await expect(page.locator('#source-metrics')).toContainText('402')
+ await expect(page.locator('#source-recent .source-card')).toHaveCount(6)
  await expect(page.locator('#source-recent')).toContainText('direct page retrieval unavailable')
  await page.locator('#source-filter').selectOption('recent')
- await expect(page.locator('#source-list .source-card')).toHaveCount(2)
+ await expect(page.locator('#source-list .source-card')).toHaveCount(6)
  await page.locator('#source-search').fill('Pipa')
  await expect(page.locator('#source-list .source-card')).toHaveCount(1)
 })
@@ -452,4 +452,27 @@ test('Catalog model can seed the scale editor without changing the catalog',asyn
  await page.goto('http://127.0.0.1:4173/workbench.html?model=mode-ionian')
  await expect(page.locator('#custom-name')).toHaveValue('Ionian (custom copy)')
  await expect(page.locator('#custom-positions')).toHaveValue('0 200 400 500 700 900 1100')
+})
+
+for(const width of [320,390,1440])test('Shared navigation is accessible across Atlas pages '+width,async({page})=>{
+ await page.setViewportSize({width,height:900})
+ const errors=[];page.on('pageerror',e=>errors.push(e.message))
+ for(const path of ['','explore.html','network.html','workbench.html','sources.html','guide.html','about.html','terms.html','reference.html','scales/mode-ionian.html']){
+  await page.goto('http://127.0.0.1:4173/'+path)
+  await expect(page.locator('.atlas-global-nav')).toHaveCount(1)
+  if(width<=760){await expect(page.locator('.atlas-global-nav')).toBeHidden();await page.locator('.atlas-mobile-menu').click()}
+  await expect(page.locator('.atlas-global-nav').getByRole('link',{name:'Create',exact:true})).toBeVisible()
+  await page.locator('.atlas-more-nav > summary').click()
+  await expect(page.locator('.atlas-global-nav').getByRole('link',{name:'Sources',exact:true})).toHaveAttribute('href','http://127.0.0.1:4173/sources.html')
+  await page.keyboard.press('Escape')
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ }
+ expect(errors).toEqual([])
+})
+test('Source audit shows complete status counts and primary evidence separately',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/sources.html')
+ await expect(page.locator('#source-primary .source-card')).toHaveCount(12)
+ await expect(page.locator('#pending-summary')).toContainText('186 models')
+ await expect(page.locator('#frequency-summary')).toContainText('39 / 39')
+ await expect(page.locator('#source-exclusions')).toContainText('Rosi Lenso')
 })

@@ -552,3 +552,12 @@ test('Primary numerical source ledger preserves grouped measured frequencies and
  for(const r of ledger.primary_records){const m=catalog.scales.find(x=>x.id===r.model_id);assert.deepEqual(m.source_frequencies_hz,r.frequencies_hz);const p=r.frequencies_hz.map(v=>Math.round(1200*Math.log2(v/r.frequencies_hz[0])));assert.deepEqual(m.intervals_cents,p.slice(1).map((v,i)=>v-p[i]));assert.deepEqual(m.intervals_cents,r.intervals_cents);assert.equal(m.circle_ready,false)}
  assert.equal(ledger.exclusions[0].models.length,2)
 })
+
+import {evidenceSummary} from './evidence.js'
+test('Evidence audit distinguishes frequency calculation checks from source review',()=>{
+ const ledger=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url))),a=evidenceSummary(catalog,ledger)
+ assert.equal(a.counts.reduce((sum,[,n])=>sum+n,0),catalog.scales.length)
+ assert.equal(a.frequencies.length,39);assert.ok(a.frequencies.every(r=>r.result==='Reproduced'))
+ assert.ok(a.pending.length>0);assert.ok(a.database.length>0)
+ for(const row of a.database){const m=catalog.scales.find(x=>x.id===row.model_id);assert.equal(row.result,JSON.stringify(row.intervals_cents)===JSON.stringify(m.intervals_cents)?'Exact database row match':'Review required')}
+})
