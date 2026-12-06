@@ -101,13 +101,14 @@ by('use-measured').onclick=()=>{
 function formModel(){return customModel(parsePositions(by('custom-positions').value),{octave:by('custom-span').value==='octave',name:by('custom-name').value})}
 function apply(){try{commit(formModel());return true}catch(e){status('editor-status',e.message,true);return false}}
 function snapshot(){return documentFor(model,{tonic,spelling,readings:captured,referenceIndex,measurement:{octave:by('measure-span').value==='octave',tolerance:Math.max(0,Math.min(25,Number(by('merge-tolerance').value)||0)),offset}})}
-function persist(){if(!ready||restoring||storageBlocked)return;try{library.draft=snapshot();writeLibrary(localStorage,library)}catch(e){status('library-status','Draft could not be saved: '+e.message,true)}}
+function persist(){if(!ready||restoring||storageBlocked)return;try{library.draft=snapshot();writeLibrary(localStorage,library);by('draft-status').textContent='Committed draft saved locally.'}catch(e){by('draft-status').textContent='Draft not saved.';status('library-status','Draft could not be saved: '+e.message,true)}}
+const modelState=d=>({name:d.name,positions:d.positions,octave:d.octave,tonic:d.tonic,spelling:d.spelling})
 function updateHistory(){by('undo-model').disabled=!undo.length;by('redo-model').disabled=!redo.length}
 function commit(next,{rebuild=true,record=true}={}){
  stopAudio();model=next;selected=null
  by('custom-name').value=model.name;by('custom-span').value=model.circle_ready?'octave':'open'
  const nextDoc=snapshot()
- if(record&&lastDoc&&JSON.stringify(nextDoc)!==JSON.stringify(lastDoc)){undo.push(lastDoc);if(undo.length>60)undo.shift();redo=[]}
+ if(record&&lastDoc&&JSON.stringify(modelState(nextDoc))!==JSON.stringify(modelState(lastDoc))){undo.push(lastDoc);if(undo.length>60)undo.shift();redo=[]}
  lastDoc=nextDoc;updateHistory()
  by('custom-positions').value=pitches(model).map(round).join(' ')
  by('custom-title').textContent=model.name
@@ -141,6 +142,7 @@ function renderEditors(){
   return group('pitch-edit-row',label,slider,num,remove)
  }))
 }
+for(const id of ['custom-name','custom-positions','custom-span'])by(id).addEventListener('input',()=>{by('draft-status').textContent='Unapplied input — select Update scale to save.'})
 by('apply-model').onclick=apply
 by('custom-span').onchange=()=>{status('editor-status','Update the model to apply the selected span classification.')}
 by('add-position').onclick=()=>{
@@ -237,8 +239,9 @@ function restore(doc,{record=true}={}){
  }finally{restoring=false}
  persist()
 }
-by('undo-model').onclick=()=>{if(!undo.length)return;redo.push(snapshot());restore(undo.pop(),{record:false});updateHistory()}
-by('redo-model').onclick=()=>{if(!redo.length)return;undo.push(snapshot());restore(redo.pop(),{record:false});updateHistory()}
+function restorePitchEdit(doc){restore({...snapshot(),...modelState(doc)},{record:false})}
+by('undo-model').onclick=()=>{if(!undo.length)return;redo.push(snapshot());restorePitchEdit(undo.pop());updateHistory()}
+by('redo-model').onclick=()=>{if(!redo.length)return;undo.push(snapshot());restorePitchEdit(redo.pop());updateHistory()}
 function renderLibrary(){
  const list=by('saved-models')
  list.replaceChildren(...library.saved.map(item=>group('saved-scale',node('strong',item.doc.name),node('small',item.doc.positions.length+' pitches · '+(item.doc.octave?'Octave':'Open span')),button('Open',()=>restore(item.doc)),button('Remove',()=>{if(!confirm('Remove this saved scale?'))return;library.saved=library.saved.filter(s=>s.id!==item.id);persist();renderLibrary()}))))

@@ -523,8 +523,8 @@ test('Dark mode active key contrast and mobile navigation',async({page})=>{
  await expect(page.locator('.atlas-bottom-nav')).toBeHidden()
  const key=page.locator('.micro-key').first();await key.focus();await page.keyboard.down('a')
  await expect(key).toHaveClass(/key-sounding/)
- const contrast=await key.evaluate(e=>{const style=getComputedStyle(e),lum=s=>{const a=s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722},a=lum(style.color),b=lum(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
- expect(contrast).toBeGreaterThan(4.5);await page.keyboard.up('a')
+ const contrast=()=>key.evaluate(e=>{const style=getComputedStyle(e),lum=s=>{const a=s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722},a=lum(style.color),b=lum(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
+ await expect.poll(contrast).toBeGreaterThan(4.5);await page.keyboard.up('a')
 })
 test('Alternative reference matching and catalog transposition transfer',async({page})=>{
  await page.goto('http://127.0.0.1:4173/workbench.html?model=mode-ionian&degree=1&tonic=2.5&spelling=Flats')
@@ -554,4 +554,15 @@ test('Capture representative responsive screenshots',async({page},testInfo)=>{
    await page.screenshot({path:testInfo.outputPath(width+'-'+scheme+'-'+(path.startsWith('?')?'instrument':path.replace('.html',''))+'.png'),animations:'disabled'})
   }
  }
+})
+
+test('Undoing pitch edits does not discard captured frequencies',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/workbench.html')
+ await page.locator('#mode-measure').click()
+ for(const hz of [440,550,660]){await page.locator('#manual-hz').fill(String(hz));await page.locator('#manual-hz-form button').click()}
+ await page.locator('#use-measured').click()
+ await page.locator('#undo-model').click()
+ await expect(page.locator('.capture-row')).toHaveCount(3)
+ await page.locator('#redo-model').click()
+ await expect(page.locator('.capture-row')).toHaveCount(3)
 })
