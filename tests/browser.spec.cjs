@@ -626,6 +626,22 @@ test('Local WAV analysis, pitch clusters, matching and cancellation',async({page
  await expect(page.locator('#audio-results')).toBeHidden()
  await expect(page.locator('#audio-file')).toHaveValue('')
 })
+test('Recording longer than one minute is accepted and a later excerpt is analyzed',async({page})=>{
+ const rate=8000,n=rate*65,buffer=Buffer.alloc(44+2*n),tones=[220,330,440]
+ buffer.write('RIFF',0);buffer.writeUInt32LE(36+2*n,4);buffer.write('WAVEfmt ',8);buffer.writeUInt32LE(16,16);buffer.writeUInt16LE(1,20);buffer.writeUInt16LE(1,22);buffer.writeUInt32LE(rate,24);buffer.writeUInt32LE(rate*2,28);buffer.writeUInt16LE(2,32);buffer.writeUInt16LE(16,34);buffer.write('data',36);buffer.writeUInt32LE(2*n,40)
+ for(let i=62*rate;i<n;i++)buffer.writeInt16LE(Math.round(10000*Math.sin(2*Math.PI*tones[Math.floor(i/rate)-62]*(i%rate)/rate)),44+2*i)
+ await page.goto('http://127.0.0.1:4173/lab.html#audio')
+ await page.locator('#audio-file').setInputFiles({name:'long-recording.wav',mimeType:'audio/wav',buffer})
+ await expect(page.locator('#audio-run')).toBeEnabled()
+ await expect(page.locator('#audio-status')).toContainText('Entire recording selected')
+ await page.locator('#audio-start').fill('66');await expect(page.locator('#audio-run')).toBeDisabled()
+ await page.locator('#audio-start').fill('62');await expect(page.locator('#audio-run')).toBeEnabled()
+ await page.locator('#audio-run').click()
+ await expect(page.locator('#audio-clusters .audio-cluster')).toHaveCount(3,{timeout:20000})
+ await expect(page.locator('#audio-status')).toContainText('62–65 s')
+ await page.locator('#audio-full').click()
+ await expect(page.locator('#audio-results')).toBeHidden();await expect(page.locator('#audio-start')).toHaveValue('0')
+})
 test('Research statistics CSV includes filter and weight settings',async({page})=>{
  await page.goto('http://127.0.0.1:4173/lab.html')
  await expect(page.locator('#stat-metrics')).toContainText('413')
