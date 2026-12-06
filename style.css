@@ -188,26 +188,7 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
 .geo-note,.geo-unmapped{color:var(--muted);font-size:.78rem;margin:.5rem .7rem .65rem;text-align:center;line-height:1.4}
 @media(max-width:650px){.legend-location{font-size:.73rem;gap:.25rem}.geo-disclosure summary{font-size:.82rem}#geo-map{padding:.25rem .4rem 0}}
 
-/* Audio studio: accessible controls and clear, non-flashing sounding-pitch indicator. */
-.audio-studio{margin:.85rem 0 1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.audio-studio summary{display:flex;align-items:center;gap:.7rem;min-height:44px;padding:.8rem 1rem;cursor:pointer;color:var(--text);list-style:none}
-.audio-studio summary::-webkit-details-marker{display:none}
-.audio-studio summary strong,.audio-studio summary small{display:block}
-.audio-studio summary strong{font-size:1.04rem}
-.audio-studio summary .analysis-chevron{margin-left:auto}
-.audio-studio[open] .analysis-chevron{transform:rotate(180deg)}
-.audio-controls{padding:0 1rem 1rem}
-.audio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
-.audio-grid label{min-width:0}
-.audio-range-label{display:flex;justify-content:space-between;gap:.3rem}
-.audio-range-label output{font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
-.audio-grid input[type=range]{accent-color:var(--accent);padding:0;min-height:44px;cursor:pointer}
-.audio-toggles{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:.5rem 0}
-.audio-toggles label{display:flex;align-items:center;gap:.45rem;min-height:44px;cursor:pointer}
-.audio-toggles input{width:20px;min-height:20px;accent-color:var(--accent)}
-#audio-comparison-controls{margin:.4rem 0 .65rem}
-#audio-both{background:var(--accent);color:var(--bg);border-color:var(--accent)}
-#audio-stop:disabled{opacity:.5;cursor:default}
+/* Non-flashing sounding-pitch indicator. */
 .audio-now{font-variant-numeric:tabular-nums;text-align:center;background:var(--soft);border-radius:8px;padding:.55rem .65rem;color:var(--text);font-size:.87rem;overflow-wrap:anywhere}
 .audio-message{color:var(--accent);font-size:.88rem;text-align:center}
 .audio-message:empty{display:none}
@@ -216,7 +197,5 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
 [data-endpoint-index]{cursor:pointer}
 [data-endpoint-index]:focus-visible{outline:none}
 [data-endpoint-index].sounding-degree .endpoint-mark,[data-endpoint-index].selected-degree .endpoint-mark,[data-endpoint-index]:focus-visible .endpoint-mark{fill:var(--accent);stroke:var(--card);stroke-width:2}
-@media(max-width:650px){.audio-studio summary{padding:.75rem}.audio-controls{padding:0 .7rem .75rem}.audio-grid{gap:.65rem}.audio-grid label{font-size:.8rem}.audio-grid select{font-size:.9rem}.audio-toggles{gap:.2rem .65rem}.audio-toggles label{font-size:.83rem}#audio-both,#audio-stop{min-height:44px;width:100%}}
-@media(max-width:340px){.audio-grid{grid-template-columns:minmax(0,1fr)}}
 
 .atlas-research-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:min(450px,calc(100% - 24px))}@media(max-width:650px){.atlas-research-actions{width:min(360px,calc(100% - 16px));gap:.3rem}.atlas-research-actions a{font-size:.8rem;gap:.3rem;padding:.4rem .25rem}.atlas-research-actions .research-nav-icon{width:17px;height:17px}}

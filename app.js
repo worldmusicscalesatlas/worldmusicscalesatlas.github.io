@@ -1,4 +1,4 @@
-import {player,canPair} from './sound.js?v=piano-2'
+import {player} from './sound.js?v=piano-2'
 import {modes,solfege} from './modes.js'
 import {esc} from './diagrams.js'
 import {nearestDegree} from './compare.js'
@@ -35,8 +35,6 @@ const audio=player(isPlaying=>{
  playing=isPlaying
  by('play').textContent=isPlaying?'■ Stop':(active?.reference_pitch_only?'▶ Play pitches':'▶ Play scale')
  by('audition').textContent=isPlaying&&voice==='audition'?'■ Stop comparison':'▶ Play comparison'
- by('audio-both').textContent=isPlaying&&voice==='both'?'■ Stop both scales':'▶ Play both scales'
- by('audio-stop').disabled=!isPlaying
  if(!isPlaying)by('audio-now').hidden=true
  else{by('audio-now').textContent='Starting playback…';by('audio-now').hidden=false}
 },highlightAudioFrame,{onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
@@ -112,11 +110,6 @@ function render(){
   if(by('geo-map').dataset.pair!==key){by('geo-map').innerHTML=renderProvenanceMap(a,b);by('geo-map').dataset.pair=key}
   by('legend-hint').textContent=rings?'The highlighted circle in each icon identifies its ring. Ring colors represent interval sizes.':'The highlighted bar identifies its row. Colors represent interval sizes.'
  }
- by('audio-comparison-controls').hidden=!other
- const pairable=canPair(m,other)
- for(const opt of by('audio-pair').options)if(opt.value!=='sequential')opt.disabled=!pairable
- if(by('audio-pair').selectedOptions[0]?.disabled)by('audio-pair').value='sequential'
- by('audio-pair-note').textContent=pairable?'Paired modes align ordered pitch positions, not musical function.':'Paired modes require equal pitch counts and the same span classification. Sequential playback remains available.'
  if(playing&&lastAudioFrame.length)highlightAudioFrame(lastAudioFrame)
  by('quant-analysis').hidden=!other
  if(other)by('analysis-content').innerHTML=renderAnalysis(m,other,name,Number(by('analysis-penalty').value))
@@ -185,24 +178,18 @@ function highlightAudioFrame(frame){
  by('audio-now').textContent=frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | ')
  by('audio-now').hidden=false
 }
-function audioSettings(){return {tempo:Number(by('audio-tempo').value)}}
+// One piano-like sound, fixed tempo and conservative default gain.
 async function runAudio(kind,note){
  if(!active)return
  if(playing&&(kind==='play'||kind===voice&&kind!=='note')){audio.stop();return}
  voice=kind
  by('audio-message').textContent=''
- audio.setVolume(by('audio-volume').value)
- const settings=audioSettings(),mode=kind==='play'?'primary':kind==='audition'?'secondary':kind==='both'?by('audio-pair').value:'note'
- try{await audio.startPlan({primary:current(),secondary:lookup(by('comparison').value),tonic,mode,note},settings)}
+ const mode=kind==='play'?'primary':kind==='audition'?'secondary':'note'
+ try{await audio.startPlan({primary:current(),secondary:lookup(by('comparison').value),tonic,mode,note})}
  catch{audio.stop();by('audio-message').textContent='Audio could not start. Tap Play to retry.'}
 }
 by('play').onclick=()=>runAudio('play')
 by('audition').onclick=()=>runAudio('audition')
-by('audio-both').onclick=()=>runAudio('both')
-by('audio-stop').onclick=()=>audio.stop()
-by('audio-volume').oninput=e=>{by('audio-volume-value').value=e.target.value+'%';audio.setVolume(e.target.value)}
-by('audio-tempo').oninput=e=>{by('audio-tempo-value').value=e.target.value+' BPM';if(playing)audio.stop()}
-for(const id of ['audio-pair'])by(id).onchange=()=>{if(playing)audio.stop()}
 by('comparison').onchange=()=>{audio.stop();render();storeView();closePanel(true)}
 by('remove-comparison').onclick=()=>{by('comparison').value='';by('comparison').onchange()}
 function pitchTarget(e){
