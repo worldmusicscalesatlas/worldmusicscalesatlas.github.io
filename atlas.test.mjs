@@ -473,3 +473,19 @@ test('Pending keyboard resume is cancelled when leaving the instrument',async()=
  audio.releaseKeys();resume();await p
  assert.equal(f.nodes.length,0)
 })
+
+import {intervalColor,keyboardMonitor} from './compare.js'
+test('Keyboard and pitch map use the same interval colors and numbered positions',()=>{
+ for(const model of [...catalog.scales,...modes]){
+  const keys=keyboardRows(model).flat()
+  for(const key of keys)assert.equal(key.color,intervalColor(model.intervals_cents[key.index]))
+  const monitor=keyboardMonitor(model,0,'Sharps')
+  assert.equal((monitor.match(/data-monitor-degree=/g)||[]).length,model.notes_count)
+  assert.doesNotMatch(monitor,/undefined|NaN/)
+  if(model.circle_ready){
+   const graphic=wheel(model,0,'Sharps','Major')
+   assert.equal((graphic.match(/class="degree-dot"/g)||[]).length,model.notes_count)
+   assert.equal((graphic.match(/class="pitch-name"/g)||[]).length,model.notes_count)
+  }
+ }
+})

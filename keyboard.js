@@ -1,4 +1,5 @@
 import {positions,fmt,names,nearest} from './theory.js'
+import {intervalColor,keyboardMonitor} from './compare.js?v=instrument-2'
 export function keyboardRows(model,tonic=0,pref='Sharps'){
  const p=positions(model.intervals_cents),n=model.intervals_cents.length
  const cyclic=model.circle_ready,rows=cyclic?[p.slice(0,-1),p.map(v=>v+1200)]:Array.from({length:Math.ceil(p.length/8)},(_,i)=>p.slice(i*8,(i+1)*8))
@@ -7,15 +8,21 @@ export function keyboardRows(model,tonic=0,pref='Sharps'){
  return rows.map((row,r)=>row.map((cents,j)=>{
   const abs=tonic*100+cents,near=nearest(abs),delta=abs-near,octave=4+Math.floor(near/1200),note=names(pref)[((near/100)%12+12)%12]+(Math.abs(delta)<.001?'':delta>0?'↑':'↓')+octave
   const keyboardIndex=index++,degree=cyclic?keyboardIndex%n:keyboardIndex
-  return {keyboardIndex,index:degree,layer:0,cents,hz:base*2**(cents/1200),key:keyRows[r]?.[j]||'',note,reference:cyclic?degree===0:keyboardIndex===0}
+  return {keyboardIndex,index:degree,layer:0,cents,hz:base*2**(cents/1200),key:keyRows[r]?.[j]||'',note,color:intervalColor(model.intervals_cents[degree]),reference:cyclic?degree===0:keyboardIndex===0}
  }))
 }
 export function mountKeyboard(panel,keys,audio,{onError=()=>{}}={}){
- let rows=[],flat=[],signature='',held=new Map()
+ let rows=[],flat=[],signature='',held=new Map(),mode='lower',modelKey=''
+ const tabs=panel.querySelector('#keyboard-octaves'),monitor=panel.querySelector('#keyboard-monitor')
+ function setMode(next){mode=next;keys.dataset.octaves=next;for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.octave===next))}
+ for(const b of tabs.querySelectorAll('button'))b.onclick=()=>{stop();setMode(b.dataset.octave)}
+ setMode(mode)
  const byIndex=i=>keys.querySelector('[data-pitch-index="'+i+'"]')
  const stop=()=>{held.clear();audio.releaseKeys();highlight([])}
  function highlight(frame){
-  const ids=new Set(frame.filter(p=>p.layer===0).map(p=>p.keyboardIndex??p.index))
+  const primary=frame.filter(p=>p.layer===0)
+  const ids=new Set(primary.map(p=>p.keyboardIndex??p.index)),degrees=new Set(primary.map(p=>keys.dataset.cyclic==='true'?p.index%rows[0].length:p.index))
+  for(const g of monitor.querySelectorAll('[data-monitor-degree]'))g.classList.toggle('monitor-sounding',degrees.has(Number(g.dataset.monitorDegree)))
   for(const key of keys.querySelectorAll('button'))key.classList.toggle('key-sounding',ids.has(Number(key.dataset.pitchIndex)))
  }
  function press(id,pitch){
@@ -29,17 +36,22 @@ export function mountKeyboard(panel,keys,audio,{onError=()=>{}}={}){
   const next=JSON.stringify([model.id,model.intervals_cents,model.circle_ready,tonic,pref])
   if(signature===next)return
   stop();signature=next;rows=keyboardRows(model,tonic,pref);flat=rows.flat()
+  keys.dataset.cyclic=String(model.circle_ready);tabs.hidden=!model.circle_ready
+  if(modelKey!==model.id){modelKey=model.id;setMode('lower')}
+  monitor.innerHTML=keyboardMonitor(model,tonic,pref)
+  keys.style.setProperty('--mobile-key-rows',Math.ceil(Math.max(...rows.map(r=>r.length))/4))
   panel.querySelector('#keyboard-range').textContent=model.circle_ready?'Two octaves · '+flat.length+' keys':'Documented pitch span · '+flat.length+' keys'
   panel.querySelector('#keyboard-range-note').textContent=model.circle_ready?'Second octave repeats the numerical pitch pattern; this is not a claim about traditional register or melodic practice.':'Open-span model: only documented pitches are available; no octave repetition is assumed.'
   keys.replaceChildren(...rows.map((row,i)=>{
-   const wrap=document.createElement('div');wrap.className='keyboard-row'
+   const wrap=document.createElement('div');wrap.className='keyboard-row';wrap.dataset.row=i
    const label=document.createElement('p');label.className='keyboard-row-label';label.textContent=model.circle_ready?(i?'Upper octave':'Lower octave'):'Pitch group '+(i+1)
    const grid=document.createElement('div');grid.className='keyboard-keys';grid.style.setProperty('--key-count',row.length)
    for(const p of row){
     const b=document.createElement('button');b.type='button';b.className='micro-key'+(p.reference?' key-reference':'')
-    b.dataset.pitchIndex=p.keyboardIndex;b.dataset.cents=p.cents;b.dataset.hz=p.hz
+    b.dataset.pitchIndex=p.keyboardIndex;b.dataset.cents=p.cents;b.dataset.hz=p.hz;b.dataset.degree=p.index
+    b.style.setProperty('--degree-color',p.color||'var(--muted)')
     b.setAttribute('aria-label',p.note+' · '+fmt(p.cents)+' cents · '+p.hz.toFixed(2)+' hertz'+(p.key?' · laptop key '+p.key.toUpperCase():''))
-    for(const [className,value] of [['key-note',p.note],['key-cents',fmt(p.cents)+'¢'],['key-shortcut',p.key.toUpperCase()]]){
+    for(const [className,value] of [['key-degree',p.reference?'1':String(p.index+1)],['key-note',p.note],['key-cents',fmt(p.cents)+'¢'],['key-shortcut',p.key.toUpperCase()]]){
      const s=document.createElement('span');s.className=className;s.textContent=value;b.append(s)
     }
     grid.append(b)

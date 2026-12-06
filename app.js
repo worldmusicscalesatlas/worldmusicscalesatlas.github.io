@@ -1,10 +1,10 @@
 import {player} from './sound.js?v=keyboard-1'
-import {mountKeyboard} from './keyboard.js?v=keyboard-1'
+import {mountKeyboard} from './keyboard.js?v=instrument-2'
 import {modes,solfege} from './modes.js'
 import {esc} from './diagrams.js'
 import {nearestDegree} from './compare.js'
 import {positions,fmt,signed} from './theory.js'
-import {wheel,notation,rotateTonic,rotateModel,tonicName} from './wheel.js?v=audio-1'
+import {wheel,notation,rotateTonic,rotateModel,tonicName} from './wheel.js?v=instrument-2'
 import {mountGlobe} from './globe.js?v=startup-rotation'
 import {playableRegions} from './coverage.js?v=playable-only'
 import {renderAnalysis} from './analysis-panel.js?v=analysis-1'
@@ -36,9 +36,9 @@ const audio=player(isPlaying=>{
  playing=isPlaying
  by('play').textContent=isPlaying?'■ Stop':(active?.reference_pitch_only?'▶ Play pitches':'▶ Play scale')
  by('audition').textContent=isPlaying&&voice==='audition'?'■ Stop comparison':'▶ Play comparison'
- if(!isPlaying)by('audio-now').hidden=true
- else{by('audio-now').textContent='Starting playback…';by('audio-now').hidden=false}
-},highlightAudioFrame,{onManualFrame:frame=>{highlightAudioFrame(frame);if(!frame.length&&!playing)by('audio-now').hidden=true},onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
+ if(!isPlaying)showAudioFeedback('')
+ else showAudioFeedback('Starting playback…')
+},highlightAudioFrame,{onManualFrame:frame=>{highlightAudioFrame(frame);if(!frame.length&&!playing)showAudioFeedback('')},onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
 const keyboard=mountKeyboard(by('micro-keyboard'),by('micro-keys'),audio,{onError:()=>{by('audio-message').textContent='Keyboard audio could not start. Tap a key to retry.'}})
 function storeView(push=false){
  const url=new URL(location.href);url.search='';url.hash=''
@@ -93,7 +93,7 @@ function render(){
  keyboard.update(m,t,pref)
  by('score').querySelector('.content').innerHTML=notation(m,t,pref,ref)
  const refs=active.source_ids.map(id=>sources.find(s=>s.id===id)).filter(Boolean)
- by('explanation').querySelector('.content').innerHTML='<h2>About this tuning</h2><p>'+esc([active.name,active.tradition,active.tuning_model].filter(Boolean).join(' · '))+'</p>'+(active.context_note?'<p>'+esc(active.context_note)+'</p>':'')+(active.cultural_reuse_status?'<p><strong>Cultural reuse:</strong> '+esc(active.cultural_reuse_status)+'</p>':'')+(active.audit_status?'<p><strong>Evidence review:</strong> '+esc(active.audit_status)+(active.audit_note?' — '+esc(active.audit_note):'')+'</p>':'')+'<p>'+(m.circle_ready?'Read clockwise from the top. Each colored arc spans one step between successive scale notes. Its width shows the interval size in cents (100¢ = one equal-tempered semitone). The inner letters are diatonic reference notes. Drag them to transpose the reference pitch. Signature lists the sounding notes and their exact alterations.':'This open span ends at its documented final pitch.')+'</p>'+refs.map(s=>'<p><a href="'+esc(s.url)+'">'+esc(s.citation)+'</a></p>').join('')+(refs.length?'<small>Source interpretation under review.</small>':'')
+ by('explanation').querySelector('.content').innerHTML='<h2>About this tuning</h2><p>'+esc([active.name,active.tradition,active.tuning_model].filter(Boolean).join(' · '))+'</p>'+(active.context_note?'<p>'+esc(active.context_note)+'</p>':'')+(active.cultural_reuse_status?'<p><strong>Cultural reuse:</strong> '+esc(active.cultural_reuse_status)+'</p>':'')+(active.audit_status?'<p><strong>Evidence review:</strong> '+esc(active.audit_status)+(active.audit_note?' — '+esc(active.audit_note):'')+'</p>':'')+'<p>'+(m.circle_ready?'Read clockwise from the top. Each colored arc spans one step between successive scale notes. Its width and color show the interval size in cents (100¢ = one equal-tempered semitone). Numbered markers identify the primary pitch at the start of each interval and match the keyboard keys. The note names are approximate for microtonal pitches. The inner letters are diatonic reference notes. Drag them to transpose the reference pitch. Signature lists the sounding notes and their exact alterations.':'This open span ends at its documented final pitch.')+'</p>'+refs.map(s=>'<p><a href="'+esc(s.url)+'">'+esc(s.citation)+'</a></p>').join('')+(refs.length?'<small>Source interpretation under review.</small>':'')
  by('similar-link').href='explore.html?model='+encodeURIComponent(active.id)+'#similar-panel'
  by('compare').classList.toggle('active',Boolean(other))
  by('compare').setAttribute('aria-label',other?'Compare · '+other.name:'Compare')
@@ -172,15 +172,20 @@ function segmentFor(layer,index,model){
  const i=model?.circle_ready&&index===model.intervals_cents.length?0:index
  return panel.querySelector('[data-layer="'+layer+'"][data-degree="'+i+'"]')
 }
+function showAudioFeedback(message){
+ const el=by('audio-now');el.textContent=message;el.hidden=!message
+ by('audio-idle').hidden=Boolean(message)
+ by('keyboard-now').textContent=message||'Ready to play'
+}
 function highlightAudioFrame(frame){
  lastAudioFrame=frame
  keyboard.highlight(frame)
  for(const el of by('panels').querySelectorAll('.sounding-degree'))el.classList.remove('sounding-degree')
- if(!frame.length){if(playing)by('audio-now').textContent='Between pitches…';return}
+ if(!frame.length){showAudioFeedback(playing?'Between pitches…':'');return}
  const models=[active?current():null,lookup(by('comparison').value)]
  for(const p of frame)segmentFor(p.layer,p.index,models[p.layer])?.classList.add('sounding-degree')
- by('audio-now').textContent=frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.keyboardIndex!==undefined?'Key '+(p.keyboardIndex+1):p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | ')
- by('audio-now').hidden=false
+ showAudioFeedback(frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.keyboardIndex!==undefined?(p.note||'Key '+(p.keyboardIndex+1))+' · degree '+(p.index+1):p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | '))
+ by('keyboard-now').textContent=frame.map(p=>p.note||((p.layer?'Comparison ':'')+'Degree '+(p.index+1))).join(' · ')+(frame.length===1?' · '+frame[0].hz.toFixed(2)+' Hz':'')
 }
 // One piano-like sound, fixed tempo and conservative default gain.
 async function runAudio(kind,note){
