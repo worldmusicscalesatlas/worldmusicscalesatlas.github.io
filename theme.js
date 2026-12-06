@@ -50,3 +50,16 @@ document.addEventListener('DOMContentLoaded',()=>{
  const footer=document.querySelector('footer')
  if(footer){footer.classList.add('atlas-unified-footer');const help=make('div');help.className='atlas-footer-links';help.append(makeLink(secondary[0]),makeLink(secondary[2]),makeLink(secondary[3]));footer.append(help)}
 })
+
+document.addEventListener('DOMContentLoaded',()=>{
+ // Compact mobile shortcuts are hidden during instrument use to preserve playing space.
+ const body=document.body,root=document.querySelector('main')
+ if(!root||!['atlas','explore','network','workbench','sources','scales'].includes(body.dataset.atlasPage))return
+ const bar=document.createElement('nav');bar.className='atlas-bottom-nav';bar.setAttribute('aria-label','Quick navigation')
+ for(const [id,title,path,symbol] of [['atlas','Atlas','','◎'],['explore','Search','explore.html','⌕'],['network','Network','network.html','◇'],['workbench','Create','workbench.html','＋'],['collection','Saved','workbench.html#scale-library','☆']]){
+  const a=document.createElement('a');a.href=new URL(path,atlasRoot);const icon=document.createElement('span');icon.textContent=symbol;icon.setAttribute('aria-hidden','true');const label=document.createElement('span');label.textContent=title;a.append(icon,label);if(body.dataset.atlasPage===id)a.setAttribute('aria-current','page');bar.append(a)
+ }
+ body.append(bar)
+ if(location.hash==='#scale-library'){const library=document.querySelector('#scale-library');if(library)library.open=true}
+ window.addEventListener('hashchange',()=>{if(location.hash==='#scale-library'){const library=document.querySelector('#scale-library');if(library)library.open=true}})
+})

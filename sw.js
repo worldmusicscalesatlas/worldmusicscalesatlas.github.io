@@ -1,10 +1,10 @@
 // Keep the public catalog and instrument available on a return visit offline.
 const base = new URL('./', self.location.href)
 const prefix = 'world-scales:' + base.pathname + ':'
-const cacheName = prefix + '41'
+const cacheName = prefix + '44'
 const assets = [
-  'index.html', 'workbench.html', 'workbench.css', 'workbench.js', 'workbench-core.js', 'microphone.js', 'sources.html', 'source-audit.js', 'evidence.js', 'source-review.json', 'network.html', 'network.css', 'network.js', 'network-core.js', 'explore.html', 'explore.css', 'explore.js', 'research.js', 'analysis-panel.js', 'geography.js', 'guide.html', 'about.html', 'terms.html', 'atlas.webmanifest',
-  'style.css', 'theme.js', 'app.js', 'sound.js', 'keyboard.js', 'modes.js', 'diagrams.js',
+  'index.html', 'workbench.html', 'workbench.css', 'workbench.js', 'workbench-core.js', 'scale-io.js', 'microphone.js', 'sources.html', 'source-audit.js', 'evidence.js', 'source-review.json', 'network.html', 'network.css', 'network.js', 'network-core.js', 'explore.html', 'explore.css', 'explore.js', 'research.js', 'analysis-panel.js', 'geography.js', 'guide.html', 'about.html', 'terms.html', 'atlas.webmanifest',
+  'style.css', 'theme.js', 'reference.html', 'reference.css', 'app.js', 'sound.js', 'keyboard.js', 'modes.js', 'diagrams.js',
   'compare.js', 'theory.js', 'wheel.js', 'globe.js', 'coverage.js', 'catalog.json',
   'globe-countries.json', 'globe-index.png', 'globe-relief.jpg',
   ...[64, 180, 192, 512].map(size => 'atlas-logo-' + size + '.png')
@@ -30,6 +30,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(cacheName)
     try {
+      if(self.navigator.onLine===false){const saved=await cache.match(path);if(saved)return saved}
       const response = await fetch(request)
       if (response.ok) await cache.put(path, response.clone())
       return response

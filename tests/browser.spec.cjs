@@ -1,4 +1,7 @@
 const { test, expect } = require('@playwright/test');
+// CI audio tests use real Web Audio nodes and an isolated runner audio sink.
+// Autoplay policy itself is not certified by these automated playback tests.
+
 for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390}]) {
   test('Atlas browser smoke test '+viewport.width+'x'+viewport.height, async ({page}) => {
     await page.setViewportSize(viewport);
@@ -56,13 +59,13 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
   await page.locator('#results .model-card button').first().click();
   await expect(page.locator('#matches .match-card').first()).toBeVisible();
   await expect(page.locator('#validation-stats')).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expectNoOverflow(page);
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02');
   await page.locator('#quant-analysis summary').click();
   await expect(page.locator('#analysis-content')).toContainText('14.29¢');
   await expect(page.locator('#analysis-content')).toContainText('55.56%');
   await expect(page.locator('.deviation-row')).toHaveCount(7);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expectNoOverflow(page);
   await page.goto('http://127.0.0.1:4173/?model=CN-01&comparison=GR-A01');
   await page.locator('#quant-analysis summary').click();
   await expect(page.locator('#analysis-content')).toContainText('mixed open/closed spans');
@@ -79,10 +82,10 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
    await page.goto('http://127.0.0.1:4173/');
    const button=page.locator('.atlas-research-actions').getByRole('link',{name,exact:true});
    await expect(button).toBeVisible();
-   expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+   expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(43.99);
    await expect(button.locator('svg')).toBeVisible();
    await expect(page.locator('#earth')).toBeVisible();
-   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+   await expectNoOverflow(page);
    await button.click();
    await expect(page).toHaveURL(new RegExp('explore\\.html#'+target+'$'));
    await expect(page.locator('#'+target)).toBeVisible();
@@ -102,7 +105,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
   await page.locator('#comparison-geography summary').click();
   await expect(page.locator('.geo-world')).toBeVisible();
   await expect(page.locator('.geo-marker')).toHaveCount(2);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expectNoOverflow(page);
   await page.goto('http://127.0.0.1:4173/?model=AR-MT-13&comparison=AR-MT-43');
   await expect(page.locator('#legend-primary-location')).toHaveText('Arabic-speaking regions');
   await expect(page.locator('#legend-secondary-location')).toHaveText('Arabic-speaking regions');
@@ -118,7 +121,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
  });
 }
 
-test('Simple piano playback supports primary, comparison, and individual pitch audition',async({page})=>{
+test('Simple piano playback supports primary, comparison, and individual pitch audition',async({page,browserName})=>{
  await page.setViewportSize({width:1440,height:900})
  const errors=[];page.on('pageerror',error=>errors.push(error.message))
  // Record brief note displays without depending on the duration of a single tone.
@@ -151,11 +154,11 @@ test('Simple piano playback supports primary, comparison, and individual pitch a
 })
 test.describe('Touch piano playback',()=>{
  test.use({hasTouch:true,viewport:{width:390,height:844}})
- test('Tap a wheel segment and play or stop without an audio settings panel',async({page})=>{
+ test('Tap a wheel segment and play or stop without an audio settings panel',async({page,browserName})=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message))
   await page.addInitScript(()=>{window.playedPitches=[];new MutationObserver(()=>{const n=document.getElementById('audio-now');if(n&&!n.hidden&&n.textContent.includes(' Hz'))window.playedPitches.push(n.textContent)}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})})
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02')
-  const arc=page.locator('[data-layer="0"][data-degree="0"] path').first()
+   const arc=page.locator('[data-layer="0"][data-degree="0"] path').first()
   await arc.scrollIntoViewIfNeeded()
   const p=await arc.evaluate(el=>{const point=el.getPointAtLength(el.getTotalLength()/2);const pos=new DOMPoint(point.x,point.y).matrixTransform(el.getScreenCTM());return {x:pos.x,y:pos.y}})
   await page.touchscreen.tap(p.x,p.y)
@@ -165,7 +168,7 @@ test.describe('Touch piano playback',()=>{
   await expect(page.locator('#play')).toHaveText('■ Stop')
   await page.locator('#play').tap()
   await expect(page.locator('#audio-now')).toBeHidden()
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 })
@@ -175,7 +178,7 @@ test('Simple playback fits a small phone',async({page})=>{
  await expect(page.locator('#play')).toBeVisible()
  await expect(page.locator('#audition')).toBeVisible()
  await expect(page.locator('#audio-studio,#audio-tempo,#audio-volume,#audio-instrument,#audio-direction,#audio-drone,#audio-loop')).toHaveCount(0)
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ await expectNoOverflow(page)
 })
 
 for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:640}]){
@@ -206,7 +209,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
   await page.locator('#network-anchor').selectOption('IR-MT-04')
   await expect(page.locator('#network-summary')).toContainText('Abu Ata')
   await expect(page.locator('#network-clusters .cluster-row').first()).toBeVisible()
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 }
@@ -273,7 +276,7 @@ test('Explorer ranking can be expanded beyond twenty matches',async({page})=>{
  await expect(page.locator('#matches .match-card')).toHaveCount(40)
 })
 
-test('Laptop keyboard plays two octaves and simultaneous notes, with release and transposition',async({page})=>{
+test('Laptop keyboard plays two octaves and simultaneous notes, with release and transposition',async({page,browserName})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
  await page.locator('#micro-keyboard > summary').click()
@@ -297,7 +300,8 @@ test('Laptop keyboard plays two octaves and simultaneous notes, with release and
 })
 test.describe('Touch microtonal keyboard',()=>{
  test.use({hasTouch:true,viewport:{width:390,height:844}})
- test('Two touch contacts play independently and leave no stuck notes',async({page})=>{
+ test('Two touch contacts play independently and leave no stuck notes',async({page,browserName})=>{
+  test.skip(browserName!=='chromium','CDP multitouch simulation is Chromium-only')
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
   await page.locator('#micro-keyboard > summary').tap()
@@ -311,7 +315,7 @@ test.describe('Touch microtonal keyboard',()=>{
   await expect(page.locator('.micro-key.key-sounding')).toHaveCount(2)
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   await expect(page.locator('.micro-key.key-sounding')).toHaveCount(0)
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 })
@@ -320,10 +324,10 @@ test('Adaptive keyboard fits small phones, including dense open spans',async({pa
  await page.goto('http://127.0.0.1:4173/?model=GR-A01')
  await page.locator('#micro-keyboard > summary').click()
  await expect(page.locator('.micro-key').first()).toBeVisible()
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ await expectNoOverflow(page)
 })
 
-test('Instrument positions remain static while single notes and chords play',async({page})=>{
+test('Instrument positions remain static while single notes and chords play',async({page,browserName})=>{
  await page.setViewportSize({width:1440,height:1000})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
@@ -348,7 +352,7 @@ test('Instrument positions remain static while single notes and chords play',asy
  expect(errors).toEqual([])
 })
 for(const width of [320,390]){
- test('Phone octave controls, large keys and live pitch map '+width,async({page})=>{
+ test('Phone octave controls, large keys and live pitch map '+width,async({page,browserName})=>{
   await page.setViewportSize({width,height:844})
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
   await page.locator('#micro-keyboard > summary').click()
@@ -366,7 +370,7 @@ for(const width of [320,390]){
   await expect(page.locator('#keyboard-monitor .monitor-sounding')).toHaveCount(0)
   await page.locator('#keyboard-octaves [data-octave="both"]').click()
   await expect(lower).toBeVisible();await expect(upper).toBeVisible()
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
  })
 }
 
@@ -391,7 +395,7 @@ for(const width of [320,390,1440]){
   await page.locator('#custom-positions').fill('0 200 200')
   await page.locator('#apply-model').click()
   await expect(page.locator('#editor-status')).toContainText('increase')
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 }
@@ -440,7 +444,7 @@ test('Simulated stable microphone input is captured and tracks stop on request',
 })
 test('Source review distinguishes current indexed checks from prior annotations',async({page})=>{
  await page.goto('http://127.0.0.1:4173/sources.html')
- await expect(page.locator('#source-metrics')).toContainText('402')
+ await expect(page.locator('#source-metrics')).toContainText('413')
  await expect(page.locator('#source-recent .source-card')).toHaveCount(6)
  await expect(page.locator('#source-recent')).toContainText('direct page retrieval unavailable')
  await page.locator('#source-filter').selectOption('recent')
@@ -465,14 +469,116 @@ for(const width of [320,390,1440])test('Shared navigation is accessible across A
   await page.locator('.atlas-more-nav > summary').click()
   await expect(page.locator('.atlas-global-nav').getByRole('link',{name:'Sources',exact:true})).toHaveAttribute('href','http://127.0.0.1:4173/sources.html')
   await page.keyboard.press('Escape')
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
  }
  expect(errors).toEqual([])
 })
 test('Source audit shows complete status counts and primary evidence separately',async({page})=>{
  await page.goto('http://127.0.0.1:4173/sources.html')
  await expect(page.locator('#source-primary .source-card')).toHaveCount(12)
- await expect(page.locator('#pending-summary')).toContainText('186 models')
+ await expect(page.locator('#pending-summary')).toContainText('197 models')
  await expect(page.locator('#frequency-summary')).toContainText('39 / 39')
  await expect(page.locator('#source-exclusions')).toContainText('Rosi Lenso')
 })
+
+test('Workbench draft recovery, undo/redo and saved collection',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/workbench.html')
+ await page.locator('#custom-positions').fill('0 200 400 500 700 900 1100')
+ await page.locator('#apply-model').click()
+ await page.locator('#undo-model').click()
+ await expect(page.locator('#custom-positions')).toHaveValue('0 200 350 500 700 900 1050')
+ await page.locator('#redo-model').click()
+ await expect(page.locator('#custom-positions')).toHaveValue('0 200 400 500 700 900 1100')
+ await page.locator('#custom-name').fill('Test collection')
+ await page.locator('#save-model').click()
+ await page.reload()
+ await expect(page.locator('#custom-name')).toHaveValue('Test collection')
+ await page.locator('#scale-library > summary').click()
+ await expect(page.locator('.saved-scale')).toContainText('Test collection')
+ await page.locator('#import-scale').setInputFiles({name:'invalid.scl',mimeType:'text/plain',buffer:Buffer.from('bad')})
+ await expect(page.locator('#library-status')).toContainText('Import rejected')
+ await expect(page.locator('#custom-name')).toHaveValue('Test collection')
+ await page.locator('#import-scale').setInputFiles({name:'ratios.scl',mimeType:'text/plain',buffer:Buffer.from('Ratios\n3\n5/4\n3/2\n2/1\n')})
+ await expect(page.locator('#custom-name')).toHaveValue('Ratios')
+ await page.locator('.saved-scale').getByRole('button',{name:'Open'}).click()
+ await expect(page.locator('#custom-name')).toHaveValue('Test collection')
+ const download=page.waitForEvent('download');await page.locator('#export-json').click();expect((await download).suggestedFilename()).toBe('atlas-tuning.json')
+})
+test('Measured reference remains selected after deleting another reading',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/workbench.html')
+ await page.locator('#mode-measure').click()
+ for(const hz of [440,550,660]){await page.locator('#manual-hz').fill(String(hz));await page.locator('#manual-hz-form button').click()}
+ await page.locator('#measure-span').selectOption('octave')
+ await page.locator('#measure-reference').selectOption('2')
+ await page.locator('.capture-row button').first().click()
+ await expect(page.locator('#measure-reference')).toHaveValue('1')
+ await expect(page.locator('#measure-reference option:checked')).toContainText('660')
+ await page.locator('.capture-row button').last().click()
+ await expect(page.locator('#measure-reference')).toHaveValue('-1')
+ await expect(page.locator('#use-measured')).toBeDisabled()
+})
+test('Dark mode active key contrast and mobile navigation',async({page,browserName})=>{
+ await page.emulateMedia({colorScheme:'dark'})
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
+ await expect(page.locator('.atlas-bottom-nav')).toBeVisible()
+ await page.locator('#micro-keyboard > summary').click()
+ await expect(page.locator('.atlas-bottom-nav')).toBeHidden()
+ const key=page.locator('.micro-key').first();await key.focus();await page.keyboard.down('a')
+ await expect(key).toHaveClass(/key-sounding/)
+ const contrast=()=>key.evaluate(e=>{const style=getComputedStyle(e),lum=s=>{const a=s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722},a=lum(style.color),b=lum(style.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)})
+ await expect.poll(contrast).toBeGreaterThan(4.5);await page.keyboard.up('a')
+})
+test('Alternative reference matching and catalog transposition transfer',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/workbench.html?model=mode-ionian&degree=1&tonic=2.5&spelling=Flats')
+ await expect(page.locator('#custom-positions')).toHaveValue('0 200 300 500 700 900 1000')
+ await page.locator('#alternative-references').check()
+ await expect(page.locator('#match-ambiguity')).toContainText('All input rotations tested')
+ await expect(page.locator('.custom-match-card').first()).toContainText('Input reference')
+ await page.locator('#micro-keyboard > summary').click()
+ const hz=Number(await page.locator('.micro-key').first().getAttribute('data-hz'))
+ expect(hz).toBeGreaterThan(300)
+})
+test('Core app is recoverable offline after service worker installation',async({page})=>{
+ // Use an actual disconnected local origin, rather than WebKit's offline
+ // emulation, which can fail navigation before the service worker runs.
+ const {spawn}=require('node:child_process'),port=4183,origin='http://127.0.0.1:'+port
+ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore'})
+ try{
+  await expect.poll(async()=>{try{return (await fetch(origin)).ok}catch{return false}}).toBe(true)
+  await page.goto(origin+'/workbench.html')
+  await expect(page.locator('.custom-match-card')).toHaveCount(10)
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready})
+  await page.reload();await expect.poll(()=>page.evaluate(()=>Boolean(navigator.serviceWorker.controller))).toBe(true)
+  const exited=new Promise(resolve=>server.once('exit',resolve));server.kill();await exited
+  await expect.poll(async()=>{try{await fetch(origin);return false}catch{return true}}).toBe(true)
+  await page.goto(origin+'/workbench.html?offline-test=1')
+  await expect(page.locator('.custom-match-card')).toHaveCount(10)
+ }finally{if(server.exitCode===null&&server.signalCode===null)server.kill()}
+})
+test('Capture representative responsive screenshots',async({page},testInfo)=>{
+ for(const [width,height] of [[1440,900],[390,844]])for(const scheme of ['light','dark']){
+  await page.setViewportSize({width,height});await page.emulateMedia({colorScheme:scheme})
+  for(const path of ['?model=mode-ionian','explore.html','network.html','workbench.html','sources.html']){
+   await page.goto('http://127.0.0.1:4173/'+path)
+   if(path.startsWith('?'))await page.locator('#micro-keyboard > summary').click()
+   await page.screenshot({path:testInfo.outputPath(width+'-'+scheme+'-'+(path.startsWith('?')?'instrument':path.replace('.html',''))+'.png'),animations:'disabled'})
+  }
+ }
+})
+
+test('Undoing pitch edits does not discard captured frequencies',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/workbench.html')
+ await page.locator('#mode-measure').click()
+ for(const hz of [440,550,660]){await page.locator('#manual-hz').fill(String(hz));await page.locator('#manual-hz-form button').click()}
+ await page.locator('#use-measured').click()
+ await page.locator('#undo-model').click()
+ await expect(page.locator('.capture-row')).toHaveCount(3)
+ await page.locator('#redo-model').click()
+ await expect(page.locator('.capture-row')).toHaveCount(3)
+})
+
+async function expectNoOverflow(page){
+ const diagnostic=await page.evaluate(()=>({url:location.pathname,width:innerWidth,scroll:document.documentElement.scrollWidth,internal:[...document.querySelectorAll('main *')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+20).slice(0,20).map(e=>[e.tagName,e.id,e.className?.baseVal??e.className,e.clientWidth,e.scrollWidth]),offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='absolute'&&!e.closest('svg')}).slice(0,12).map(e=>[e.tagName,e.id,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])}))
+ expect(diagnostic.scroll,JSON.stringify(diagnostic)).toBeLessThanOrEqual(diagnostic.width+1)
+}

@@ -1,13 +1,14 @@
-import {customModel,parsePositions,measuredPositions,centsBetween} from './workbench-core.js'
+import {customModel,parsePositions,measuredPositions,centsBetween,referenceCandidates,correctFrequency} from './workbench-core.js'
 import {microphone} from './microphone.js'
 import {modes} from './modes.js'
 import {geographicGroups,placeMapMarkers} from './network-core.js'
-import {validateCatalog,rankMatches,pitches} from './research.js'
-import {wheel} from './wheel.js'
+import {validateCatalog,rankMatches,pitches,rankReferenceCandidates} from './research.js'
+import {wheel,rotateModel,rotateTonic} from './wheel.js'
+import {documentFor,validateDocument,modelFromDocument,exportScale,importScale,readLibrary,writeLibrary,referenceAfterRemoval} from './scale-io.js'
 import {fmt} from './theory.js'
 import {renderAnalysis} from './analysis-panel.js'
 import {player} from './sound.js'
-import {mountKeyboard} from './keyboard.js?v=workbench-1'
+import {mountKeyboard} from './keyboard.js?v=stability-1'
 const by=id=>document.getElementById(id)
 const node=(tag,value,cls)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(cls)e.className=cls;return e}
 const button=(text,action,cls)=>{const b=node('button',text,cls);b.type='button';b.onclick=action;return b}
@@ -16,14 +17,17 @@ const link=(text,href)=>{const a=node('a',text);a.href=href;return a}
 const initial=[0,200,350,500,700,900,1050]
 const round=n=>Number(n.toFixed(6))
 const distanceText=d=>d===0?'0¢':d<.005?'<0.005¢':Number(d.toFixed(2))+'¢'
-let model=customModel(initial),all=[],regions=[],catalogLoaded=false,selected=null,ranked=[],playing=false,voice='',stable=null,captured=[],micState='off'
+let model=customModel(initial),all=[],regions=[],catalogLoaded=false,selected=null,ranked=[],playing=false,voice='',comparisonAudition=false,stable=null,captured=[],micState='off',tonic=0,spelling='Sharps',offset=0,referenceIndex=0,library={draft:null,saved:[]},undo=[],redo=[],lastDoc=null,restoring=false,ready=false,storageBlocked=false
+const params=new URLSearchParams(location.search)
+try{library=readLibrary(localStorage)}catch{storageBlocked=true;status('library-status','Local collection could not be read. Import a backup or use this session without saving.',true)}
 function status(id,message,error=false){const e=by(id);e.textContent=message;e.classList.toggle('workbench-error',error)}
 function feedback(frame){
- keyboard.highlight(frame)
+ keyboard.highlight(voice==='note'&&comparisonAudition&&ranked.find(r=>r.model.id===selected?.id)?.referenceDegree?frame.filter(p=>p.layer!==0):frame)
  for(const root of [by('custom-wheel'),by('custom-comparison-wheel')]){
   for(const e of root.querySelectorAll('.sounding-degree'))e.classList.remove('sounding-degree')
   for(const p of frame){
-   if(root.id==='custom-wheel'&&p.layer!==0)continue
+   if(root.id==='custom-wheel'&&(p.layer!==0||(voice==='note'&&comparisonAudition)))continue
+   if(root.id==='custom-comparison-wheel'&&p.layer===0&&ranked.find(r=>r.model.id===selected?.id)?.referenceDegree&&!(voice==='note'&&comparisonAudition))continue
    const m=p.layer?selected:model;if(!m)continue
    const index=m.circle_ready?p.index%m.intervals_cents.length:p.index
    const target=root.querySelector('[data-layer="'+p.layer+'"][data-degree="'+index+'"]')||root.querySelector('[data-endpoint-layer="'+p.layer+'"][data-endpoint-index="'+index+'"]')
@@ -41,13 +45,14 @@ const mic=microphone((p,s,auto)=>{
  by('live-stability').textContent=s?'Stable · spread '+s.spread.toFixed(1)+'¢':p?'Hold the note steady…':'Waiting for a clear periodic note'
  by('periodicity').style.width=(p?p.periodicity*100:0)+'%'
  by('capture').disabled=!s||captured.length>=48
+ by('calibrate').disabled=!s
  if(auto&&s)addCapture(s.hz)
 },(state,message)=>{
  micState=state
  by('mic-start').disabled=state==='on'||state==='requesting'
  by('mic-stop').disabled=state!=='on'&&state!=='requesting'
  by('mic-state').textContent=state==='on'?'Microphone on · local analysis':state==='requesting'?'Waiting for permission…':state==='error'?(message||'Microphone unavailable'):'Microphone off'
- if(state!=='on'){stable=null;by('capture').disabled=true;by('live-hz').textContent='— Hz';by('live-stability').textContent='Start the microphone to measure a pitch.';by('periodicity').style.width='0%'}
+ if(state!=='on'){stable=null;by('capture').disabled=true;by('calibrate').disabled=true;by('live-hz').textContent='— Hz';by('live-stability').textContent='Start the microphone to measure a pitch.';by('periodicity').style.width='0%'}
 })
 function stopMic(){if(micState!=='off')mic.stop()}
 function stopAudio(){audio.stop();keyboard.stop()}
@@ -64,25 +69,30 @@ by('mic-stop').onclick=()=>mic.stop()
 by('auto-capture').onchange=e=>mic.setAutomatic(e.target.checked)
 by('capture').onclick=()=>{if(stable)addCapture(stable.hz)}
 function renderCaptured(){
- const ref=Number(by('measure-reference').value||0)
- by('captured').replaceChildren(...captured.map((hz,i)=>group('capture-row',node('span','Pitch '+(i+1)+' · '+hz.toFixed(3)+' Hz'),button('Remove',()=>{captured.splice(i,1);renderCaptured()}))))
+ const ref=referenceIndex
+ by('captured').replaceChildren(...captured.map((hz,i)=>group('capture-row',node('span','Pitch '+(i+1)+' · '+hz.toFixed(3)+' Hz'+(offset?' · corrected '+correctFrequency(hz,offset).toFixed(3)+' Hz':'')),button('Remove',()=>{captured.splice(i,1);referenceIndex=referenceAfterRemoval(referenceIndex,i,captured.length);renderCaptured();persist()}))))
  if(!captured.length)by('captured').append(node('p','No frequencies captured yet.','research-note'))
- by('measure-reference').replaceChildren(...captured.map((hz,i)=>new Option('Pitch '+(i+1)+' · '+hz.toFixed(3)+' Hz',String(i))))
- by('measure-reference').value=String(Math.min(ref,Math.max(0,captured.length-1)))
- by('use-measured').disabled=captured.length<2
+ by('measure-reference').replaceChildren(new Option('Choose reference','-1'),...captured.map((hz,i)=>new Option('Pitch '+(i+1)+' · '+hz.toFixed(3)+' Hz',String(i))))
+ by('measure-reference').value=String(ref>=0&&ref<captured.length?ref:-1)
+ by('use-measured').disabled=captured.length<2||(by('measure-span').value==='octave'&&referenceIndex<0)
  by('capture').disabled=!stable||captured.length>=48
 }
 function addCapture(hz){
  if(!Number.isFinite(hz)||hz<=0||hz>20000||captured.length>=48)return
- captured.push(hz);renderCaptured();status('measurement-result',captured.length+' readings retained. Review or remove any uncertain notes.')
+ captured.push(hz);if(captured.length===1)referenceIndex=0;renderCaptured();persist();status('measurement-result',captured.length+' readings retained. Review or remove any uncertain notes.')
 }
-by('clear-captures').onclick=()=>{captured=[];renderCaptured();status('measurement-result','')}
+by('clear-captures').onclick=()=>{captured=[];referenceIndex=-1;renderCaptured();persist();status('measurement-result','')}
 by('manual-hz-form').onsubmit=e=>{e.preventDefault();const hz=Number(by('manual-hz').value);if(hz>0&&hz<=20000){addCapture(hz);by('manual-hz').value=''}}
-by('measure-span').onchange=()=>{by('measure-reference-wrap').hidden=by('measure-span').value!=='octave'}
+by('measure-span').onchange=()=>{by('measure-reference-wrap').hidden=by('measure-span').value!=='octave';renderCaptured();persist()}
+by('measure-reference').onchange=e=>{referenceIndex=Number(e.target.value);renderCaptured();persist()}
+by('merge-tolerance').onchange=()=>{const v=Number(by('merge-tolerance').value);if(!Number.isFinite(v)||v<0||v>25)by('merge-tolerance').value='8';persist()}
+function showCalibration(){by('calibration-status').textContent=offset?'Applied frequency correction: '+offset.toFixed(3)+'¢ (raw readings unchanged)':'No calibration correction applied.'}
+by('calibrate').onclick=()=>{if(!stable)return;const hz=Number(by('calibration-known').value),correction=centsBetween(hz,stable.hz);if(!Number.isFinite(correction)||Math.abs(correction)>50){status('calibration-status','Known tone must be within 50¢ of the stable reading.',true);return}offset=correction;showCalibration();renderCaptured();persist()}
+by('calibration-reset').onclick=()=>{offset=0;showCalibration();renderCaptured();persist()}
 by('use-measured').onclick=()=>{
  stopMic()
  try{
-  const result=measuredPositions(captured,{octave:by('measure-span').value==='octave',referenceIndex:Number(by('measure-reference').value),tolerance:Number(by('merge-tolerance').value)})
+  const result=measuredPositions(captured.map(hz=>correctFrequency(hz,offset)),{octave:by('measure-span').value==='octave',referenceIndex,tolerance:Number(by('merge-tolerance').value)})
   by('custom-name').value=result.model.name;by('custom-span').value=result.model.circle_ready?'octave':'open';by('custom-positions').value=result.values.join(' ')
   commit(result.model);status('measurement-result','Reference '+result.referenceHz.toFixed(3)+' Hz · '+result.values.length+' positions · '+result.merged+' repeated/nearby readings grouped. Original frequencies retained.')
   by('custom-matches').scrollIntoView({block:'start'})
@@ -90,17 +100,25 @@ by('use-measured').onclick=()=>{
 }
 function formModel(){return customModel(parsePositions(by('custom-positions').value),{octave:by('custom-span').value==='octave',name:by('custom-name').value})}
 function apply(){try{commit(formModel());return true}catch(e){status('editor-status',e.message,true);return false}}
-function commit(next,{rebuild=true}={}){
+function snapshot(){return documentFor(model,{tonic,spelling,readings:captured,referenceIndex,measurement:{octave:by('measure-span').value==='octave',tolerance:Math.max(0,Math.min(25,Number(by('merge-tolerance').value)||0)),offset}})}
+function persist(){if(!ready||restoring||storageBlocked)return;try{library.draft=snapshot();writeLibrary(localStorage,library);by('draft-status').textContent='Committed draft saved locally.'}catch(e){by('draft-status').textContent='Draft not saved.';status('library-status','Draft could not be saved: '+e.message,true)}}
+const modelState=d=>({name:d.name,positions:d.positions,octave:d.octave,tonic:d.tonic,spelling:d.spelling})
+function updateHistory(){by('undo-model').disabled=!undo.length;by('redo-model').disabled=!redo.length}
+function commit(next,{rebuild=true,record=true}={}){
  stopAudio();model=next;selected=null
+ by('custom-name').value=model.name;by('custom-span').value=model.circle_ready?'octave':'open'
+ const nextDoc=snapshot()
+ if(record&&lastDoc&&JSON.stringify(modelState(nextDoc))!==JSON.stringify(modelState(lastDoc))){undo.push(lastDoc);if(undo.length>60)undo.shift();redo=[]}
+ lastDoc=nextDoc;updateHistory()
  by('custom-positions').value=pitches(model).map(round).join(' ')
  by('custom-title').textContent=model.name
  by('custom-summary').textContent=model.notes_count+' pitches · '+(model.circle_ready?'Octave-repeating':'Open span')+' · '+fmt(model.intervals_cents.reduce((a,b)=>a+b,0))+'¢'
  by('custom-steps').textContent='Intervals: '+model.intervals_cents.map(fmt).join(' · ')+'¢'
- by('custom-wheel').innerHTML=wheel(model,0,'Sharps','Major')
- keyboard.update(model,0,'Sharps')
+ by('custom-wheel').innerHTML=wheel(model,tonic,spelling,'Major')
+ keyboard.update(model,tonic,spelling)
  status('editor-status','Model updated. Pitch values are not snapped to semitones.')
  if(rebuild)renderEditors()
- renderRanking()
+ renderRanking();persist();by('export-scl').disabled=!model.circle_ready
 }
 function renderEditors(){
  const values=pitches(model),cap=model.circle_ready?12:24
@@ -124,6 +142,7 @@ function renderEditors(){
   return group('pitch-edit-row',label,slider,num,remove)
  }))
 }
+for(const id of ['custom-name','custom-positions','custom-span'])by(id).addEventListener('input',()=>{by('draft-status').textContent='Unapplied input — select Update scale to save.'})
 by('apply-model').onclick=apply
 by('custom-span').onchange=()=>{status('editor-status','Update the model to apply the selected span classification.')}
 by('add-position').onclick=()=>{
@@ -157,14 +176,18 @@ function renderMatchMap(matches){
 function renderRanking(){
  by('custom-comparison').hidden=true
  if(!catalogLoaded){status('match-status','Loading catalog…');return}
- ranked=rankMatches(model,all)
+ const alternatives=by('alternative-references').checked&&model.circle_ready
+ by('alternative-references').disabled=!model.circle_ready
+ ranked=alternatives?rankReferenceCandidates(referenceCandidates(model),all):rankMatches(model,all)
+ const tied=ranked.filter(r=>Math.abs(r.distance-(ranked[0]?.distance??Infinity))<.005).length
+ by('match-ambiguity').textContent=ranked.length?'Best-score group: '+tied+' candidate'+(tied===1?'':'s')+' within 0.005¢ of the minimum. '+(alternatives?'All input rotations tested; best rotation is shown per model. ':'Fixed input reference. ')+'Scores are numerical distances, not confidence probabilities.':''
  renderMatchMap(ranked.slice(0,10))
  status('match-status',ranked.length?'Compared against '+ranked.length+' compatible models. Showing the 10 closest; '+(all.length-ranked.length)+' incompatible span classifications excluded.':'No compatible documented models.')
- by('custom-ranking').replaceChildren(...ranked.slice(0,10).map(({model:m,distance:d},i)=>{
+ by('custom-ranking').replaceChildren(...ranked.slice(0,10).map(({model:m,distance:d,referenceDegree},i)=>{
   const head=group('custom-match-head',node('strong',(i+1)+'. '+m.name),node('span',distanceText(d),'custom-distance'))
   const details=node('small',[m.location,m.tradition,m.variant].filter(Boolean).join(' · '))
   const evidence=node('small',m.audit_status||'Built-in theoretical reference')
-  const card=group('custom-match-card',head,details,evidence,group('workbench-actions',button('Compare',()=>select(m)),link('Open documented model','./?model='+encodeURIComponent(m.id)),link('Geographical matches','network.html?model='+encodeURIComponent(m.id))))
+  const card=group('custom-match-card',head,details,evidence,node('small',referenceDegree===undefined?'Fixed input reference':'Input reference: pitch '+(referenceDegree+1)),group('workbench-actions',button('Compare',()=>select(m)),link('Open documented model','./?model='+encodeURIComponent(m.id)),link('Geographical matches','network.html?model='+encodeURIComponent(m.id))))
   card.dataset.match=m.id;return card
  }))
 }
@@ -173,15 +196,17 @@ function select(m){
  for(const card of by('custom-ranking').children)card.classList.toggle('chosen',card.dataset.match===m.id)
  by('custom-comparison').hidden=false
  by('comparison-title').textContent=model.name+' vs '+m.name
- by('custom-comparison-wheel').innerHTML=wheel(model,0,'Sharps','Major',m)
- by('custom-analysis').innerHTML=renderAnalysis(model,m,model.name)
+ const match=ranked.find(r=>r.model.id===m.id),reference=match?.referenceModel||model
+ by('comparison-title').textContent=model.name+' vs '+m.name+(match?.referenceDegree?' · input reference pitch '+(match.referenceDegree+1):'')
+ by('custom-comparison-wheel').innerHTML=wheel(reference,tonic,spelling,'Major',m)
+ by('custom-analysis').innerHTML=renderAnalysis(reference,m,model.name)
  by('custom-comparison').scrollIntoView({block:'nearest'})
 }
 async function play(kind,note){
  stopMic()
  if(playing&&voice===kind){stopAudio();return}
- keyboard.stop();voice=kind
- try{await audio.startPlan({primary:model,secondary:selected,tonic:0,mode:kind,note})}catch(e){status('editor-status','Audio could not start. Tap Play to retry.',true)}
+ keyboard.stop();voice=kind;comparisonAudition=Boolean(note?.comparison)
+ try{await audio.startPlan({primary:kind==='note'&&note?.layer===0&&note?.comparison?(ranked.find(r=>r.model.id===selected?.id)?.referenceModel||model):model,secondary:selected,tonic,mode:kind,note})}catch(e){status('editor-status','Audio could not start. Tap Play to retry.',true)}
 }
 by('custom-play').onclick=()=>play('primary')
 by('play-match').onclick=()=>{if(selected)play('secondary')}
@@ -193,7 +218,7 @@ for(const root of [by('custom-wheel'),by('custom-comparison-wheel')]){
   const layer=Number(target.dataset.layer??target.dataset.endpointLayer),index=Number(target.dataset.degree??target.dataset.endpointIndex)
   if(layer===1&&!selected)return
   if(playing&&voice==='note')stopAudio()
-  play('note',{layer,index})
+  play('note',{layer,index,comparison:root.id==='custom-comparison-wheel'})
  }
  root.onclick=audition
  root.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();audition(e)}}
@@ -202,10 +227,37 @@ by('micro-keys').addEventListener('pointerdown',stopMic,true)
 document.addEventListener('keydown',e=>{if(by('micro-keyboard').open&&by('micro-keyboard').contains(document.activeElement)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)stopMic()},true)
 window.addEventListener('pagehide',()=>{stopMic();stopAudio()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMic();stopAudio()}})
-renderCaptured();commit(model)
+by('alternative-references').onchange=()=>{stopAudio();selected=null;renderRanking()}
+function restore(doc,{record=true}={}){
+ const d=validateDocument(doc);restoring=true
+ try{
+  stopMic();tonic=d.tonic;spelling=d.spelling;captured=[...d.readings];referenceIndex=d.referenceIndex
+  const settings=d.measurement||{octave:false,tolerance:8,offset:0}
+  by('measure-span').value=settings.octave?'octave':'open';by('measure-reference-wrap').hidden=!settings.octave
+  by('merge-tolerance').value=String(settings.tolerance);offset=settings.offset;showCalibration();renderCaptured()
+  commit(modelFromDocument(d),{record})
+ }finally{restoring=false}
+ persist()
+}
+function restorePitchEdit(doc){restore({...snapshot(),...modelState(doc)},{record:false})}
+by('undo-model').onclick=()=>{if(!undo.length)return;redo.push(snapshot());restorePitchEdit(undo.pop());updateHistory()}
+by('redo-model').onclick=()=>{if(!redo.length)return;undo.push(snapshot());restorePitchEdit(redo.pop());updateHistory()}
+function renderLibrary(){
+ const list=by('saved-models')
+ list.replaceChildren(...library.saved.map(item=>group('saved-scale',node('strong',item.doc.name),node('small',item.doc.positions.length+' pitches · '+(item.doc.octave?'Octave':'Open span')),button('Open',()=>restore(item.doc)),button('Remove',()=>{if(!confirm('Remove this saved scale?'))return;library.saved=library.saved.filter(s=>s.id!==item.id);persist();renderLibrary()}))))
+ if(!library.saved.length)list.append(node('p','No saved scales yet.','research-note'))
+}
+by('save-model').onclick=()=>{if(storageBlocked){status('library-status','Local collection is unreadable; export a JSON backup before clearing site data.',true);return}if(!apply())return;if(library.saved.length>=100){status('library-status','Collection limit is 100; export or remove an entry.',true);return}try{const entry={id:crypto.randomUUID?.()||String(Date.now()),doc:snapshot()},next={draft:entry.doc,saved:[...library.saved,entry]};writeLibrary(localStorage,next);library=next;renderLibrary();status('library-status','Saved on this browser.')}catch(e){status('library-status','Could not save: '+e.message,true)}}
+by('share-model').onclick=async()=>{if(!apply())return;const doc=snapshot(),url=new URL(location.pathname,location.origin);url.searchParams.set('scale',JSON.stringify({...doc,readings:[],referenceIndex:0,measurement:null}));try{await navigator.clipboard.writeText(url.href);status('library-status','Share link copied (no measured frequencies).')}catch{const input=node('input');input.readOnly=true;input.value=url.href;by('library-status').replaceChildren(node('span','Copy this link: '),input);input.select()}}
+for(const format of ['json','csv','scl'])by('export-'+format).onclick=()=>{if(!apply())return;try{const data=exportScale(snapshot(),format),url=URL.createObjectURL(new Blob([data],{type:format==='json'?'application/json':'text/plain'})),a=link('Download',url);a.download='atlas-tuning.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){status('library-status',e.message,true)}}
+by('import-scale').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>262144)throw Error('File exceeds the 256 KiB tuning limit.');const doc=importScale(await file.text(),file.name.split('.').at(-1).toLowerCase());restore(doc);status('library-status','Imported '+doc.name)}catch(e){status('library-status','Import rejected: '+e.message,true)}finally{e.target.value=''}}
+renderCaptured();commit(model,{record:false});renderLibrary()
+if(params.has('scale')){try{if(params.get('scale').length>8192)throw Error('Share link too large');restore({...JSON.parse(params.get('scale')),readings:[],referenceIndex:0,measurement:null},{record:false});history.replaceState(null,'',location.pathname)}catch(e){status('library-status','Invalid share link: '+e.message,true)}}
+else if(!params.has('model')&&library.draft){restore(library.draft,{record:false});status('library-status','Recovered the previous local draft.')}
+ready=true;if(!params.has('model')||params.has('scale'))persist()
 fetch('catalog.json').then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()}).then(c=>{
  const report=validateCatalog(c,modes),invalid=new Set(report.invalid);all=[...c.scales,...modes].filter(m=>!invalid.has(m.id));regions=c.regions;catalogLoaded=true
- const seed=all.find(m=>m.id===new URLSearchParams(location.search).get('model'))
- if(seed){try{const next=customModel(pitches(seed).map(round),{octave:seed.circle_ready,name:seed.name+' (custom copy)'});by('custom-name').value=next.name;by('custom-span').value=next.circle_ready?'octave':'open';commit(next);return}catch{status('editor-status','This catalog model exceeds editor limits; the default scale is available.',true)}}
+ const seed=!params.has('scale')&&all.find(m=>m.id===params.get('model'))
+ if(seed){try{const d=Number(params.get('degree')),rotation=Number.isInteger(d)&&d>=0&&d<seed.notes_count?d:0;const t=Number(params.get('tonic'));tonic=Number.isFinite(t)?rotateTonic(t,0):0;spelling=params.get('spelling')==='Flats'?'Flats':'Sharps';const next=customModel(pitches(rotateModel(seed,rotation)),{octave:seed.circle_ready,name:seed.name+' (custom copy)'});by('custom-name').value=next.name;by('custom-span').value=next.circle_ready?'octave':'open';commit(next);undo=[];redo=[];updateHistory();history.replaceState(null,'',location.pathname);return}catch{status('editor-status','This catalog model exceeds editor limits; the default scale is available.',true)}}
  renderRanking()
 }).catch(()=>status('match-status','Catalog unavailable. You can still create and play your own model.',true))

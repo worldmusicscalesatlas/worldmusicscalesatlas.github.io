@@ -63,6 +63,12 @@ export function player(onChange,onFrame=()=>{},env={}){
   }
   return context
  }
+ async function resumeAudio(ctx){
+  if(ctx.state==='running')return
+  let timer
+  try{await Promise.race([ctx.resume(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Audio permission is blocked. Tap Play or a musical key to retry.')),2000)})])}finally{clearTimeout(timer)}
+  if(ctx.state!=='running')throw Error('Audio could not start')
+ }
  function manualFrame(){
   env.onManualFrame?.(manual?[...manual.keys.values()].filter(k=>k.release).map(k=>k.pitch):[])
  }
@@ -75,7 +81,7 @@ export function player(onChange,onFrame=()=>{},env={}){
   const k={pitch,release:null,released:false,pressedAt:Date.now()};r.keys.set(key,k)
   try{
    const ctx=getContext()
-   if(ctx.state!=='running')await ctx.resume()
+   if(ctx.state!=='running')await resumeAudio(ctx)
    if(manual!==r||r.keys.get(key)!==k)return
    if(k.released&&Date.now()-k.pressedAt>500){r.keys.delete(key);return}
    if(ctx.state!=='running')throw Error('Audio could not start')
@@ -153,7 +159,7 @@ export function player(onChange,onFrame=()=>{},env={}){
   run=r;onChange(true)
   try{
    getContext()
-   if(context.state!=='running')await context.resume()
+   if(context.state!=='running')await resumeAudio(context)
    if(run!==r||token!==generation)return
    if(context.state!=='running')throw Error('Audio could not start')
    r.bus=context.createGain();r.bus.gain.value=volume*MASTER_LIMIT;r.bus.connect(context.destination)

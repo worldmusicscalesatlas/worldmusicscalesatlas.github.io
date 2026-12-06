@@ -23,3 +23,13 @@ export function comparisonStats(a,b,penalty=100,tolerance=.01){
  const deviations=x.length===y.length?x.map((v,i)=>y[i]-v):null;
  return {x,y,extent,compatible,distance:distance(a,b,penalty),shared,overlap:100*shared/(x.length+y.length-shared),deviations,mean:deviations?deviations.reduce((s,v)=>s+Math.abs(v),0)/deviations.length:null,max:deviations?Math.max(...deviations.map(Math.abs)):null};
 }
+
+// The alternative-reference search is explicitly opt-in and returns the chosen
+// input rotation rather than inferring a cultural tonic or a probability.
+export function rankReferenceCandidates(candidates,models,penalty=100){
+ return models.filter(m=>m.id!==candidates[0].model.id&&m.circle_ready===candidates[0].model.circle_ready).map(model=>{
+  let best=null
+  for(const candidate of candidates){const d=distance(candidate.model,model,penalty);if(best===null||d<best.distance)best={model,distance:d,referenceDegree:candidate.degree,referenceOffset:candidate.offset,referenceModel:candidate.model}}
+  return best
+ }).sort((a,b)=>a.distance-b.distance||a.model.id.localeCompare(b.model.id))
+}

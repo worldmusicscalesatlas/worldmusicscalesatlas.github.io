@@ -34,15 +34,15 @@ export function measuredPositions(readings,{octave=false,referenceIndex=0,tolera
 // YIN-inspired cumulative mean normalized difference, followed by parabolic
 // interpolation. Monophonic estimator; confidence is periodicity, not calibrated probability.
 export function estimatePitch(input,sampleRate,{minHz=65,maxHz=2000,threshold=.12,minRms=.006}={}){
- if(!Number.isFinite(sampleRate)||sampleRate<8000||!input||input.length<1024)return null
- const stride=Math.max(1,Math.floor(sampleRate/22050)),rate=sampleRate/stride,n=Math.floor(input.length/stride),x=new Float64Array(n)
+ if(!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>192000||!input||input.length<1024)return null
+ const stride=Math.max(1,Math.floor(sampleRate/48000)),rate=sampleRate/stride,n=Math.floor(input.length/stride),x=new Float64Array(n)
  let mean=0
  for(let i=0;i<n;i++){let s=0;for(let j=0;j<stride;j++)s+=input[i*stride+j];x[i]=s/stride;mean+=x[i]}
  mean/=n;let power=0
  for(let i=0;i<n;i++){x[i]-=mean;power+=x[i]*x[i]}
  const rms=Math.sqrt(power/n)
  if(!Number.isFinite(rms)||rms<minRms)return null
- const minLag=Math.max(2,Math.floor(rate/maxHz)),maxLag=Math.min(Math.ceil(rate/minHz),Math.floor(n/2)-1),window=n-maxLag-1
+ const minLag=Math.max(2,Math.floor(rate/maxHz)-1),maxLag=Math.min(Math.ceil(rate/minHz)+1,Math.floor(n/2)-1),window=n-maxLag-1
  if(maxLag<=minLag+2)return null
  const cmnd=new Float64Array(maxLag+2);cmnd[0]=1;let sum=0
  for(let t=1;t<=maxLag+1;t++){
@@ -55,11 +55,26 @@ export function estimatePitch(input,sampleRate,{minHz=65,maxHz=2000,threshold=.1
  const a=cmnd[lag-1],b=cmnd[lag],c=cmnd[lag+1],den=a-2*b+c
  const delta=Math.abs(den)>1e-12?Math.max(-.5,Math.min(.5,.5*(a-c)/den)):0
  const hz=rate/(lag+delta)
- if(hz<minHz||hz>maxHz||!Number.isFinite(hz))return null
+ if(!Number.isFinite(hz)||hz<minHz*0.998||hz>maxHz*1.002)return null
  return {hz,periodicity:Math.max(0,1-b),rms}
 }
 export function stablePitch(frames,{minFrames=5,maxSpread=12}={}){
  if(frames.length<minFrames||frames.some(p=>!p||!Number.isFinite(p.hz)||p.hz<=0||p.periodicity<.88))return null
  const hz=median(frames.map(p=>p.hz)),offsets=frames.map(p=>centsBetween(p.hz,hz)),spread=Math.max(...offsets)-Math.min(...offsets)
  return spread<=maxSpread?{hz,spread,periodicity:Math.min(...frames.map(p=>p.periodicity))}:null
+}
+
+// Explicit optional reference rotation; no change to the original distance metric.
+export function referenceCandidates(model){
+ if(!model.circle_ready)return [{model,offset:0,degree:0}]
+ const steps=model.intervals_cents
+ let offset=0
+ return steps.map((_,degree)=>{
+  const candidate={model:{...model,intervals_cents:[...steps.slice(degree),...steps.slice(0,degree)]},offset,degree}
+  offset+=steps[degree];return candidate
+ })
+}
+export function correctFrequency(hz,offset=0){
+ if(!Number.isFinite(hz)||hz<=0||!Number.isFinite(offset)||Math.abs(offset)>50)throw Error('Invalid calibration.')
+ return hz*2**(offset/1200)
 }
