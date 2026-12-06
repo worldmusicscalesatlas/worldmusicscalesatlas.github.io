@@ -601,3 +601,59 @@ test('Oceania expansion retains raw pinned database values without invented octa
  const entries=catalog.scales.filter(m=>m.id.startsWith('B48-DM-'));assert.equal(entries.length,11)
  for(const m of entries){const record=ledger.database_checks.find(r=>r.model_id===m.id);assert.equal(record.result,'Exact database row match');assert.deepEqual(record.intervals_cents,m.intervals_cents);assert.equal(m.circle_ready,false);assert.match(m.audit_status,/pending/)}
 })
+
+import {catalogStats,edoFit,edoRanking,ratioFit,pairAnalysis,sensitivity,distanceGrid,averageLinkage,pitchPCA} from './lab-core.js'
+import {analyzeFrames,stableSegments,pitchClusters,audioModel} from './audio-analysis-core.js'
+test('Catalog statistics weight every record, exact signature or geographic anchor explicitly',()=>{
+ const s=catalogStats(catalog.scales),u=catalogStats(catalog.scales,{weight:'signature'}),g=catalogStats(catalog.scales,{weight:'region'})
+ assert.equal(s.records,413);assert.equal(s.unique,326);assert.equal(s.locations,66)
+ assert.equal(s.total,413);assert.ok(Math.abs(u.total-326)<1e-8);assert.ok(Math.abs(g.total-66)<1e-8)
+ for(const x of [s,u,g])for(const field of ['bins','regions','pitchCounts','evidence'])assert.ok(Math.abs(x[field].reduce((n,r)=>n+r[1],0)-x.total)<1e-8)
+ assert.equal(catalogStats([]).total,0)
+})
+test('EDO and bounded ratio fits recover known exact references and report collisions',()=>{
+ const a=customModel([0,200,400,500,700,900,1100]),fit=edoFit(a,12)
+ assert.equal(fit.rms,0);assert.equal(fit.collisions,0);assert.ok(edoFit(a,2).collisions>0)
+ assert.equal(edoRanking(a)[0].n,12)
+ const r=ratioFit(1200*Math.log2(3/2));assert.equal(r.a,3);assert.equal(r.b,2);assert.ok(Math.abs(r.error)<1e-9)
+ assert.equal(ratioFit(1901.9550008653874).octave,1)
+ const p=pairAnalysis(modes[0],modes[1]);assert.ok(p.rotated.distance<1e-8);assert.ok(p.fixed>0)
+ assert.equal(pairAnalysis(a,customModel([0,300,700],{octave:false})).fixed,null)
+})
+test('PCA is centered, orthogonal and reconstructs projected variance',()=>{
+ const a=catalog.scales.filter(m=>m.circle_ready&&m.notes_count===7),p=pitchPCA(a)
+ assert.ok(p);assert.equal(p.points.length,a.length);assert.ok(p.explained[0]>=p.explained[1]&&p.explained.reduce((s,n)=>s+n,0)<=100.000001)
+ assert.ok(Math.abs(p.axes[0].reduce((s,v,i)=>s+v*p.axes[1][i],0))<1e-8)
+ for(const axis of p.axes)assert.ok(Math.abs(axis.reduce((s,v)=>s+v*v,0)-1)<1e-8)
+ for(const key of ['x','y'])assert.ok(Math.abs(p.points.reduce((s,r)=>s+r[key],0))<1e-6)
+ assert.equal(pitchPCA([a[0],a[0],a[0]]),null)
+ const synthetic=[customModel([0,100,500]),customModel([0,200,500]),customModel([0,300,500])]
+ assert.ok(Math.abs(pitchPCA(synthetic).explained[0]-100)<1e-8)
+})
+test('Distance grid symmetry, average linkage, and deterministic sensitivity preserve input',()=>{
+ const a=modes.slice(0,3),grid=distanceGrid(a),copy=JSON.stringify(a)
+ for(let i=0;i<grid.length;i++)for(let j=0;j<grid.length;j++)assert.equal(grid[i][j],grid[j][i])
+ assert.deepEqual(averageLinkage([[0,1,5],[1,0,3],[5,3,0]]).map(r=>r.distance),[1,4])
+ assert.equal(averageLinkage(grid).length,2)
+ const s=sensitivity(a[0],a,10);assert.equal(s.scenarios,15);assert.deepEqual(s,sensitivity(a[0],a,10));assert.equal(JSON.stringify(a),copy)
+ assert.ok(s.winners.every(([,n])=>n<=15))
+})
+test('Offline audio pipeline separates stable notes and rejects silence',()=>{
+ const rate=48000,tones=[440,550,660],samples=Float32Array.from({length:rate*3},(_,i)=>.3*Math.sin(2*Math.PI*tones[Math.floor(i/rate)]*(i%rate)/rate))
+ const frames=analyzeFrames(samples,rate),segments=stableSegments(frames),groups=pitchClusters(segments)
+ assert.equal(frames.length,30);assert.equal(segments.length,3);assert.equal(groups.length,3)
+ groups.forEach((g,i)=>assert.ok(Math.abs(centsBetween(g.hz,tones[i]))<1))
+ assert.equal(audioModel(groups.map(g=>g.hz),{octave:false,tolerance:0}).model.notes_count,3)
+ assert.equal(stableSegments(analyzeFrames(new Float32Array(rate),rate)).length,0)
+ const close=[0,10,20].map(v=>({hz:440*2**(v/1200),frames:3}))
+ assert.equal(pitchClusters(close,15).length,2)
+})
+test('New source evidence reproduces 27 catalog records without changing pitch data',()=>{
+ const l=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
+ assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,12);assert.equal(l.database_checks.length,38)
+ for(const r of [...l.secondary_transcription_checks,...l.published_interval_checks]){
+  const m=catalog.scales.find(x=>x.id===r.model_id);assert.deepEqual(r.intervals_cents,m.intervals_cents);assert.match(m.audit_status,/pending/)
+  if(r.positions_cents)assert.deepEqual(r.positions_cents.slice(1).map((v,i)=>v-r.positions_cents[i]),r.intervals_cents)
+  if(r.reported_span_cents)assert.equal(r.intervals_cents.reduce((s,v)=>s+v,0),r.reported_span_cents)
+ }
+})

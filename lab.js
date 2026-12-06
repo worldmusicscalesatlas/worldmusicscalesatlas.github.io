@@ -18,7 +18,7 @@ const csv=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"')
 function table(headers,rows){const t=el('table',undefined,'lab-table'),head=el('thead'),tr=el('tr');for(const h of headers){const th=el('th',h);th.scope='col';tr.append(th)}head.append(tr);t.append(head);const body=el('tbody');for(const r of rows){const row=el('tr');for(const c of r){const td=el('td');if(c instanceof Node)td.append(c);else td.textContent=String(c);row.append(td)}body.append(row)}t.append(body);return box('lab-scroll',t)}
 function bars(root,rows,total){root.replaceChildren(...rows.map(([label,value])=>{const p=el('progress');p.max=total||1;p.value=value;p.setAttribute('aria-label',String(label));return box('lab-bar-row',el('span',String(label)),el('strong',fmt(value)),p)}));if(!rows.length)root.append(el('p','No matching records.'))}
 function axes(s,x,y,w,h){s.append(svg('path',{d:'M'+x+' '+y+'v'+h+'h'+w,fill:'none',class:'axis'}))}
-let catalog,all=[],ledger,filtered=[],summary=null,matrixData=null,comparisonData=null,audioBuffer=null,audioResult=null,clusters=[],worker=null,audioToken=0,identified=null
+let catalog,all=[],ledger,filtered=[],summary=null,matrixData=null,pcaData=null,comparisonData=null,comparisonInput=null,audioBuffer=null,audioResult=null,clusters=[],worker=null,audioToken=0,identified=null
 function tab(name){if(!['statistics','audio','comparison','evidence'].includes(name))name='statistics';for(const b of document.querySelectorAll('[data-lab]')){const active=b.dataset.lab===name;b.setAttribute('aria-pressed',String(active));by('lab-'+b.dataset.lab).hidden=!active}history.replaceState(null,'','#'+name)}
 for(const b of document.querySelectorAll('[data-lab]'))b.onclick=()=>tab(b.dataset.lab)
 tab(location.hash.slice(1));window.addEventListener('hashchange',()=>tab(location.hash.slice(1)))
@@ -35,13 +35,13 @@ function refreshStats(){
  for(const [b,v] of summary.bins){const bh=h*(100*v/summary.total)/scale,r=svg('rect',{x:x+w*b/maxBin,y:y+h-bh,width:Math.max(1,w*binWidth/maxBin-1),height:bh,class:'mark'});r.append(svg('title',{},b+'–'+(b+binWidth)+'¢ · '+fmt(100*v/summary.total)+'%'));s.append(r)}
  for(let i=0;i<=4;i++)s.append(svg('text',{x:x+w*i/4,y:y+h+17,'text-anchor':i===0?'start':i===4?'end':'middle'},fmt(maxBin*i/4)))
  s.append(svg('text',{x:x+w/2,y:265,'text-anchor':'middle'},'Adjacent interval (cents)'))}else s.append(svg('text',{x:300,y:120,'text-anchor':'middle'},'No matching records'))
- by('stat-hist').replaceChildren(s);bars(by('stat-regions'),summary.regions,summary.total);bars(by('stat-counts'),summary.pitchCounts,summary.total);bars(by('stat-evidence'),summary.evidence,summary.total);refreshPCA();matrixOptions(true)
+ by('stat-hist').replaceChildren(s);by('stat-bin-table').replaceChildren(table(['Interval (¢)','Weight','Share (%)'],summary.bins.map(([b,v])=>[b+'–'+(b+binWidth),fmt(v),fmt(v/summary.total*100)])));bars(by('stat-regions'),summary.regions,summary.total);bars(by('stat-counts'),summary.pitchCounts,summary.total);bars(by('stat-evidence'),summary.evidence,summary.total);refreshPCA();matrixOptions(true)
 }
 for(const id of ['stat-span','stat-region','stat-review','stat-weight','stat-bin','stat-modes'])by(id).onchange=refreshStats
 by('stat-export').onclick=()=>{if(!summary)return;download('atlas-statistics.csv',csv([['section','category','weight'],...['stat-weight','stat-span','stat-region','stat-review','stat-bin'].map(id=>['settings',id,by(id).value||'all']),['settings','include_modes',by('stat-modes').checked],['summary','records',summary.records],['summary','exact_signatures',summary.unique],['summary','total_weight',summary.total],...['bins','regions','pitchCounts','evidence'].flatMap(k=>summary[k].map(([label,v])=>[k,label,v])),...filtered.map(m=>['included_model',m.id,''])]),'text/csv')}
 function refreshPCA(){
  const subset=filtered.filter(m=>m.circle_ready&&m.notes_count===Number(by('pca-count').value)),p=pitchPCA(subset),root=by('pca-plot');by('pca-selected').replaceChildren()
- if(!p){root.replaceChildren();by('pca-status').textContent='Insufficient varying compatible models ('+subset.length+').';return}
+ pcaData=p;by('pca-export').disabled=!p;if(!p){root.replaceChildren();by('pca-status').textContent='Insufficient varying compatible models ('+subset.length+').';return}
  by('pca-status').textContent=subset.length+' models · PC1 '+fmt(p.explained[0])+'% · PC2 '+fmt(p.explained[1])+'% of centered variance.'
  const s=chart('Pitch-position PCA scatterplot',600,320),limX=Math.max(1,...p.points.map(q=>Math.abs(q.x))),limY=Math.max(1,...p.points.map(q=>Math.abs(q.y))),x=v=>300+v/limX*265,y=v=>150-v/limY*125
  s.append(svg('path',{d:'M35 150H565M300 25V275',class:'axis'}),svg('text',{x:300,y:309,'text-anchor':'middle'},'PC1 ('+fmt(p.explained[0])+'%)'),svg('text',{x:16,y:20},'PC2'))
@@ -49,6 +49,7 @@ function refreshPCA(){
  root.replaceChildren(s)
 }
 by('pca-count').onchange=refreshPCA
+by('pca-export').onclick=()=>{if(pcaData)download('atlas-pca.json',JSON.stringify({pitchCount:Number(by('pca-count').value),...pcaData},null,2),'application/json')}
 function invalidateMatrix(){matrixData=null;by('matrix-export').disabled=true;for(const id of ['matrix-grid','matrix-clusters','matrix-selection'])by(id).replaceChildren()}
 function matrixOptions(reset=false){
  const select=by('matrix-models'),prior=new Set([...select.selectedOptions].map(o=>o.value)),candidate=filterModels(filtered,{query:by('matrix-search').value}).sort((a,b)=>a.id.localeCompare(b.id)),defaults=new Set(candidate.filter(m=>m.circle_ready).slice(0,12).map(m=>m.id))
@@ -68,21 +69,21 @@ by('matrix-build').onclick=()=>{
 }
 by('matrix-export').onclick=()=>{if(matrixData)download('atlas-distance-matrix.csv',csv([['model_id',...matrixData.models.map(m=>m.id)],...matrixData.grid.map((r,i)=>[matrixData.models[i].id,...r])]),'text/csv')}
 function compare(){
- const a=all.find(m=>m.id===by('compare-a').value),b=all.find(m=>m.id===by('compare-b').value);if(!a||!b)return
+ const a=by('compare-a').value===comparisonInput?.id?comparisonInput:all.find(m=>m.id===by('compare-a').value),b=all.find(m=>m.id===by('compare-b').value);if(!a||!b)return
  const penalty=Number(by('compare-penalty').value),n=Number(by('compare-edo').value),limit=Number(by('ratio-limit').value),tol=Number(by('compare-tolerance').value)
- by('compare-status').textContent=modelLabel(a)+' vs '+modelLabel(b);by('compare-atlas').href='./?'+new URLSearchParams({model:a.id,comparison:b.id})
+ by('compare-status').textContent=modelLabel(a)+' vs '+modelLabel(b);by('compare-atlas').href=a===comparisonInput?'workbench.html?'+new URLSearchParams({scale:JSON.stringify(documentFor(a))}):'./?'+new URLSearchParams({model:a.id,comparison:b.id});by('compare-atlas').textContent=a===comparisonInput?'Open measured model in editor':'Open in Atlas'
  by('compare-result').innerHTML=renderAnalysis(a,b,a.name,penalty)
  const pair=pairAnalysis(a,b,penalty),fit=edoFit(a,n),ranking=edoRanking(a),ratios=pitches(a).map(p=>({p,...ratioFit(p,limit)})),stress=sensitivity(a,all,tol)
  by('compare-rotation').textContent=pair.fixed===null?'Mixed span classifications: no alignment reported.':a.circle_ready?'Fixed '+fmt(pair.fixed)+'¢ · best primary rotation '+fmt(pair.rotated.distance)+'¢ at degree '+(pair.rotated.degree+1)+'.':'Open span: reference rotation is not applied.'
  by('edo-results').replaceChildren(el('p',n+'-EDO · RMS '+fmt(fit.rms)+'¢ · max '+fmt(fit.max)+'¢ · '+fit.collisions+' collisions'),table(['Pitch (¢)','Grid step','Grid (¢)','Residual (¢)'],fit.rows.map(r=>[fmt(r.p),r.step,fmt(r.target),fmt(r.error)])),el('h4','Best five grids (5–72 EDO)'),table(['EDO','RMS (¢)','Max (¢)','Collisions'],ranking.slice(0,5).map(r=>[r.n,fmt(r.rms),fmt(r.max),r.collisions])))
  by('ratio-results').replaceChildren(table(['Pitch (¢)','Ratio × octave','Target (¢)','Residual (¢)'],ratios.map(r=>[fmt(r.p),r.a+'/'+r.b+(r.octave?' × 2^'+r.octave:''),fmt(r.target),fmt(r.error)])))
  by('sensitivity-results').replaceChildren(table(['Candidate','Best or tied scenarios'],stress.winners.slice(0,15).map(([id,count])=>[link(modelLabel(all.find(m=>m.id===id)),'./?model='+encodeURIComponent(id)),count+' / '+stress.scenarios])))
- comparisonData={primary:a.id,secondary:b.id,penalty,pair,edo:fit,edoRanking:ranking,ratios,sensitivity:stress,tolerance:tol,ratioLimit:limit};by('compare-export').disabled=false
+ comparisonData={primary:a.id,primaryPositions:pitches(a),primaryOctave:a.circle_ready,secondary:b.id,penalty,pair,edo:fit,edoRanking:ranking,ratios,sensitivity:stress,tolerance:tol,ratioLimit:limit};by('compare-export').disabled=false
 }
 by('compare-run').onclick=compare
 by('compare-export').onclick=()=>{if(comparisonData)download('atlas-comparison.json',JSON.stringify(comparisonData,null,2),'application/json')}
 for(const id of ['compare-a','compare-b','compare-penalty','compare-edo','ratio-limit','compare-tolerance'])by(id).onchange=()=>{comparisonData=null;by('compare-export').disabled=true;by('compare-status').textContent='Selection changed — analyze again.';for(const id of ['compare-result','compare-rotation','edo-results','ratio-results','sensitivity-results'])by(id).replaceChildren()}
-function clearAudio(clearFile=true){audioToken++;worker?.terminate();worker=null;audioBuffer=null;audioResult=null;identified=null;clusters=[];by('audio-results').hidden=true;by('audio-run').disabled=true;by('audio-cancel').disabled=true;by('audio-progress').value=0;by('audio-edit').disabled=true;by('audio-status').textContent='No audio selected.';if(clearFile)by('audio-file').value=''}
+function clearAudio(clearFile=true){audioToken++;worker?.terminate();worker=null;audioBuffer=null;audioResult=null;identified=null;clusters=[];by('audio-results').hidden=true;by('audio-run').disabled=true;by('audio-cancel').disabled=true;by('audio-progress').value=0;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-status').textContent='No audio selected.';if(clearFile)by('audio-file').value=''}
 by('audio-cancel').onclick=()=>clearAudio()
 by('audio-file').onchange=async e=>{
  const file=e.target.files[0];clearAudio(false);if(!file)return
@@ -120,19 +121,20 @@ function renderAudio(){
 }
 function recluster(){
  if(!audioResult)return;const tolerance=Number(by('audio-tolerance').value);if(!Number.isFinite(tolerance)||tolerance<1||tolerance>50){by('audio-tolerance').value='15';return recluster()}
- clusters=pitchClusters(audioResult.segments,tolerance);by('audio-clusters').replaceChildren(...clusters.map((c,i)=>{const label=el('label',undefined,'audio-cluster'),cb=el('input');cb.type='checkbox';cb.checked=true;cb.value=String(i);cb.onchange=referenceOptions;label.append(cb,el('span',fmt(c.hz)+' Hz · '+c.segments+' segments · '+c.frames+' frames · spread '+fmt(c.spread)+'¢'));return label}));referenceOptions()
+ clusters=pitchClusters(audioResult.segments,tolerance);by('audio-reference').value='';bars(by('audio-distribution'),clusters.map(c=>[fmt(c.hz)+' Hz',c.frames]),clusters.reduce((s,c)=>s+c.frames,0));by('audio-clusters').replaceChildren(...clusters.map((c,i)=>{const label=el('label',undefined,'audio-cluster'),cb=el('input');cb.type='checkbox';cb.checked=true;cb.value=String(i);cb.onchange=referenceOptions;label.append(cb,el('span',fmt(c.hz)+' Hz · '+c.segments+' segments · '+c.frames+' frames · spread '+fmt(c.spread)+'¢'));return label}));referenceOptions()
 }
 function selectedClusters(){return [...by('audio-clusters').querySelectorAll('input:checked')].map(e=>Number(e.value))}
-function referenceOptions(){const ids=selectedClusters(),prior=by('audio-reference').value;by('audio-reference').replaceChildren(new Option('Choose reference',''),...ids.map(i=>new Option(fmt(clusters[i].hz)+' Hz',String(i))));if(ids.some(i=>String(i)===prior))by('audio-reference').value=prior;by('audio-ref-label').hidden=by('audio-span').value!=='octave';identified=null;by('audio-edit').disabled=true;by('audio-matches').replaceChildren();by('audio-match-status').textContent=ids.length+' selected pitch clusters.';by('audio-identify').disabled=ids.length<2||ids.length>48}
-by('audio-tolerance').onchange=recluster;by('audio-span').onchange=referenceOptions;by('audio-reference').onchange=()=>{identified=null;by('audio-edit').disabled=true;by('audio-matches').replaceChildren()}
+function referenceOptions(){const ids=selectedClusters(),prior=by('audio-reference').value;by('audio-reference').replaceChildren(new Option('Choose reference',''),...ids.map(i=>new Option(fmt(clusters[i].hz)+' Hz',String(i))));if(ids.some(i=>String(i)===prior))by('audio-reference').value=prior;by('audio-ref-label').hidden=by('audio-span').value!=='octave';by('audio-merge-label').hidden=by('audio-span').value!=='octave';identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-matches').replaceChildren();by('audio-match-status').textContent=ids.length+' selected pitch clusters.';by('audio-identify').disabled=ids.length<2||ids.length>48}
+by('audio-tolerance').onchange=recluster;by('audio-span').onchange=referenceOptions;by('audio-merge').onchange=()=>referenceOptions();by('audio-reference').onchange=()=>{identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-matches').replaceChildren()}
 by('audio-identify').onclick=()=>{
  try{const ids=selectedClusters(),hz=ids.map(i=>clusters[i].hz),octave=by('audio-span').value==='octave',referenceIndex=octave?(by('audio-reference').value===''?-1:ids.indexOf(Number(by('audio-reference').value))):0
- identified=audioModel(hz,{octave,referenceIndex,tolerance:0});const ranks=rankMatches(identified.model,all)
+ identified=audioModel(hz,{octave,referenceIndex,tolerance:octave?Number(by('audio-merge').value):0});const ranks=rankMatches(identified.model,all)
  by('audio-match-status').textContent='Reference '+fmt(identified.referenceHz)+' Hz · positions '+identified.values.map(fmt).join(' · ')+'¢ · '+ranks.length+' compatible candidates. Numerical matches only.'
- by('audio-matches').replaceChildren(table(['Model','Distance (¢)'],ranks.slice(0,10).map(r=>[link(modelLabel(r.model),'./?model='+encodeURIComponent(r.model.id)),fmt(r.distance)])));by('audio-edit').disabled=false
- }catch(err){identified=null;by('audio-edit').disabled=true;by('audio-match-status').textContent=err.message}
+ by('audio-matches').replaceChildren(table(['Model','Distance (¢)'],ranks.slice(0,10).map(r=>[link(modelLabel(r.model),'./?model='+encodeURIComponent(r.model.id)),fmt(r.distance)])));by('audio-edit').disabled=false;by('audio-compare').disabled=false
+ }catch(err){identified=null;by('audio-edit').disabled=true;by('audio-compare').disabled=true;by('audio-match-status').textContent=err.message}
 }
 by('audio-edit').onclick=()=>{if(identified){const d=documentFor(identified.model);location.href='workbench.html?'+new URLSearchParams({scale:JSON.stringify(d)})}}
+by('audio-compare').onclick=()=>{if(!identified)return;comparisonInput=identified.model;const a=by('compare-a');a.querySelector('option[value="custom-local"]')?.remove();a.prepend(new Option('Measured pitch collection (local)',comparisonInput.id));a.value=comparisonInput.id;const best=rankMatches(comparisonInput,all)[0];if(best)by('compare-b').value=best.model.id;tab('comparison');compare()}
 by('audio-export').onclick=()=>{if(audioResult)download('atlas-audio-analysis.json',JSON.stringify({...audioResult,clusterWidth:Number(by('audio-tolerance').value),clusters,selectedClusters:selectedClusters(),identified},null,2),'application/json')}
 window.addEventListener('pagehide',()=>{worker?.terminate();audioBuffer=null})
 function evidence(){
@@ -148,6 +150,6 @@ async function init(){
  all=[...catalog.scales,...modes]
  by('stat-region').append(...[...new Set(all.map(m=>m.region).filter(Boolean))].sort().map(r=>new Option(r,r)))
  for(const id of ['compare-a','compare-b'])by(id).replaceChildren(...all.map(m=>new Option(modelLabel(m),m.id)))
- by('compare-a').value='mode-ionian';by('compare-b').value='mode-dorian';refreshStats();evidence()
+ const params=new URLSearchParams(location.search);by('compare-a').value=all.some(m=>m.id===params.get('model'))?params.get('model'):'mode-ionian';by('compare-b').value=all.some(m=>m.id===params.get('comparison'))?params.get('comparison'):'mode-dorian';refreshStats();evidence();if(params.has('model')){tab('comparison');compare()}
 }
 init().catch(err=>{by('stat-metrics').replaceChildren(el('p',err.message));by('compare-status').textContent=err.message;by('lab-evidence-metrics').replaceChildren(el('p',err.message))})
