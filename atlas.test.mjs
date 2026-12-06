@@ -602,52 +602,6 @@ test('Oceania expansion retains raw pinned database values without invented octa
  for(const m of entries){const record=ledger.database_checks.find(r=>r.model_id===m.id);assert.equal(record.result,'Exact database row match');assert.deepEqual(record.intervals_cents,m.intervals_cents);assert.equal(m.circle_ready,false);assert.match(m.audit_status,/pending/)}
 })
 
-import {catalogStats,edoFit,edoRanking,ratioFit,pairAnalysis,sensitivity,distanceGrid,averageLinkage,pitchPCA} from './lab-core.js'
-import {analyzeFrames,stableSegments,pitchClusters,audioModel,analyzeFramesAsync,exampleAudioWav,audioRange,MAX_ANALYSIS_SECONDS} from './audio-analysis-core.js'
-test('Catalog statistics weight every record, exact signature or geographic anchor explicitly',()=>{
- const s=catalogStats(catalog.scales),u=catalogStats(catalog.scales,{weight:'signature'}),g=catalogStats(catalog.scales,{weight:'region'})
- assert.equal(s.records,413);assert.equal(s.unique,326);assert.equal(s.locations,66)
- assert.equal(s.total,413);assert.ok(Math.abs(u.total-326)<1e-8);assert.ok(Math.abs(g.total-66)<1e-8)
- for(const x of [s,u,g])for(const field of ['bins','regions','pitchCounts','evidence'])assert.ok(Math.abs(x[field].reduce((n,r)=>n+r[1],0)-x.total)<1e-8)
- assert.equal(catalogStats([]).total,0)
-})
-test('EDO and bounded ratio fits recover known exact references and report collisions',()=>{
- const a=customModel([0,200,400,500,700,900,1100]),fit=edoFit(a,12)
- assert.equal(fit.rms,0);assert.equal(fit.collisions,0);assert.ok(edoFit(a,2).collisions>0)
- assert.equal(edoRanking(a)[0].n,12)
- const r=ratioFit(1200*Math.log2(3/2));assert.equal(r.a,3);assert.equal(r.b,2);assert.ok(Math.abs(r.error)<1e-9)
- assert.equal(ratioFit(1901.9550008653874).octave,1)
- const p=pairAnalysis(modes[0],modes[1]);assert.ok(p.rotated.distance<1e-8);assert.ok(p.fixed>0)
- assert.equal(pairAnalysis(a,customModel([0,300,700],{octave:false})).fixed,null)
-})
-test('PCA is centered, orthogonal and reconstructs projected variance',()=>{
- const a=catalog.scales.filter(m=>m.circle_ready&&m.notes_count===7),p=pitchPCA(a)
- assert.ok(p);assert.equal(p.points.length,a.length);assert.ok(p.explained[0]>=p.explained[1]&&p.explained.reduce((s,n)=>s+n,0)<=100.000001)
- assert.ok(Math.abs(p.axes[0].reduce((s,v,i)=>s+v*p.axes[1][i],0))<1e-8)
- for(const axis of p.axes)assert.ok(Math.abs(axis.reduce((s,v)=>s+v*v,0)-1)<1e-8)
- for(const key of ['x','y'])assert.ok(Math.abs(p.points.reduce((s,r)=>s+r[key],0))<1e-6)
- assert.equal(pitchPCA([a[0],a[0],a[0]]),null)
- const synthetic=[customModel([0,100,500]),customModel([0,200,500]),customModel([0,300,500])]
- assert.ok(Math.abs(pitchPCA(synthetic).explained[0]-100)<1e-8)
-})
-test('Distance grid symmetry, average linkage, and deterministic sensitivity preserve input',()=>{
- const a=modes.slice(0,3),grid=distanceGrid(a),copy=JSON.stringify(a)
- for(let i=0;i<grid.length;i++)for(let j=0;j<grid.length;j++)assert.equal(grid[i][j],grid[j][i])
- assert.deepEqual(averageLinkage([[0,1,5],[1,0,3],[5,3,0]]).map(r=>r.distance),[1,4])
- assert.equal(averageLinkage(grid).length,2)
- const s=sensitivity(a[0],a,10);assert.equal(s.scenarios,15);assert.deepEqual(s,sensitivity(a[0],a,10));assert.equal(JSON.stringify(a),copy)
- assert.ok(s.winners.every(([,n])=>n<=15))
-})
-test('Offline audio pipeline separates stable notes and rejects silence',()=>{
- const rate=48000,tones=[440,550,660],samples=Float32Array.from({length:rate*3},(_,i)=>.3*Math.sin(2*Math.PI*tones[Math.floor(i/rate)]*(i%rate)/rate))
- const frames=analyzeFrames(samples,rate),segments=stableSegments(frames),groups=pitchClusters(segments)
- assert.equal(frames.length,30);assert.equal(segments.length,3);assert.equal(groups.length,3)
- groups.forEach((g,i)=>assert.ok(Math.abs(centsBetween(g.hz,tones[i]))<1))
- assert.equal(audioModel(groups.map(g=>g.hz),{octave:false,tolerance:0}).model.notes_count,3)
- assert.equal(stableSegments(analyzeFrames(new Float32Array(rate),rate)).length,0)
- const close=[0,10,20].map(v=>({hz:440*2**(v/1200),frames:3}))
- assert.equal(pitchClusters(close,15).length,2)
-})
 test('New source evidence reproduces 27 catalog records without changing pitch data',()=>{
  const l=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
  assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,12);assert.equal(l.database_checks.length,38)
@@ -704,25 +658,14 @@ test('All catalog keyboard pitches are finite and preserve the source interval s
  }
 })
 
-test('Low-rate recording and compatibility analysis recover the same stable notes',async()=>{
- const rate=8000,tones=[220,330,440],samples=Float32Array.from({length:rate*3},(_,i)=>.3*Math.sin(2*Math.PI*tones[Math.floor(i/rate)]*(i%rate)/rate))
- const frames=analyzeFrames(samples,rate),groups=pitchClusters(stableSegments(frames))
- assert.equal(groups.length,3);groups.forEach((g,i)=>assert.ok(Math.abs(centsBetween(g.hz,tones[i]))<5))
- assert.deepEqual(await analyzeFramesAsync(samples,rate,{yieldControl:async()=>{}}),frames)
- let cancelled=false;assert.equal(await analyzeFramesAsync(samples,rate,{yieldControl:async()=>{cancelled=true},isCancelled:()=>cancelled}),null)
-})
-test('Built-in example is a valid PCM WAV containing three known pitches',()=>{
- const buffer=exampleAudioWav(),view=new DataView(buffer),rate=view.getUint32(24,true)
- assert.equal(view.getUint32(0,false),0x52494646);assert.equal(view.getUint32(8,false),0x57415645);assert.equal(view.getUint16(20,true),1);assert.equal(view.getUint16(22,true),1);assert.equal(view.getUint16(34,true),16);assert.equal(view.getUint32(40,true),buffer.byteLength-44)
- const samples=Float32Array.from({length:(buffer.byteLength-44)/2},(_,i)=>view.getInt16(44+2*i,true)/32768)
- const groups=pitchClusters(stableSegments(analyzeFrames(samples,rate)))
- assert.equal(groups.length,3);groups.forEach((g,i)=>assert.ok(Math.abs(centsBetween(g.hz,[440,550,660][i]))<3))
-})
 
-test('Long recording ranges preserve exact sample offsets and enforce analysis bounds',()=>{
- const rate=44100,length=7333632,duration=length/rate
- const full=audioRange(length,rate,0,duration);assert.equal(full.first,0);assert.equal(full.last,length);assert.equal(full.duration,duration)
- const excerpt=audioRange(length,rate,62,65);assert.deepEqual(excerpt,{first:62*rate,last:65*rate,start:62,end:65,duration:3})
- assert.throws(()=>audioRange(length,rate,0,duration+1));assert.throws(()=>audioRange(length,rate,5,4));assert.throws(()=>audioRange(length,rate,0,.2));assert.throws(()=>audioRange(rate*600,rate,0,MAX_ANALYSIS_SECONDS+1));assert.equal(audioRange(rate*600,rate,300,600).duration,300)
- const samples=new Float32Array(8000*65);assert.equal(analyzeFrames(samples,8000).length,650)
+test('Retired laboratory is redirect-only and removed from public navigation and offline assets',()=>{
+ const root=new URL('./',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8')
+ const home=read('index.html'),nav=home.match(/<nav class="atlas-research-actions"[^>]*>([\s\S]*?)<\/nav>/)[1]
+ assert.deepEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['Search','Similarity','Network','Create'])
+ for(const path of ['index.html','theme.js','app.js','guide.html','explore.html','sitemap.xml','README.md'])assert.doesNotMatch(read(path),/lab\.html|advanced-lab-link|atlas-lab-action/)
+ assert.match(read('lab.html'),/http-equiv="refresh" content="0;url=\.\//)
+ assert.doesNotMatch(read('lab.html'),/<script|<input|<button/)
+ for(const path of ['lab.js','lab.css','lab-core.js','audio-analysis-core.js','audio-analysis-worker.js']){assert.equal(existsSync(new URL(path,root)),false);assert.ok(!read('sw.js').includes(path))}
+ assert.ok(read('sw.js').includes("'workbench-core.js'"));assert.ok(read('sw.js').includes("'microphone.js'"));assert.ok(read('sw.js').includes("'analysis-panel.js'"))
 })
