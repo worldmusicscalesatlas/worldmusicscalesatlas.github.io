@@ -25,7 +25,7 @@ The public catalog contains 393 documented tuning models across 65 geographical 
 
 - Expandable quantitative comparison: shared-axis pitch positions, alignment distance, tolerance-based overlap and equal-count degree deviations.
 
-- [Scale network](https://worldmusicscalesatlas.github.io/network.html): threshold-based numerical clusters, local neighborhoods, filters and full distance-matrix export.
+- [Scale network](https://worldmusicscalesatlas.github.io/network.html): map-first exploration of similar scales, threshold-based numerical clusters, optional filters and full distance-matrix export.
 
 ## Research methodology
 
