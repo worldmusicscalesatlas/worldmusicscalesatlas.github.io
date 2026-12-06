@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "This ledger records the new source checks performed for the workbench release. Existing catalog review annotations are retained; earlier sources have not been independently re-read in this release.",
+  "scope": "Cumulative review ledger: indexed museum descriptions and primary-source numerical checks are separated. Earlier catalog annotations remain distinct; not every reference has been re-read.",
   "records": [
     {
       "source_id": "B46-CN-GRINNELL-PIPA",
@@ -51,6 +51,631 @@
         700
       ],
       "limitations": "Open strings only. Numerical note-name representation, not a frequency measurement or full musical scale. No historical or performance tuning inference."
+    },
+    {
+      "source_id": "B47-GRINNELL-646",
+      "model_id": "B47-JP-SHAMISEN",
+      "reviewed": "2026-12-06",
+      "access": "Indexed source text inspected; direct page retrieval unavailable",
+      "scope": "Representative tuning around C4; actual reference pitch adapts to singer.",
+      "pitch_names": [
+        "C4",
+        "F4",
+        "C5"
+      ],
+      "nominal_midi": [
+        60,
+        65,
+        72
+      ],
+      "original_string_order_midi": [
+        60,
+        65,
+        72
+      ],
+      "intervals_cents": [
+        500,
+        700
+      ],
+      "limitations": "Nominal unique pitch inventory, not measured intonation or a complete scale. Unison strings grouped."
+    },
+    {
+      "source_id": "B47-GRINNELL-2137",
+      "model_id": "B47-JP-BIWA-4",
+      "reviewed": "2026-12-06",
+      "access": "Indexed source text inspected; direct page retrieval unavailable",
+      "scope": "Honchōshi tuning; repeated B3 string grouped as one pitch.",
+      "pitch_names": [
+        "B2",
+        "E3",
+        "B3",
+        "B3"
+      ],
+      "nominal_midi": [
+        47,
+        52,
+        59
+      ],
+      "original_string_order_midi": [
+        47,
+        52,
+        59,
+        59
+      ],
+      "intervals_cents": [
+        500,
+        700
+      ],
+      "limitations": "Nominal unique pitch inventory, not measured intonation or a complete scale. Unison strings grouped."
+    },
+    {
+      "source_id": "B47-GRINNELL-2137",
+      "model_id": "B47-JP-BIWA-5",
+      "reviewed": "2026-12-06",
+      "access": "Indexed source text inspected; direct page retrieval unavailable",
+      "scope": "Published string order is nonmonotonic; unique pitches sorted for pitch-inventory display.",
+      "pitch_names": [
+        "E3",
+        "B2",
+        "E3",
+        "F♯3",
+        "B3"
+      ],
+      "nominal_midi": [
+        47,
+        52,
+        54,
+        59
+      ],
+      "original_string_order_midi": [
+        52,
+        47,
+        52,
+        54,
+        59
+      ],
+      "intervals_cents": [
+        500,
+        200,
+        500
+      ],
+      "limitations": "Nominal unique pitch inventory, not measured intonation or a complete scale. Unison strings grouped."
+    },
+    {
+      "source_id": "B47-GRINNELL-1834",
+      "model_id": "B47-MN-SHUDRAGA",
+      "reviewed": "2026-12-06",
+      "access": "Indexed source text inspected; direct page retrieval unavailable",
+      "scope": "One common approximate tuning; regional patterns vary.",
+      "pitch_names": [
+        "G3",
+        "C4",
+        "G4"
+      ],
+      "nominal_midi": [
+        55,
+        60,
+        67
+      ],
+      "original_string_order_midi": [
+        55,
+        60,
+        67
+      ],
+      "intervals_cents": [
+        500,
+        700
+      ],
+      "limitations": "Nominal unique pitch inventory, not measured intonation or a complete scale. Unison strings grouped."
+    }
+  ],
+  "primary_records": [
+    {
+      "model_id": "B47-MW-MALIMBA-DZINGO",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 3, p. 122; grouped pitch frequencies",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=16",
+      "raw_frequencies_hz": [
+        73,
+        83,
+        90,
+        98,
+        108,
+        119,
+        131,
+        146,
+        164,
+        182,
+        199,
+        220,
+        240,
+        264,
+        292,
+        334,
+        364,
+        400,
+        432,
+        472,
+        520,
+        584,
+        680,
+        720
+      ],
+      "frequencies_hz": [
+        131,
+        146,
+        164,
+        182,
+        199,
+        220,
+        240,
+        264,
+        292,
+        334,
+        364,
+        400,
+        432,
+        472,
+        520,
+        584,
+        680
+      ],
+      "intervals_cents": [
+        188,
+        201,
+        180,
+        155,
+        174,
+        150,
+        165,
+        175,
+        232,
+        149,
+        164,
+        133,
+        153,
+        168,
+        201,
+        263
+      ],
+      "limitations": "130–700 Hz only; historical tuning-fork measurements, about 9 cents estimated pitch error within this range; cents derived by rounding cumulative positions, not a normative scale."
+    },
+    {
+      "model_id": "B47-MW-MALIMBA-MBITI",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 3, p. 122; grouped pitch frequencies",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=16",
+      "raw_frequencies_hz": [
+        176,
+        192,
+        212,
+        236,
+        264,
+        286,
+        320,
+        356,
+        386,
+        431,
+        472,
+        520,
+        580,
+        632,
+        712,
+        768,
+        848
+      ],
+      "frequencies_hz": [
+        176,
+        192,
+        212,
+        236,
+        264,
+        286,
+        320,
+        356,
+        386,
+        431,
+        472,
+        520,
+        580,
+        632
+      ],
+      "intervals_cents": [
+        151,
+        171,
+        186,
+        194,
+        139,
+        194,
+        185,
+        140,
+        191,
+        157,
+        168,
+        189,
+        148
+      ],
+      "limitations": "130–700 Hz only; historical tuning-fork measurements, about 9 cents estimated pitch error within this range; cents derived by rounding cumulative positions, not a normative scale."
+    },
+    {
+      "model_id": "B47-MW-MALIMBA-SEMBA",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 3, p. 122; grouped pitch frequencies",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=16",
+      "raw_frequencies_hz": [
+        110,
+        122,
+        150,
+        164,
+        180,
+        196,
+        222,
+        244,
+        274,
+        298,
+        330,
+        364,
+        402,
+        440,
+        488,
+        544,
+        600
+      ],
+      "frequencies_hz": [
+        150,
+        164,
+        180,
+        196,
+        222,
+        244,
+        274,
+        298,
+        330,
+        364,
+        402,
+        440,
+        488,
+        544,
+        600
+      ],
+      "intervals_cents": [
+        154,
+        162,
+        147,
+        216,
+        163,
+        201,
+        145,
+        177,
+        170,
+        172,
+        156,
+        179,
+        188,
+        170
+      ],
+      "limitations": "130–700 Hz only; historical tuning-fork measurements, about 9 cents estimated pitch error within this range; cents derived by rounding cumulative positions, not a normative scale."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-01",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        212,
+        244,
+        264,
+        292,
+        328,
+        364,
+        404,
+        448,
+        488,
+        528,
+        576,
+        640
+      ],
+      "intervals_cents": [
+        243,
+        137,
+        174,
+        202,
+        180,
+        180,
+        179,
+        148,
+        137,
+        150,
+        183
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-02",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        174,
+        189,
+        208,
+        228,
+        253,
+        281,
+        309,
+        344,
+        376,
+        416,
+        456,
+        504,
+        560
+      ],
+      "intervals_cents": [
+        143,
+        166,
+        159,
+        180,
+        182,
+        164,
+        186,
+        154,
+        175,
+        159,
+        173,
+        183
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-03",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        164,
+        180,
+        207,
+        224,
+        256,
+        276,
+        316,
+        340,
+        377,
+        412,
+        456
+      ],
+      "intervals_cents": [
+        161,
+        242,
+        137,
+        231,
+        130,
+        234,
+        127,
+        179,
+        154,
+        175
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-04",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        170,
+        192,
+        212,
+        236,
+        256,
+        284,
+        316,
+        356,
+        392,
+        432,
+        472
+      ],
+      "intervals_cents": [
+        211,
+        171,
+        186,
+        141,
+        179,
+        185,
+        207,
+        166,
+        169,
+        153
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-05",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        158,
+        164,
+        188,
+        208,
+        228,
+        252,
+        276,
+        304,
+        336,
+        380,
+        424,
+        464
+      ],
+      "intervals_cents": [
+        65,
+        236,
+        175,
+        159,
+        173,
+        158,
+        167,
+        173,
+        213,
+        190,
+        156
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-06",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        186,
+        212,
+        230,
+        252,
+        272,
+        308,
+        336,
+        388,
+        432,
+        464,
+        520,
+        568,
+        624
+      ],
+      "intervals_cents": [
+        227,
+        141,
+        158,
+        132,
+        215,
+        151,
+        249,
+        186,
+        124,
+        197,
+        153,
+        162
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-07",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        146,
+        158,
+        176,
+        196,
+        212,
+        236,
+        264,
+        292,
+        324
+      ],
+      "intervals_cents": [
+        137,
+        187,
+        186,
+        136,
+        185,
+        194,
+        175,
+        180
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-08",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        210,
+        232,
+        263,
+        288,
+        316,
+        348,
+        392,
+        432,
+        472
+      ],
+      "intervals_cents": [
+        172,
+        218,
+        157,
+        160,
+        167,
+        207,
+        168,
+        153
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    },
+    {
+      "model_id": "B31-MW-BANGWE-09",
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "reviewed": "2026-12-06",
+      "access": "Primary publication page image inspected",
+      "scope": "Appendix 1, p. 119; existing sounding string frequencies independently rechecked",
+      "url": "https://journal.ru.ac.za/index.php/africanmusic/article/download/1099/574/576#page=13",
+      "frequencies_hz": [
+        202,
+        218,
+        248,
+        276,
+        304,
+        340,
+        372,
+        408
+      ],
+      "intervals_cents": [
+        132,
+        223,
+        185,
+        168,
+        193,
+        156,
+        160
+      ],
+      "limitations": "Existing rounded cumulative-cent encoding confirmed; printed adjacent interval rounding may differ by 1–2 cents. No change to numerical data."
+    }
+  ],
+  "exclusions": [
+    {
+      "source_id": "B31-MW-VAN-ZANTEN-1980",
+      "scope": "Appendix 3, p. 122",
+      "models": [
+        "Joe Chiputaputa",
+        "Rosi Lenso"
+      ],
+      "reason": "Uncertain paired frequencies/intervals explicitly marked in the source; full profiles excluded pending resolution."
     }
   ]
 }
