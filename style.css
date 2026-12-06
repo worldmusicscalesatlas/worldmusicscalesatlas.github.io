@@ -355,3 +355,15 @@ body[data-atlas-page] :is(.research-note,.caption,.reference-muted){line-height:
  .atlas-bottom-nav a span:first-child{font-size:1.5rem;line-height:1.05}.atlas-bottom-nav a[aria-current=page]{color:var(--accent);font-weight:750;background:var(--soft);border-radius:8px}
  body:has(#micro-keyboard[open]) .atlas-bottom-nav,body:has(.atlas-menu-open) .atlas-bottom-nav,body:has(.overlay:not([hidden])) .atlas-bottom-nav{display:none}
 }
+
+/* Do not interpolate from a low-contrast color during a note attack. */
+.micro-key,.micro-key.key-sounding,#keyboard-octaves button{transition:none!important}
+.micro-key.key-sounding{background:var(--accent);color:var(--bg)}
+@media(max-width:650px){
+ body[data-atlas-page] :is(.explorer-hero,.network-hero,.workbench-hero){margin:.15rem auto;padding:.25rem 0 .45rem}
+ body[data-atlas-page] :is(.explorer-hero,.network-hero,.workbench-hero) h1{font-size:clamp(1.7rem,6.6vw,2.1rem);margin:.35rem 0}
+ body[data-atlas-page] :is(.explorer-hero,.network-hero,.workbench-hero) p:last-child{font-size:.86rem;margin:.35rem auto}
+ .discovery-steps{display:none}
+ .audio-feedback{grid-template-rows:1.05rem 2.9rem}
+ #inspection,#inspection:empty{height:2.6rem}
+}
