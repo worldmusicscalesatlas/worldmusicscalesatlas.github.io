@@ -36,6 +36,8 @@ const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 const bounded=(n,fallback,lo,hi)=>Number.isFinite(Number(n))?clamp(Number(n),lo,hi):fallback
 // Timbres are synthesized, not recordings or claims about traditional instrument sound.
 const MASTER_LIMIT=.35, NOTE_LEVEL=.23
+const DEFAULT_TEMPO=120, NOTE_FRACTION=.88
+const noteDuration=beat=>beat*NOTE_FRACTION
 export function player(onChange,onFrame=()=>{},env={}){
  let context,run=null,manual=null,generation=0,volume=.6
  const request=env.requestFrame|| (fn=>requestAnimationFrame(fn))
@@ -87,9 +89,10 @@ export function player(onChange,onFrame=()=>{},env={}){
    if(ctx.state!=='running')throw Error('Audio could not start')
    if(r.voices.size>=6){r.keys.delete(key);return}
    if(!r.bus){r.bus=ctx.createGain();r.bus.gain.value=volume*MASTER_LIMIT;r.bus.connect(ctx.destination)}
-   k.release=voice(r,pitch.hz,ctx.currentTime+.008,k.released ? .16 : 2.4,NOTE_LEVEL/4,()=>{
+   k.release=voice(r,pitch.hz,ctx.currentTime+.008,noteDuration(60/DEFAULT_TEMPO),NOTE_LEVEL,()=>{
     if(manual===r&&r.keys.get(key)===k){r.keys.delete(key);manualFrame()}
    })
+   if(k.released){r.keys.delete(key);k.release()}
    manualFrame()
   }catch(error){if(manual===r){r.keys.delete(key);manualFrame();throw error}}
  }
@@ -137,7 +140,7 @@ export function player(onChange,onFrame=()=>{},env={}){
  }
  function schedule(r,at){
   r.start=at;r.end=at+r.plan.length*r.beat;r.index=-1
-  for(let i=0;i<r.plan.length;i++)for(const p of r.plan[i])voice(r,p.hz,at+i*r.beat,r.beat*.88)
+  for(let i=0;i<r.plan.length;i++)for(const p of r.plan[i])voice(r,p.hz,at+i*r.beat,noteDuration(r.beat))
  }
  function tick(r){
   if(run!==r||r.token!==generation)return
@@ -146,14 +149,14 @@ export function player(onChange,onFrame=()=>{},env={}){
   if(now>=r.end){stop();return
   }else if(now>=r.start){
    const i=Math.min(r.plan.length-1,Math.floor((now-r.start)/r.beat))
-   const next=now-(r.start+i*r.beat)<r.beat*.88?i:-1
+   const next=now-(r.start+i*r.beat)<noteDuration(r.beat)?i:-1
    if(next!==r.index){r.index=next;onFrame(next<0?[]:r.plan[next])}
   }
   r.frame=request(()=>{r.frame=null;try{tick(r)}catch(error){if(run===r){stop();env.onError?.(error)}}})
  }
  async function startPlan(options,settings={}){
   const plan=playbackPlan({...options,direction:'both'})
-  const beat=60/bounded(settings.tempo,120,40,200)
+  const beat=60/bounded(settings.tempo,DEFAULT_TEMPO,40,200)
   stop();const token=generation
   const r={token,plan,beat,voices:new Set(),frame:null,bus:null}
   run=r;onChange(true)
