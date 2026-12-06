@@ -218,3 +218,5 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
 [data-endpoint-index].sounding-degree .endpoint-mark,[data-endpoint-index].selected-degree .endpoint-mark,[data-endpoint-index]:focus-visible .endpoint-mark{fill:var(--accent);stroke:var(--card);stroke-width:2}
 @media(max-width:650px){.audio-studio summary{padding:.75rem}.audio-controls{padding:0 .7rem .75rem}.audio-grid{gap:.65rem}.audio-grid label{font-size:.8rem}.audio-grid select{font-size:.9rem}.audio-toggles{gap:.2rem .65rem}.audio-toggles label{font-size:.83rem}#audio-both,#audio-stop{min-height:44px;width:100%}}
 @media(max-width:340px){.audio-grid{grid-template-columns:minmax(0,1fr)}}
+
+.atlas-research-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:min(450px,calc(100% - 24px))}@media(max-width:650px){.atlas-research-actions{width:min(360px,calc(100% - 16px));gap:.3rem}.atlas-research-actions a{font-size:.8rem;gap:.3rem;padding:.4rem .25rem}.atlas-research-actions .research-nav-icon{width:17px;height:17px}}
