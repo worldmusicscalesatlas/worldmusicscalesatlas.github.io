@@ -36,6 +36,10 @@ The public catalog contains 413 documented tuning models across 66 geographical 
 
 - [Research laboratory](https://worldmusicscalesatlas.github.io/lab.html): model/signature/geographic weighting, histograms, same-count covariance PCA, selectable distance heatmap and average linkage, local monophonic audio analysis (25 MiB, 60 s decoded limit), finite EDO/ratio approximations, deterministic matching sensitivity, and downloadable numerical results. The review ledger adds 15 secondary Persian 60-EDO checks and 12 Ethiopian publication-table-text checks. No independent acoustic measurement or primary-image claim is made.
 
+## Documentation
+
+[Project documentation](docs/wiki/Home.md) covers the controls, numerical methods, source evidence and reuse conditions.
+
 ## Research methodology
 
 The Atlas distinguishes theoretical modal structures, nominal instrument tunings, measured pitch inventories and secondary-source representations. Measured spans are preserved without imposing artificial octave closure. The first pitch is treated as a playback reference where a musical tonic is not established by the evidence.
