@@ -2,7 +2,7 @@
 
 **An independent interactive research and educational platform for musical scales, modal systems, microtonal tunings and musical traditions worldwide.**
 
-Created and developed by [Pouya Hosseini](https://drpouyahosseini.github.io/).
+Project founded and maintained by [Pouya Hosseini](https://drpouyahosseini.github.io/).
 
 [Explore the Atlas](https://worldmusicscalesatlas.github.io/) · [Reference library](https://worldmusicscalesatlas.github.io/reference.html) · [User guide](https://worldmusicscalesatlas.github.io/guide.html) · [About](https://worldmusicscalesatlas.github.io/about.html)
 
@@ -71,7 +71,9 @@ The original software, visual identity and protected content are proprietary und
 
 The geographical basemap uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public-domain data.
 
-DaMuSc database compilation © 2022–2026 John M. McBride and contributors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [database licensing scope](https://github.com/jomimc/DaMuSc/blob/main/LICENSE.md) and [McBride, Passmore & Tlusty (2023)](https://doi.org/10.1371/journal.pone.0284851). Selected raw interval records are adapted with Atlas labels, geographic anchors, evidence annotations and display geometry. No additional restrictions apply to the CC BY licensed contributions; underlying third-party publications and cultural materials retain their own rights.
+DaMuSc contributions associated with either B04-DAMUSC-2023 or B35-DAMUSC-2023, including records without an explicit row identifier, are covered by the applicable upstream terms. Database compilation © 2022–2026 John M. McBride and contributors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [database licensing scope](https://github.com/jomimc/DaMuSc/blob/main/LICENSE.md) and [McBride, Passmore & Tlusty (2023)](https://doi.org/10.1371/journal.pone.0284851). Selected raw interval records are adapted with Atlas labels, geographic anchors, evidence annotations and display geometry. No additional restrictions apply to the CC BY licensed contributions; underlying third-party publications and cultural materials retain their own rights.
+
+User-provided recordings are processed locally; applied drafts and captured frequency values may be stored in browser local storage. New scale links use URL fragments and exclude raw captured frequencies. See the [privacy and local data notice](https://worldmusicscalesatlas.github.io/terms.html#privacy).
 
 See the complete [Copyright & Terms of Use](https://worldmusicscalesatlas.github.io/terms.html).
 

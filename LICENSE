@@ -1,5 +1,5 @@
 World Music Scales Atlas — Proprietary Licence and Third-Party Rights Notice
-Version 1.0 | 28 November 2026
+Version 1.1 | 6 December 2026
 
 Copyright © 2026 Pouya Hosseini. All rights reserved in original Atlas materials.
 
@@ -25,7 +25,7 @@ Third-party materials remain governed by their applicable licenses and rights; t
 
 6. DaMuSc attribution and CC BY 4.0
 
-DaMuSc database contributions identified by source_database_id and source B35-DAMUSC-2023 retain their Creative Commons Attribution 4.0 International license, including commercial reuse with appropriate attribution. Compilation © 2022–2026 John M. McBride and contributors. Citation: McBride, J. M., Passmore, S., & Tlusty, T. (2023). Convergent evolution in a large cross-cultural database of musical scales. PLOS ONE 18(12): e0284851. https://doi.org/10.1371/journal.pone.0284851. Source: https://github.com/jomimc/DaMuSc. Adaptation: selected raw interval rows are presented with Atlas labels, geographic anchors, evidence annotations and visualization. License: https://creativecommons.org/licenses/by/4.0/. Scope: https://github.com/jomimc/DaMuSc/blob/main/LICENSE.md. No additional legal or technological restrictions in these terms apply to the CC BY licensed contributions. Underlying publications, images, recordings and community rights are not relicensed.
+DaMuSc database contributions, including records associated with B04-DAMUSC-2023 or B35-DAMUSC-2023, whether or not a source_database_id is present, retain their Creative Commons Attribution 4.0 International license, including commercial reuse with appropriate attribution. Compilation © 2022–2026 John M. McBride and contributors. Citation: McBride, J. M., Passmore, S., & Tlusty, T. (2023). Convergent evolution in a large cross-cultural database of musical scales. PLOS ONE 18(12): e0284851. https://doi.org/10.1371/journal.pone.0284851. Source: https://github.com/jomimc/DaMuSc. Adaptation: selected raw interval rows are presented with Atlas labels, geographic anchors, evidence annotations and visualization. License: https://creativecommons.org/licenses/by/4.0/. Scope: https://github.com/jomimc/DaMuSc/blob/main/LICENSE.md. No additional legal or technological restrictions in these terms apply to the CC BY licensed contributions. The DaMuSc licence covers its own selection, arrangement, annotations and metadata. Underlying numerical facts are not claimed as exclusive property. Underlying publications, images, recordings and community rights are not relicensed. See also the source-specific attribution and the upstream licence for excluded third-party materials.
 
 7. Cultural heritage and research integrity
 
@@ -35,6 +35,10 @@ Public availability is not proof of permission to reproduce Indigenous or commun
 
 The Atlas is an independent educational and exploratory research resource. Its software, data and interpretations are provided as available; accuracy, completeness, uninterrupted availability and suitability for any particular purpose are not guaranteed. To the extent permitted by applicable law, the copyright holder disclaims implied warranties and liability for losses arising from reliance on or use of the Atlas. Nothing in this notice excludes or limits liability or other rights that cannot lawfully be excluded or limited, including mandatory consumer protections.
 
-9. Permissions and contact
+9. User-provided material and exported results
+
+Users retain any rights they hold in their own recordings, measurements and original tuning input. Using the editor or analyzer does not transfer those rights to the Atlas. Users may save, export and share their own input and numerical results, subject to any rights in material included in those results. For catalog-derived exports, cite the Atlas and relevant original data sources and comply with applicable third-party licences. This section does not expand rights in the proprietary software or protected Atlas expression, or restrict reuse of public-domain facts, CC BY material or uses permitted by law.
+
+10. Permissions and contact
 
 For permission requests, commercial licensing, research collaboration, attribution questions or cultural concerns, contact the copyright holder through the official website: https://drpouyahosseini.github.io/. Technical errors and source corrections may also be reported at https://github.com/worldmusicscalesatlas/worldmusicscalesatlas.github.io/issues. No rights are transferred by public access to the Atlas.
