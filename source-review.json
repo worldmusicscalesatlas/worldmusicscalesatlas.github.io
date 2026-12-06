@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "Cumulative review ledger: indexed museum descriptions and primary-source numerical checks are separated. Earlier catalog annotations remain distinct; not every reference has been re-read. Stabilization release: eleven additional Oceania instrument rows reproduced from the pinned DaMuSc raw file; original numerical publications remain pending.",
+  "scope": "Cumulative review ledger: indexed museum descriptions and primary-source numerical checks are separated. Earlier catalog annotations remain distinct; not every reference has been re-read. Stabilization release: eleven additional Oceania instrument rows reproduced from the pinned DaMuSc raw file; original numerical publications remain pending. Research laboratory release: 15 Persian secondary 60-EDO transcriptions rechecked, and 12 Ethiopian profiles matched to extracted original publication table text plus pinned DaMuSc rows. Page-image and original Persian source verification remain outstanding.",
   "records": [
     {
       "source_id": "B46-CN-GRINNELL-PIPA",
@@ -1208,6 +1208,814 @@
       ],
       "result": "Exact database row match",
       "limitations": "Raw database record only; original numerical source remains pending."
+    },
+    {
+      "model_id": "B06-ET-M0159",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0159",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        353,
+        195,
+        171,
+        291
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0161",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0161",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        338,
+        202,
+        197,
+        268
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0162",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0162",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        375,
+        179,
+        205,
+        332
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0164",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0164",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        326,
+        228,
+        158,
+        272
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0165",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0165",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        309,
+        222,
+        161,
+        322
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0166",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0166",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        308,
+        174,
+        175,
+        342
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0176",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0176",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        367,
+        127,
+        194,
+        387
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0179",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0179",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        348,
+        183,
+        209,
+        303
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0180",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0180",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        351,
+        179,
+        182,
+        351
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0183",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0183",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        344,
+        194,
+        144,
+        372
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0185",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0185",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        384,
+        187,
+        162,
+        329
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    },
+    {
+      "model_id": "B06-ET-M0186",
+      "source_id": "B04-DAMUSC-2023",
+      "row": "M0186",
+      "reviewed": "2026-12-06",
+      "blob_sha": "d7da76e11a5e56dcc85c07a9cf2af123446f926c",
+      "intervals_cents": [
+        333,
+        172,
+        195,
+        390
+      ],
+      "result": "Exact database row match",
+      "limitations": "Exact match to pinned row; publication table text also matched in separate ledger."
+    }
+  ],
+  "secondary_transcription_checks": [
+    {
+      "model_id": "IR-MT-01",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-02",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-03",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-04",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-05",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        400,
+        500,
+        700,
+        900,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        200,
+        100,
+        200,
+        200,
+        140,
+        160
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-06",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        320,
+        500,
+        700,
+        900,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        120,
+        180,
+        200,
+        200,
+        100,
+        200
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-07",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        180,
+        200
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-08",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        120,
+        400,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        280,
+        100,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-09",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1100,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        280,
+        100
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-10",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        220,
+        160
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-11",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        220,
+        160
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-12",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1100,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        280,
+        100
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-13",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        200,
+        320,
+        600,
+        700,
+        900,
+        1060,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        120,
+        280,
+        100,
+        200,
+        160,
+        140
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-14",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        140,
+        340,
+        480,
+        640,
+        840,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        140,
+        200,
+        140,
+        160,
+        200,
+        200,
+        160
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    },
+    {
+      "model_id": "IR-MT-15",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-06",
+      "url": "https://www.microtonaltheory.com/microtonal-ethnography/persian-dastgahs",
+      "scope": "Dastgah in 60-EDO section, explicit cents positions attributed to Darabi et al.",
+      "result": "Exact secondary transcription match",
+      "positions_cents": [
+        0,
+        140,
+        400,
+        500,
+        700,
+        820,
+        1100,
+        1200
+      ],
+      "intervals_cents": [
+        140,
+        260,
+        100,
+        200,
+        120,
+        280,
+        100
+      ],
+      "limitations": "Secondary computational representation checked directly. Original Darabi et al. table and performance intonation not independently verified."
+    }
+  ],
+  "published_interval_checks": [
+    {
+      "model_id": "B06-ET-M0159",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        353,
+        195,
+        171,
+        291
+      ],
+      "reported_span_cents": 1010,
+      "database_row": "M0159",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0161",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        338,
+        202,
+        197,
+        268
+      ],
+      "reported_span_cents": 1005,
+      "database_row": "M0161",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0162",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        375,
+        179,
+        205,
+        332
+      ],
+      "reported_span_cents": 1091,
+      "database_row": "M0162",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0164",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        326,
+        228,
+        158,
+        272
+      ],
+      "reported_span_cents": 984,
+      "database_row": "M0164",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0165",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        309,
+        222,
+        161,
+        322
+      ],
+      "reported_span_cents": 1014,
+      "database_row": "M0165",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0166",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        308,
+        174,
+        175,
+        342
+      ],
+      "reported_span_cents": 999,
+      "database_row": "M0166",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0176",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        367,
+        127,
+        194,
+        387
+      ],
+      "reported_span_cents": 1075,
+      "database_row": "M0176",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0179",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        348,
+        183,
+        209,
+        303
+      ],
+      "reported_span_cents": 1043,
+      "database_row": "M0179",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0180",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        351,
+        179,
+        182,
+        351
+      ],
+      "reported_span_cents": 1063,
+      "database_row": "M0180",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0183",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        344,
+        194,
+        144,
+        372
+      ],
+      "reported_span_cents": 1054,
+      "database_row": "M0183",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0185",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        384,
+        187,
+        162,
+        329
+      ],
+      "reported_span_cents": 1062,
+      "database_row": "M0185",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "B06-ET-M0186",
+      "source_id": "B06-ET-WEISSER-2013",
+      "reviewed": "2026-12-06",
+      "url": "https://www.academia.edu/14109311/Investigating_q%D3%99%C3%B1%D3%99t_in_Amhara_secular_music_an_acoustic_and_historical_study",
+      "scope": "Weisser & Falceto (2013), Table 2, p. 320; extracted publication text",
+      "result": "Exact published table-text and database match",
+      "intervals_cents": [
+        333,
+        172,
+        195,
+        390
+      ],
+      "reported_span_cents": 1090,
+      "database_row": "M0186",
+      "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
     }
   ]
 }
