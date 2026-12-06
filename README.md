@@ -34,7 +34,7 @@ The public catalog contains 413 documented tuning models across 66 geographical 
 
 - Stabilization: draft recovery, local collections, undo/redo, private share links, JSON/CSV/Scala interchange (octave Scala only), reference-aware identification and optional single-point measurement correction. Eleven additional Oceania instrument profiles are raw DaMuSc transcriptions, not independently verified primary measurements.
 
-- [Research laboratory](https://worldmusicscalesatlas.github.io/lab.html): model/signature/geographic weighting, histograms, same-count covariance PCA, selectable distance heatmap and average linkage, local monophonic audio analysis (25 MiB, 60 s decoded limit), finite EDO/ratio approximations, deterministic matching sensitivity, and downloadable numerical results. The review ledger adds 15 secondary Persian 60-EDO checks and 12 Ethiopian publication-table-text checks. No independent acoustic measurement or primary-image claim is made.
+- The review ledger includes 15 secondary Persian 60-EDO checks and 12 Ethiopian publication-table-text checks. No independent acoustic measurement or primary-image claim is made.
 
 ## Research methodology
 
