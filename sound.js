@@ -3,9 +3,9 @@ export function frequencies(model,tonic){
  const hz=440*2**((60+tonic-69)/12)
  return positions(model.intervals_cents).map(cents=>hz*2**(cents/1200))
 }
-export const instruments=['triangle','piano','flute','strings']
+export const instruments=['piano']
 export const canPair=(a,b)=>Boolean(a&&b&&a.circle_ready===b.circle_ready&&a.intervals_cents.length===b.intervals_cents.length)
-export function playbackPlan({primary,secondary,tonic=0,mode='primary',direction='ascending',note}){
+export function playbackPlan({primary,secondary,tonic=0,mode='primary',direction='both',note}){
  if(!['ascending','descending','both'].includes(direction))throw Error('Unknown playback direction')
  if(!Number.isFinite(tonic))throw Error('Invalid reference pitch')
  const sequence=(m,layer)=>{
@@ -31,8 +31,7 @@ export function playbackPlan({primary,secondary,tonic=0,mode='primary',direction
 const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 const bounded=(n,fallback,lo,hi)=>Number.isFinite(Number(n))?clamp(Number(n),lo,hi):fallback
 // Timbres are synthesized, not recordings or claims about traditional instrument sound.
-const harmonics={piano:[0,1,.42,.18,.1,.05],flute:[0,1,.1,.035],strings:[0,1,.48,.29,.2,.13,.09]}
-const MASTER_LIMIT=.35, NOTE_LEVEL=.23, DRONE_LEVEL=.055, MAX_LOOP_SECONDS=600
+const MASTER_LIMIT=.35, NOTE_LEVEL=.23
 export function player(onChange,onFrame=()=>{},env={}){
  let context,run=null,generation=0,volume=.6
  const request=env.requestFrame|| (fn=>requestAnimationFrame(fn))
@@ -56,42 +55,46 @@ export function player(onChange,onFrame=()=>{},env={}){
   volume=bounded(value,60,0,100)/100
   if(run?.bus){const now=context.currentTime;run.bus.gain.cancelScheduledValues(now);run.bus.gain.setTargetAtTime(volume*MASTER_LIMIT,now,.015)}
  }
- function voice(r,hz,at,duration,instrument,drone=false){
+ function voice(r,hz,at,duration){
   if(!Number.isFinite(hz)||hz<=0)throw Error('Invalid frequency')
+  // A struck-string approximation: bright attack, rapidly decaying upper harmonics,
+  // and a longer fundamental. Harmonics are exact multiples, never detuned.
   const osc=context.createOscillator(),gain=context.createGain()
-  const level=drone?DRONE_LEVEL:NOTE_LEVEL
+  const nyquist=(context.sampleRate||48000)/2
+  const amplitudes=[0,1,.48,.26,.14,.08,.04,.025]
+  const real=new Float32Array(amplitudes.length),imag=new Float32Array(amplitudes.map((v,i)=>i*hz<nyquist?v:0))
   osc.frequency.setValueAtTime(hz,at)
-  if(drone)osc.type='sine'
-  else if(instrument==='triangle')osc.type='triangle'
-  else{
-   const amps=harmonics[instrument],real=new Float32Array(amps.length),imag=new Float32Array(amps)
-   osc.setPeriodicWave(context.createPeriodicWave(real,imag))
-  }
-  osc.connect(gain);gain.connect(r.bus)
-  const attack=Math.min(duration*.18,instrument==='strings'&&!drone ? .045 : .018)
-  const release=Math.min(duration*.25,.055)
+  osc.setPeriodicWave(context.createPeriodicWave(real,imag))
+  // A low-pass sweep softens the higher partials as the struck note decays.
+  // It shapes timbre, not oscillator frequency.
+  const tone=typeof context.createBiquadFilter==='function'?context.createBiquadFilter():null
+  if(tone){
+   tone.type='lowpass';tone.Q.value=.15
+   const high=Math.min(nyquist*.9,hz*8),low=Math.min(high,Math.max(hz*2.2,400))
+   tone.frequency.setValueAtTime(high,at)
+   tone.frequency.exponentialRampToValueAtTime(low,at+duration*.65)
+   osc.connect(tone);tone.connect(gain)
+  }else osc.connect(gain)
+  gain.connect(r.bus)
+  const attack=Math.min(.009,duration*.08),release=Math.min(.065,duration*.25),hold=at+duration-release
   gain.gain.setValueAtTime(0,at)
-  gain.gain.linearRampToValueAtTime(level,at+attack)
-  const hold=at+duration-release
-  if(instrument==='piano'&&!drone)gain.gain.exponentialRampToValueAtTime(level*.22,hold)
-  else gain.gain.setValueAtTime(level,hold)
+  gain.gain.linearRampToValueAtTime(NOTE_LEVEL,at+attack)
+  gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL*.48,at+attack+(hold-at-attack)*.22)
+  gain.gain.exponentialRampToValueAtTime(NOTE_LEVEL*.12,hold)
   gain.gain.linearRampToValueAtTime(0,at+duration)
   r.voices.add(osc)
-  osc.onended=()=>{r.voices.delete(osc);osc.disconnect();gain.disconnect()}
+  osc.onended=()=>{r.voices.delete(osc);osc.disconnect();tone?.disconnect();gain.disconnect()}
   osc.start(at);osc.stop(at+duration+.006)
  }
  function schedule(r,at){
   r.start=at;r.end=at+r.plan.length*r.beat;r.index=-1
-  for(let i=0;i<r.plan.length;i++)for(const p of r.plan[i])voice(r,p.hz,at+i*r.beat,r.beat*.88,r.instrument)
-  if(r.drone)voice(r,r.droneHz,at,r.end-at,'triangle',true)
+  for(let i=0;i<r.plan.length;i++)for(const p of r.plan[i])voice(r,p.hz,at+i*r.beat,r.beat*.88)
  }
  function tick(r){
   if(run!==r||r.token!==generation)return
   if(context.state!=='running'){stop();return}
   const now=context.currentTime
-  if(now>=r.end){
-   if(!r.loop||now-r.first+r.plan.length*r.beat>MAX_LOOP_SECONDS){stop();return}
-   schedule(r,now+.03);onFrame([])
+  if(now>=r.end){stop();return
   }else if(now>=r.start){
    const i=Math.min(r.plan.length-1,Math.floor((now-r.start)/r.beat))
    const next=now-(r.start+i*r.beat)<r.beat*.88?i:-1
@@ -100,11 +103,10 @@ export function player(onChange,onFrame=()=>{},env={}){
   r.frame=request(()=>{r.frame=null;try{tick(r)}catch(error){if(run===r){stop();env.onError?.(error)}}})
  }
  async function startPlan(options,settings={}){
-  const plan=playbackPlan(options)
-  const instrument=instruments.includes(settings.instrument)?settings.instrument:'triangle'
+  const plan=playbackPlan({...options,direction:'both'})
   const beat=60/bounded(settings.tempo,120,40,200)
   stop();const token=generation
-  const r={token,plan,beat,instrument,loop:options.mode!=='note'&&Boolean(settings.loop),drone:options.mode!=='note'&&Boolean(settings.drone),droneHz:440*2**((60+(options.tonic??0)-69)/12),voices:new Set(),frame:null,bus:null}
+  const r={token,plan,beat,voices:new Set(),frame:null,bus:null}
   run=r;onChange(true)
   try{
    if(!context||context.state==='closed'){

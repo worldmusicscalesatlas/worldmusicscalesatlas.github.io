@@ -16,7 +16,7 @@ The public catalog contains 393 documented tuning models across 65 geographical 
 
 - Interactive globe for exploring musical traditions by geographical location.
 - Scale and tuning visualizations with intervals expressed in cents.
-- Transposition in 50-cent steps and synthesized pitch playback, with an audio studio (timbre, tempo, volume, direction, drone, looping, explicit pitch audition and paired listening).
+- Transposition in 50-cent steps and synthesized pitch playback, with a piano-like sound, one ascending and descending pass, individual pitch audition and separate comparison playback.
 - Concentric comparison of octave-based models and shared-axis comparison of open pitch spans.
 - Source-linked reference pages with model-specific evidence and interpretation notes.
 - Responsive desktop and mobile interface, with home-screen installation and offline support for core application assets.
@@ -24,6 +24,8 @@ The public catalog contains 393 documented tuning models across 65 geographical 
 - [Scale explorer and methodology](https://worldmusicscalesatlas.github.io/explore.html): global search, faceted filters, ordered pitch-distance matching and live structural validation, with mobile-friendly result cards and evidence summaries.
 
 - Expandable quantitative comparison: shared-axis pitch positions, alignment distance, tolerance-based overlap and equal-count degree deviations.
+
+- [Scale network](https://worldmusicscalesatlas.github.io/network.html): threshold-based numerical clusters, local neighborhoods, filters and full distance-matrix export.
 
 ## Research methodology
 

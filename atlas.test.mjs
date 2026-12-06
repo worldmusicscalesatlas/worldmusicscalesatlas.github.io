@@ -305,7 +305,7 @@ test('Geographical context uses only existing catalog navigation anchors',()=>{
 import {playbackPlan,canPair,player} from './sound.js'
 test('Audio plans preserve every model pitch and documented endpoint',()=>{
  for(const model of [...catalog.scales,...modes]){
-  const expected=frequencies(model,2.5),p=playbackPlan({primary:model,tonic:2.5})
+  const expected=frequencies(model,2.5),p=playbackPlan({primary:model,tonic:2.5,direction:'ascending'})
   assert.deepEqual(p.map(([v])=>v.hz),expected)
   const desc=playbackPlan({primary:model,tonic:2.5,direction:'descending'})
   assert.deepEqual(desc.map(([v])=>v.hz),[...expected].reverse())
@@ -317,7 +317,7 @@ test('Audio plans preserve every model pitch and documented endpoint',()=>{
 test('Paired listening preserves ordered pitches without inventing correspondence',()=>{
  const a=modes[0],b=catalog.scales.find(m=>m.id==='AR-02'),open=catalog.scales.find(m=>!m.circle_ready)
  assert.equal(canPair(a,b),true)
- const base={primary:a,secondary:b,tonic:0},x=frequencies(a,0),y=frequencies(b,0)
+ const base={primary:a,secondary:b,tonic:0,direction:'ascending'},x=frequencies(a,0),y=frequencies(b,0)
  const seq=playbackPlan({...base,mode:'sequential'})
  assert.deepEqual(seq.map(([p])=>p.hz),[...x,...y])
  const alt=playbackPlan({...base,mode:'alternating'})
@@ -341,7 +341,7 @@ test('Audio scheduling follows the audio clock, caps gain and cancels all future
  const audio=player(v=>states.push(v),v=>frames.push(v),f.env)
  audio.setVolume(500)
  await audio.startPlan({primary:modes[0],secondary:modes[1],mode:'together',tonic:0},{tempo:120,instrument:'piano',drone:true})
- assert.equal(f.nodes.length,17)
+ assert.equal(f.nodes.length,30)
  assert.equal(f.gains[0].gain.value,.35)
  assert.ok(f.gains.slice(1).every(g=>g.gain.events.every(([v])=>v<=.23)))
  assert.equal(f.nodes[0].frequency.events[0][0],frequencies(modes[0],0)[0])
@@ -360,12 +360,40 @@ test('A pending audio resume cannot restart playback after stop or replacement',
  audio.stop();release();await pending
  assert.equal(f.nodes.length,0);assert.equal(f.frames.size,0);assert.equal(states.at(-1),false)
  await audio.startPlan({primary:modes[1]})
- assert.equal(f.nodes.length,8);audio.stop()
+ assert.equal(f.nodes.length,15);audio.stop()
 })
-test('Loop playback cannot schedule unbounded future audio',async()=>{
+test('Playback always stops after a single ascending and descending pass',async()=>{
  const f=fakeAudio(),audio=player(()=>{},()=>{},f.env)
- await audio.startPlan({primary:modes[0]},{loop:true,tempo:120})
- assert.equal(f.nodes.length,8)
- f.advance(4.1);assert.equal(f.nodes.length,16)
- f.advance(601);assert.equal(f.nodes.length,16);assert.equal(f.frames.size,0)
+ await audio.startPlan({primary:modes[0],direction:'ascending'},{loop:true,tempo:120})
+ assert.equal(f.nodes.length,15)
+ f.advance(8);assert.equal(f.nodes.length,15);assert.equal(f.frames.size,0)
+})
+
+import {distanceMatrix,lookupDistance,clustersAt,neighborhood,matrixCSV} from './network-core.js'
+test('Network uses the established distance and never joins incompatible spans',()=>{
+ const all=[...catalog.scales,...modes],matrix=distanceMatrix(all)
+ assert.equal(matrix.n,all.length)
+ for(const a of all){
+  assert.equal(lookupDistance(matrix,a.id,a.id),0)
+  for(const b of all){
+   const actual=lookupDistance(matrix,a.id,b.id),expected=pitchDistance(a,b)
+   if(expected===null)assert.ok(Number.isNaN(actual))
+   else assert.equal(actual,expected)
+  }
+ }
+ const exact=clustersAt(matrix,0),groups=clustersAt(matrix,20),wide=clustersAt(matrix,100)
+ assert.ok(exact.length>=groups.length&&groups.length>=wide.length)
+ for(const list of [exact,groups,wide]){
+  assert.equal(list.flatMap(g=>g.members).length,all.length)
+  assert.equal(new Set(list.flatMap(g=>g.members.map(m=>m.id))).size,all.length)
+  assert.ok(list.every(g=>g.members.every(m=>m.circle_ready===g.members[0].circle_ready)))
+ }
+ const a=modes[0],local=neighborhood(matrix,a.id,20,null,10)
+ assert.equal(local.nodes[0].model.id,a.id)
+ assert.ok(local.nodes.length<=11&&local.total>=local.nodes.length-1)
+ assert.deepEqual(local.nodes.slice(1).map(n=>n.model.id),rankMatches(a,all).filter(n=>n.distance<=20).slice(0,10).map(n=>n.model.id))
+ assert.ok(local.edges.every(e=>e.distance<=20))
+ assert.equal(neighborhood(matrix,a.id,20,new Set(),10).nodes.length,1)
+ const csv=matrixCSV(distanceMatrix([a,all.find(m=>!m.circle_ready)]))
+ assert.equal(csv.split('\n').length,3);assert.ok(csv.split('\n').slice(1).every(row=>row.split(',').includes('')))
 })
