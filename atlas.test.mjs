@@ -603,7 +603,7 @@ test('Oceania expansion retains raw pinned database values without invented octa
 })
 
 import {catalogStats,edoFit,edoRanking,ratioFit,pairAnalysis,sensitivity,distanceGrid,averageLinkage,pitchPCA} from './lab-core.js'
-import {analyzeFrames,stableSegments,pitchClusters,audioModel,analyzeFramesAsync,exampleAudioWav} from './audio-analysis-core.js'
+import {analyzeFrames,stableSegments,pitchClusters,audioModel,analyzeFramesAsync,exampleAudioWav,audioRange,MAX_ANALYSIS_SECONDS} from './audio-analysis-core.js'
 test('Catalog statistics weight every record, exact signature or geographic anchor explicitly',()=>{
  const s=catalogStats(catalog.scales),u=catalogStats(catalog.scales,{weight:'signature'}),g=catalogStats(catalog.scales,{weight:'region'})
  assert.equal(s.records,413);assert.equal(s.unique,326);assert.equal(s.locations,66)
@@ -717,4 +717,12 @@ test('Built-in example is a valid PCM WAV containing three known pitches',()=>{
  const samples=Float32Array.from({length:(buffer.byteLength-44)/2},(_,i)=>view.getInt16(44+2*i,true)/32768)
  const groups=pitchClusters(stableSegments(analyzeFrames(samples,rate)))
  assert.equal(groups.length,3);groups.forEach((g,i)=>assert.ok(Math.abs(centsBetween(g.hz,[440,550,660][i]))<3))
+})
+
+test('Long recording ranges preserve exact sample offsets and enforce analysis bounds',()=>{
+ const rate=44100,length=7333632,duration=length/rate
+ const full=audioRange(length,rate,0,duration);assert.equal(full.first,0);assert.equal(full.last,length);assert.equal(full.duration,duration)
+ const excerpt=audioRange(length,rate,62,65);assert.deepEqual(excerpt,{first:62*rate,last:65*rate,start:62,end:65,duration:3})
+ assert.throws(()=>audioRange(length,rate,0,duration+1));assert.throws(()=>audioRange(length,rate,5,4));assert.throws(()=>audioRange(length,rate,0,.2));assert.throws(()=>audioRange(rate*600,rate,0,MAX_ANALYSIS_SECONDS+1));assert.equal(audioRange(rate*600,rate,300,600).duration,300)
+ const samples=new Float32Array(8000*65);assert.equal(analyzeFrames(samples,8000).length,650)
 })
