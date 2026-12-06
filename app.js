@@ -39,7 +39,7 @@ const audio=player(isPlaying=>{
  if(!isPlaying)showAudioFeedback('')
  else showAudioFeedback('Starting playback…')
 },highlightAudioFrame,{onManualFrame:frame=>{highlightAudioFrame(frame);if(!frame.length&&!playing)showAudioFeedback('')},onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
-const keyboard=mountKeyboard(by('micro-keyboard'),by('micro-keys'),audio,{onError:()=>{by('audio-message').textContent='Keyboard audio could not start. Tap a key to retry.'}})
+const keyboard=mountKeyboard(by('micro-keyboard'),by('micro-keys'),audio,{onError:()=>{by('audio-message').textContent='Keyboard audio could not start. Tap Play or a key to enable audio.'}})
 function storeView(push=false){
  const url=new URL(location.href);url.search='';url.hash=''
  if(region)url.searchParams.set('region',region)

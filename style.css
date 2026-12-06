@@ -367,3 +367,19 @@ body[data-atlas-page] :is(.research-note,.caption,.reference-muted){line-height:
  .audio-feedback{grid-template-rows:1.05rem 2.9rem}
  #inspection,#inspection:empty{height:2.6rem}
 }
+
+/* Native selects and intrinsic grid widths differ across browser engines. */
+body[data-atlas-page] :is(main,main section,main article,main details,main label){min-inline-size:0;max-inline-size:100%}
+body[data-atlas-page] main :is(select,input:not([type=checkbox],[type=radio]),textarea){min-inline-size:0;max-inline-size:100%;width:100%}
+body[data-atlas-page] main :is(.research-metric,.model-card,.match-card,.network-neighbor,.network-selection,.cluster-row,.cluster-members,.network-settings,.result-options,.neighbor-actions,.match-detail,.model-evidence,.audit-label,.network-reference,.network-filters){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+body[data-atlas-page] main :is(.network-actions,.neighbor-actions,.model-actions,.result-options,.cluster-members) :is(button,a,label){min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+.atlas-research-actions a{min-height:45px}
+@media(max-width:650px){
+ .network-main,.explorer-main{min-width:0}
+ .explorer-jump a{min-width:0;overflow-wrap:anywhere}
+ .network-panel,.explorer-main>section{min-width:0;max-width:100%}
+ .network-reference .selected-head{min-width:0}
+ .network-views button{min-width:0;padding-inline:.1rem}
+ .network-neighbor{grid-template-columns:29px minmax(0,1fr) minmax(0,85px)}
+ .network-selection .research-metric small{overflow-wrap:anywhere}
+}

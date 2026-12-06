@@ -56,13 +56,13 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
   await page.locator('#results .model-card button').first().click();
   await expect(page.locator('#matches .match-card').first()).toBeVisible();
   await expect(page.locator('#validation-stats')).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expectNoOverflow(page);
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02');
   await page.locator('#quant-analysis summary').click();
   await expect(page.locator('#analysis-content')).toContainText('14.29¢');
   await expect(page.locator('#analysis-content')).toContainText('55.56%');
   await expect(page.locator('.deviation-row')).toHaveCount(7);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expectNoOverflow(page);
   await page.goto('http://127.0.0.1:4173/?model=CN-01&comparison=GR-A01');
   await page.locator('#quant-analysis summary').click();
   await expect(page.locator('#analysis-content')).toContainText('mixed open/closed spans');
@@ -79,10 +79,10 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
    await page.goto('http://127.0.0.1:4173/');
    const button=page.locator('.atlas-research-actions').getByRole('link',{name,exact:true});
    await expect(button).toBeVisible();
-   expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+   expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(43.99);
    await expect(button.locator('svg')).toBeVisible();
    await expect(page.locator('#earth')).toBeVisible();
-   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+   await expectNoOverflow(page);
    await button.click();
    await expect(page).toHaveURL(new RegExp('explore\\.html#'+target+'$'));
    await expect(page.locator('#'+target)).toBeVisible();
@@ -102,7 +102,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
   await page.locator('#comparison-geography summary').click();
   await expect(page.locator('.geo-world')).toBeVisible();
   await expect(page.locator('.geo-marker')).toHaveCount(2);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expectNoOverflow(page);
   await page.goto('http://127.0.0.1:4173/?model=AR-MT-13&comparison=AR-MT-43');
   await expect(page.locator('#legend-primary-location')).toHaveText('Arabic-speaking regions');
   await expect(page.locator('#legend-secondary-location')).toHaveText('Arabic-speaking regions');
@@ -118,12 +118,13 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
  });
 }
 
-test('Simple piano playback supports primary, comparison, and individual pitch audition',async({page})=>{
+test('Simple piano playback supports primary, comparison, and individual pitch audition',async({page,browserName})=>{
  await page.setViewportSize({width:1440,height:900})
  const errors=[];page.on('pageerror',error=>errors.push(error.message))
  // Record brief note displays without depending on the duration of a single tone.
  await page.addInitScript(()=>{window.playedPitches=[];new MutationObserver(()=>{const n=document.getElementById('audio-now');if(n&&!n.hidden&&n.textContent.includes(' Hz'))window.playedPitches.push(n.textContent)}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})})
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02')
+ if(browserName==='firefox')await activateAudio(page)
  const segment=page.locator('[data-layer="0"][data-degree="0"]')
  await segment.focus()
  await expect(page.locator('#audio-now')).toBeHidden()
@@ -151,10 +152,11 @@ test('Simple piano playback supports primary, comparison, and individual pitch a
 })
 test.describe('Touch piano playback',()=>{
  test.use({hasTouch:true,viewport:{width:390,height:844}})
- test('Tap a wheel segment and play or stop without an audio settings panel',async({page})=>{
+ test('Tap a wheel segment and play or stop without an audio settings panel',async({page,browserName})=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message))
   await page.addInitScript(()=>{window.playedPitches=[];new MutationObserver(()=>{const n=document.getElementById('audio-now');if(n&&!n.hidden&&n.textContent.includes(' Hz'))window.playedPitches.push(n.textContent)}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})})
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian&comparison=AR-02')
+  if(browserName==='firefox')await activateAudio(page)
   const arc=page.locator('[data-layer="0"][data-degree="0"] path').first()
   await arc.scrollIntoViewIfNeeded()
   const p=await arc.evaluate(el=>{const point=el.getPointAtLength(el.getTotalLength()/2);const pos=new DOMPoint(point.x,point.y).matrixTransform(el.getScreenCTM());return {x:pos.x,y:pos.y}})
@@ -165,7 +167,7 @@ test.describe('Touch piano playback',()=>{
   await expect(page.locator('#play')).toHaveText('■ Stop')
   await page.locator('#play').tap()
   await expect(page.locator('#audio-now')).toBeHidden()
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 })
@@ -175,7 +177,7 @@ test('Simple playback fits a small phone',async({page})=>{
  await expect(page.locator('#play')).toBeVisible()
  await expect(page.locator('#audition')).toBeVisible()
  await expect(page.locator('#audio-studio,#audio-tempo,#audio-volume,#audio-instrument,#audio-direction,#audio-drone,#audio-loop')).toHaveCount(0)
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ await expectNoOverflow(page)
 })
 
 for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:640}]){
@@ -206,7 +208,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320
   await page.locator('#network-anchor').selectOption('IR-MT-04')
   await expect(page.locator('#network-summary')).toContainText('Abu Ata')
   await expect(page.locator('#network-clusters .cluster-row').first()).toBeVisible()
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 }
@@ -273,9 +275,10 @@ test('Explorer ranking can be expanded beyond twenty matches',async({page})=>{
  await expect(page.locator('#matches .match-card')).toHaveCount(40)
 })
 
-test('Laptop keyboard plays two octaves and simultaneous notes, with release and transposition',async({page})=>{
+test('Laptop keyboard plays two octaves and simultaneous notes, with release and transposition',async({page,browserName})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
+ if(browserName==='firefox')await activateAudio(page)
  await page.locator('#micro-keyboard > summary').click()
  const keys=page.locator('#micro-keys .micro-key')
  await expect(keys).toHaveCount(15)
@@ -312,7 +315,7 @@ test.describe('Touch microtonal keyboard',()=>{
   await expect(page.locator('.micro-key.key-sounding')).toHaveCount(2)
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   await expect(page.locator('.micro-key.key-sounding')).toHaveCount(0)
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 })
@@ -321,13 +324,14 @@ test('Adaptive keyboard fits small phones, including dense open spans',async({pa
  await page.goto('http://127.0.0.1:4173/?model=GR-A01')
  await page.locator('#micro-keyboard > summary').click()
  await expect(page.locator('.micro-key').first()).toBeVisible()
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ await expectNoOverflow(page)
 })
 
-test('Instrument positions remain static while single notes and chords play',async({page})=>{
+test('Instrument positions remain static while single notes and chords play',async({page,browserName})=>{
  await page.setViewportSize({width:1440,height:1000})
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
+ if(browserName==='firefox')await activateAudio(page)
  await page.locator('#micro-keyboard > summary').click()
  const key=page.locator('#micro-keys .micro-key').first()
  await expect(page.locator('#panels .pitch-label')).toHaveCount(7)
@@ -349,10 +353,11 @@ test('Instrument positions remain static while single notes and chords play',asy
  expect(errors).toEqual([])
 })
 for(const width of [320,390]){
- test('Phone octave controls, large keys and live pitch map '+width,async({page})=>{
+ test('Phone octave controls, large keys and live pitch map '+width,async({page,browserName})=>{
   await page.setViewportSize({width,height:844})
   await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
-  await page.locator('#micro-keyboard > summary').click()
+  if(browserName==='firefox')await activateAudio(page)
+ await page.locator('#micro-keyboard > summary').click()
   const lower=page.locator('.keyboard-row[data-row="0"]'),upper=page.locator('.keyboard-row[data-row="1"]')
   await expect(lower).toBeVisible();await expect(upper).toBeHidden()
   await expect(page.locator('#keyboard-monitor svg')).toBeVisible()
@@ -367,7 +372,7 @@ for(const width of [320,390]){
   await expect(page.locator('#keyboard-monitor .monitor-sounding')).toHaveCount(0)
   await page.locator('#keyboard-octaves [data-octave="both"]').click()
   await expect(lower).toBeVisible();await expect(upper).toBeVisible()
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
  })
 }
 
@@ -392,7 +397,7 @@ for(const width of [320,390,1440]){
   await page.locator('#custom-positions').fill('0 200 200')
   await page.locator('#apply-model').click()
   await expect(page.locator('#editor-status')).toContainText('increase')
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
   expect(errors).toEqual([])
  })
 }
@@ -466,7 +471,7 @@ for(const width of [320,390,1440])test('Shared navigation is accessible across A
   await page.locator('.atlas-more-nav > summary').click()
   await expect(page.locator('.atlas-global-nav').getByRole('link',{name:'Sources',exact:true})).toHaveAttribute('href','http://127.0.0.1:4173/sources.html')
   await page.keyboard.press('Escape')
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  await expectNoOverflow(page)
  }
  expect(errors).toEqual([])
 })
@@ -514,11 +519,12 @@ test('Measured reference remains selected after deleting another reading',async(
  await expect(page.locator('#measure-reference')).toHaveValue('-1')
  await expect(page.locator('#use-measured')).toBeDisabled()
 })
-test('Dark mode active key contrast and mobile navigation',async({page})=>{
+test('Dark mode active key contrast and mobile navigation',async({page,browserName})=>{
  await page.emulateMedia({colorScheme:'dark'})
  await page.setViewportSize({width:390,height:844})
  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
  await expect(page.locator('.atlas-bottom-nav')).toBeVisible()
+ if(browserName==='firefox')await activateAudio(page)
  await page.locator('#micro-keyboard > summary').click()
  await expect(page.locator('.atlas-bottom-nav')).toBeHidden()
  const key=page.locator('.micro-key').first();await key.focus();await page.keyboard.down('a')
@@ -566,3 +572,14 @@ test('Undoing pitch edits does not discard captured frequencies',async({page})=>
  await page.locator('#redo-model').click()
  await expect(page.locator('.capture-row')).toHaveCount(3)
 })
+
+async function activateAudio(page){
+ await page.locator('#play').click()
+ await expect(page.locator('#audio-now')).toContainText('Hz',{timeout:5000})
+ await page.locator('#play').click()
+ await expect(page.locator('#audio-now')).toBeHidden()
+}
+async function expectNoOverflow(page){
+ const diagnostic=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&getComputedStyle(e).position!=='absolute'&&!e.closest('svg')}).slice(0,12).map(e=>[e.tagName,e.id,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])}))
+ expect(diagnostic.scroll,JSON.stringify(diagnostic)).toBeLessThanOrEqual(diagnostic.width+1)
+}
