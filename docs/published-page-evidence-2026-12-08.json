@@ -1,0 +1,320 @@
+[
+  {
+    "id": "TR-01",
+    "source_name": "Rast",
+    "steps": [
+      9,
+      8,
+      5,
+      9,
+      9,
+      8,
+      5
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Rast row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-02",
+    "source_name": "Hicaz",
+    "steps": [
+      5,
+      12,
+      5,
+      9,
+      8,
+      5,
+      9
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Hicaz row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-03",
+    "source_name": "Hicazkar",
+    "steps": [
+      5,
+      12,
+      5,
+      9,
+      5,
+      12,
+      5
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Hicazkar row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-04",
+    "source_name": "Hüseyni",
+    "steps": [
+      7,
+      6,
+      9,
+      9,
+      7,
+      6,
+      9
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Hüseyni row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-05",
+    "source_name": "Uşşak",
+    "steps": [
+      7,
+      6,
+      9,
+      9,
+      4,
+      9,
+      9
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Uşşak row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-06",
+    "source_name": "Segah",
+    "steps": [
+      5,
+      9,
+      8,
+      9,
+      5,
+      13,
+      4
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Segah row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-07",
+    "source_name": "Kürdilihicazkar",
+    "steps": [
+      4,
+      9,
+      9,
+      9,
+      4,
+      9,
+      9
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Kürdilihicazkar row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-08",
+    "source_name": "Nihavent",
+    "steps": [
+      9,
+      4,
+      9,
+      9,
+      4,
+      9,
+      9
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Nihavent row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-09",
+    "source_name": "Buselik",
+    "steps": [
+      9,
+      4,
+      9,
+      9,
+      4,
+      9,
+      9
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Buselik row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-10",
+    "source_name": "Mahur",
+    "steps": [
+      9,
+      9,
+      4,
+      9,
+      9,
+      9,
+      4
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Mahur row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-11",
+    "source_name": "Neva",
+    "steps": [
+      7,
+      6,
+      9,
+      9,
+      7,
+      6,
+      9
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Neva row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "TR-12",
+    "source_name": "Suzinak",
+    "steps": [
+      9,
+      8,
+      5,
+      9,
+      5,
+      12,
+      5
+    ],
+    "edo": 53,
+    "status": "Published theoretical table image checked",
+    "url": "https://www.researchgate.net/profile/Can-Akkoc-2/publication/276132262_Experiments_on_the_Relationship_between_Perde_and_Seyir_in_Turkish_Makam_Music/links/5659398908ae4988a7b7c891/Experiments-on-the-Relationship-between-Perde-and-Seyir-in-Turkish-Makam-Music.pdf#page=17",
+    "note": "Akkoç, Sethares and Karaosmanoğlu (2015), Music Perception 32(4), Table A1, p. 338 (PDF page 17), Suzinak row: original published page image visually inspected and complete ordered Holdrian-comma sequence recalculated. Agrees within stored six-decimal rounding. The source distinguishes standard AEU theory and practice-informed comma sizes; this is a source-specific pitch model, not an independent acoustic measurement or a full account of seyir."
+  },
+  {
+    "id": "EXP-IDN-ELLIS-1885-PELOG-INVENTORY",
+    "steps": [
+      137,
+      309,
+      129,
+      112,
+      133,
+      278,
+      102
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=28",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 512, lines 5–6 (PDF page 28): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Ellis distinguishes the seven-note pitch inventory from five-note scales selected from it; this record is not a claim of a performed seven-note scale."
+  },
+  {
+    "id": "EXP-IDN-ELLIS-1885-PELOG-DANGSOE",
+    "steps": [
+      137,
+      550,
+      133,
+      278,
+      102
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=28",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 512, line 8 (PDF page 28): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Preserves Ellis’s source-specific selection and historical observations; not a normative contemporary pélog tuning."
+  },
+  {
+    "id": "EXP-IDN-ELLIS-1885-PELOG-BEM-ELLIS",
+    "steps": [
+      137,
+      438,
+      112,
+      411,
+      102
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=28",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 512, line 9 (PDF page 28): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Preserves Ellis’s source-specific selection and historical observations; not a normative contemporary pélog tuning."
+  },
+  {
+    "id": "EXP-IDN-ELLIS-1885-PELOG-BEM-LAND",
+    "steps": [
+      147,
+      416,
+      96,
+      429,
+      112
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=28",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 512, line 10 (PDF page 28): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Preserves Ellis’s source-specific selection and historical observations; not a normative contemporary pélog tuning."
+  },
+  {
+    "id": "EXP-IDN-ELLIS-1885-PELOG-BARANG-ELLIS",
+    "steps": [
+      137,
+      438,
+      112,
+      133,
+      380
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=28",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 512, line 11 (PDF page 28): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Preserves Ellis’s source-specific selection and historical observations; not a normative contemporary pélog tuning."
+  },
+  {
+    "id": "EXP-IDN-ELLIS-1885-PELOG-BARANG-LAND",
+    "steps": [
+      151,
+      426,
+      111,
+      179,
+      333
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=28",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 512, line 12 (PDF page 28): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Preserves Ellis’s source-specific selection and historical observations; not a normative contemporary pélog tuning."
+  },
+  {
+    "id": "B03-JP-KOTO-ISAWA",
+    "steps": [
+      204,
+      112,
+      386,
+      112,
+      386
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=38",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 522, Mr. Isawa’s Report, strings II–VII (PDF page 38): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Historical source-specific koto tuning; not a universal or contemporary Japanese tuning. The first string is not part of this II–VII inventory."
+  },
+  {
+    "id": "B03-JP-KOTO-MASTER",
+    "steps": [
+      185,
+      152,
+      346,
+      107,
+      410
+    ],
+    "edo": 1200,
+    "status": "Historical published table image checked",
+    "url": "https://s9.imslp.org/files/imglnks/usimg/6/61/IMSLP665134-PMLP1067387-41327637.pdf#page=38",
+    "note": "Ellis (1885), Journal of the Society of Arts 33, p. 522, Music Master, strings II–VII (PDF page 38): original printed table visually inspected; all adjacent intervals in cents agree exactly with the stored sequence. Historical source-specific koto tuning; not a universal or contemporary Japanese tuning. The first string is not part of this II–VII inventory."
+  }
+]

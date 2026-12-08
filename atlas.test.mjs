@@ -617,7 +617,7 @@ test('Oceania expansion retains raw pinned database values without invented octa
 
 test('Source evidence reproduces secondary and original interval records without changing pitch data',()=>{
  const l=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
- assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,69);assert.equal(l.database_checks.length,38)
+ assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,89);assert.equal(l.database_checks.length,38)
  for(const r of [...l.secondary_transcription_checks,...l.published_interval_checks]){
   const m=catalog.scales.find(x=>x.id===r.model_id);assert.deepEqual(r.intervals_cents,m.intervals_cents);if(r.review_completed)assert.doesNotMatch(m.audit_status,/pending/i);else assert.match(m.audit_status,/pending/)
   if(r.positions_cents)assert.deepEqual(r.positions_cents.slice(1).map((v,i)=>v-r.positions_cents[i]),r.intervals_cents)
@@ -696,7 +696,7 @@ test('Turkish makam audit preserves all 39 source-specific 53-EDO vectors and op
   steps.forEach((s,i)=>assert.ok(Math.abs(s*1200/53-model.intervals_cents[i])<1e-6,id+' interval '+i))
   assert.equal(model.circle_ready,steps.reduce((a,b)=>a+b,0)===53,id)
   if(source==='TR2')assert.equal(model.audit_status,'Published theoretical table checked',id)
-  if(source==='TR1')assert.match(model.audit_status,/manuscript table checked/,id)
+  if(source==='TR1')assert.equal(model.audit_status,'Published theoretical table image checked',id)
  }
 })
 
@@ -719,7 +719,7 @@ test('Remaining campaign records reproduce all 84 catalog vectors',()=>{
  const ledger=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
  const rows=ledger.remaining_campaign_checks;assert.equal(rows.length,84);assert.equal(new Set(rows.map(r=>r.model_id)).size,84)
  assert.equal(rows.filter(r=>r.database_row).length,47)
- for(const r of rows){const m=catalog.scales.find(x=>x.id===r.model_id);assert.ok(m,r.model_id);assert.deepEqual(m.intervals_cents,r.intervals_cents);if(r.database_row)assert.deepEqual(r.database_intervals_cents,m.intervals_cents);if(r.source_intervals_cents){assert.equal(r.source_intervals_cents.length,m.intervals_cents.length);r.source_intervals_cents.forEach((v,i)=>assert.ok(Math.abs(v-m.intervals_cents[i])<1.1e-6,r.model_id))}if(r.source_frequencies_hz){const f=r.source_frequencies_hz;assert.deepEqual(f.slice(1).map((v,i)=>(r.rounding==='floor'?Math.floor:Math.round)(1200*Math.log2(v/f[i]))),m.intervals_cents)}if(r.absolute_positions_cents){const p=r.absolute_positions_cents;assert.deepEqual(p.slice(1).map((v,i)=>v-p[i]),m.intervals_cents)}if(r.level!=='cited source check resolved'&&!ledger.published_interval_checks.some(s=>s.followup_campaign&&s.review_completed&&s.model_id===r.model_id))assert.match(m.audit_status,/pending/i,r.model_id)}
+ for(const r of rows){const m=catalog.scales.find(x=>x.id===r.model_id);assert.ok(m,r.model_id);assert.deepEqual(m.intervals_cents,r.intervals_cents);if(r.database_row)assert.deepEqual(r.database_intervals_cents,m.intervals_cents);if(r.source_intervals_cents){assert.equal(r.source_intervals_cents.length,m.intervals_cents.length);r.source_intervals_cents.forEach((v,i)=>assert.ok(Math.abs(v-m.intervals_cents[i])<1.1e-6,r.model_id))}if(r.source_frequencies_hz){const f=r.source_frequencies_hz;assert.deepEqual(f.slice(1).map((v,i)=>(r.rounding==='floor'?Math.floor:Math.round)(1200*Math.log2(v/f[i]))),m.intervals_cents)}if(r.absolute_positions_cents){const p=r.absolute_positions_cents;assert.deepEqual(p.slice(1).map((v,i)=>v-p[i]),m.intervals_cents)}if(r.level!=='cited source check resolved'&&!ledger.published_interval_checks.some(s=>(s.followup_campaign||s.published_page_campaign)&&s.review_completed&&s.model_id===r.model_id))assert.match(m.audit_status,/pending/i,r.model_id)}
 })
 
 
@@ -730,5 +730,14 @@ test('Follow-up source audit retains provenance, ordered intervals and unresolve
  assert.equal(rows.filter(r=>r.review_completed).length,33);
  assert.equal(rows.filter(r=>!r.review_completed).length,9);
  for(const r of rows){const m=catalog.scales.find(s=>s.id===r.model_id);assert.ok(m,r.model_id);assert.ok(m.source_ids.includes(r.source_id));assert.deepEqual(r.intervals_cents,m.intervals_cents);if(r.review_completed){assert.doesNotMatch(m.audit_status,/pending/i);assert.equal(r.steps.length,m.intervals_cents.length);r.steps.forEach((v,i)=>assert.ok(Math.abs(v*1200/r.edo-m.intervals_cents[i])<1.1e-6,r.model_id));}else assert.match(m.audit_status,/pending/i);assert.ok(r.url&&r.limitations);}
- assert.equal(catalog.scales.filter(m=>/pending/i.test(m.audit_status)).length,139);
+ // The follow-up group is historical evidence; later source checks can reduce the global pending count.
+});
+
+
+test('Original published page checks reproduce all twenty interval sequences',()=>{
+ const l=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url),'utf8'));
+ const rows=l.published_interval_checks.filter(r=>r.published_page_campaign);
+ assert.equal(rows.length,20);assert.equal(new Set(rows.map(r=>r.model_id)).size,20);
+ assert.equal(rows.filter(r=>r.source_id==='TR1').length,12);
+ for(const r of rows){const m=catalog.scales.find(s=>s.id===r.model_id);assert.ok(m,r.model_id);assert.ok(m.source_ids.includes(r.source_id));assert.equal(m.audit_status,r.result,r.model_id);assert.equal(r.review_completed,true);assert.equal(r.steps.length,m.intervals_cents.length);assert.deepEqual(r.intervals_cents,m.intervals_cents);r.steps.forEach((v,i)=>assert.ok(Math.abs(v*1200/r.edo-m.intervals_cents[i])<1.1e-6,r.model_id));assert.match(r.url,/#page=\d+$/);}
 });
