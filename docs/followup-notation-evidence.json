@@ -1,0 +1,194 @@
+[
+  {
+    "id": "AR-01",
+    "steps": [
+      4,
+      4,
+      2,
+      4,
+      4,
+      4,
+      2
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/ajam.png",
+    "note": "MaqamWorld's ajam staff-notation image visually inspected 2026-12-08, Upper Ajam branch. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "AR-02",
+    "steps": [
+      4,
+      3,
+      3,
+      4,
+      4,
+      3,
+      3
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/rast.png",
+    "note": "MaqamWorld's rast staff-notation image visually inspected 2026-12-08, Upper Rast branch. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "AR-03",
+    "steps": [
+      3,
+      3,
+      4,
+      4,
+      2,
+      4,
+      4
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/bayati.png",
+    "note": "MaqamWorld's bayati staff-notation image visually inspected 2026-12-08, Nahawand upper jins. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "AR-04",
+    "steps": [
+      3,
+      3,
+      4,
+      4,
+      3,
+      3,
+      4
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/bayati.png",
+    "note": "MaqamWorld's bayati staff-notation image visually inspected 2026-12-08, Rast upper jins. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "AR-05",
+    "steps": [
+      2,
+      6,
+      2,
+      4,
+      2,
+      4,
+      4
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/hijaz.png",
+    "note": "MaqamWorld's hijaz staff-notation image visually inspected 2026-12-08, Nahawand upper jins. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "AR-06",
+    "steps": [
+      2,
+      4,
+      4,
+      4,
+      2,
+      4,
+      4
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/kurd.png",
+    "note": "MaqamWorld's kurd staff-notation image visually inspected 2026-12-08, Kurd followed by Nahawand. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "AR-07",
+    "steps": [
+      4,
+      2,
+      4,
+      4,
+      2,
+      6,
+      2
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/nahawand.png",
+    "note": "MaqamWorld's nahawand staff-notation image visually inspected 2026-12-08, Hijaz upper jins. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "AR-08",
+    "steps": [
+      4,
+      2,
+      4,
+      4,
+      2,
+      4,
+      4
+    ],
+    "edo": 24,
+    "status": "Cited educational notation checked",
+    "url": "https://www.maqamworld.com/note/maqam/nahawand.png",
+    "note": "MaqamWorld's nahawand staff-notation image visually inspected 2026-12-08, Kurd upper jins. Conventional 24-EDO encoding of the nominal notes and accidentals reproduces the complete ordered vector. This is a pedagogical pitch inventory, not measured intonation or complete sayr."
+  },
+  {
+    "id": "GR-B01",
+    "steps": [
+      12,
+      10,
+      8,
+      12,
+      12,
+      10,
+      8
+    ],
+    "edo": 72,
+    "status": "Published theoretical formula text checked",
+    "url": "https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20Acoustical%20Society%20of%20America/JASA.2008.Vol.124.No.4.pdf#page=86",
+    "note": "Delviniotis, Kouroupetroglou and Theodoridis (2008), section 2, printed p. EL263: complete original article extracted text gives the Patriarchal Music Committee 72-moria formula. Recalculation agrees within stored rounding tolerance. Page-image retrieval failed; formula is explicit prose, not an extracted table. These values are theoretical, not the measured chant intervals reported in the article."
+  },
+  {
+    "id": "GR-B02",
+    "steps": [
+      8,
+      14,
+      8,
+      12,
+      8,
+      14,
+      8
+    ],
+    "edo": 72,
+    "status": "Published theoretical formula text checked",
+    "url": "https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20Acoustical%20Society%20of%20America/JASA.2008.Vol.124.No.4.pdf#page=86",
+    "note": "Delviniotis, Kouroupetroglou and Theodoridis (2008), section 2, printed p. EL263: complete original article extracted text gives the Patriarchal Music Committee 72-moria formula. Recalculation agrees within stored rounding tolerance. Page-image retrieval failed; formula is explicit prose, not an extracted table. These values are theoretical, not the measured chant intervals reported in the article."
+  },
+  {
+    "id": "GR-B03",
+    "steps": [
+      6,
+      20,
+      4,
+      12,
+      6,
+      20,
+      4
+    ],
+    "edo": 72,
+    "status": "Published theoretical formula text checked",
+    "url": "https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20Acoustical%20Society%20of%20America/JASA.2008.Vol.124.No.4.pdf#page=86",
+    "note": "Delviniotis, Kouroupetroglou and Theodoridis (2008), section 2, printed p. EL263: complete original article extracted text gives the Patriarchal Music Committee 72-moria formula. Recalculation agrees within stored rounding tolerance. Page-image retrieval failed; formula is explicit prose, not an extracted table. These values are theoretical, not the measured chant intervals reported in the article."
+  },
+  {
+    "id": "GR-B04",
+    "steps": [
+      12,
+      12,
+      6,
+      12,
+      12,
+      12,
+      6
+    ],
+    "edo": 72,
+    "status": "Published theoretical formula text checked",
+    "url": "https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20Acoustical%20Society%20of%20America/JASA.2008.Vol.124.No.4.pdf#page=86",
+    "note": "Delviniotis, Kouroupetroglou and Theodoridis (2008), section 2, printed p. EL263: complete original article extracted text gives the Patriarchal Music Committee 72-moria formula. Recalculation agrees within stored rounding tolerance. Page-image retrieval failed; formula is explicit prose, not an extracted table. These values are theoretical, not the measured chant intervals reported in the article."
+  }
+]
