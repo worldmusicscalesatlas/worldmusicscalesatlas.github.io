@@ -617,9 +617,9 @@ test('Oceania expansion retains raw pinned database values without invented octa
 
 test('Source evidence reproduces secondary and original interval records without changing pitch data',()=>{
  const l=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
- assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,27);assert.equal(l.database_checks.length,38)
+ assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,48);assert.equal(l.database_checks.length,38)
  for(const r of [...l.secondary_transcription_checks,...l.published_interval_checks]){
-  const m=catalog.scales.find(x=>x.id===r.model_id);assert.deepEqual(r.intervals_cents,m.intervals_cents);assert.match(m.audit_status,/pending/)
+  const m=catalog.scales.find(x=>x.id===r.model_id);assert.deepEqual(r.intervals_cents,m.intervals_cents);if(r.review_completed)assert.doesNotMatch(m.audit_status,/pending/);else assert.match(m.audit_status,/pending/)
   if(r.positions_cents)assert.deepEqual(r.positions_cents.slice(1).map((v,i)=>v-r.positions_cents[i]),r.intervals_cents)
   if(r.reported_span_cents)assert.equal(r.intervals_cents.reduce((s,v)=>s+v,0),r.reported_span_cents)
  }
@@ -712,4 +712,15 @@ test('Persian computational source matches all 15 ordered interval vectors',()=>
   assert.equal(steps.reduce((a,b)=>a+b,0),60,id);assert.equal(m.circle_ready,true,id)
   assert.match(m.audit_status,/page-image recheck pending/,id)
  })
+})
+
+// Consolidated numerical evidence audit, 2026-12-08. Source scope is recorded per model.
+test('Consolidated audit reproduces 84 ordered vectors and preserves unresolved conversion flags',()=>{
+ const ledger=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
+ const review=ledger.consolidated_review_checks
+ assert.equal(review.length,84);assert.equal(new Set(review.map(r=>r.model_id)).size,84)
+ assert.equal(review.filter(r=>r.review_completed).length,21)
+ assert.equal(review.filter(r=>r.database_row).length,47)
+ for(const r of review){const m=catalog.scales.find(x=>x.id===r.model_id);assert.ok(m,r.model_id);assert.deepEqual(m.intervals_cents,r.intervals_cents);assert.equal(r.reference_intervals_cents.length,m.intervals_cents.length);r.reference_intervals_cents.forEach((v,i)=>assert.ok(Math.abs(v-m.intervals_cents[i])<=1e-6,r.model_id+' interval '+i));assert.equal(/pending/i.test(m.audit_status),!r.review_completed,r.model_id);assert.ok(m.source_ids.includes(r.source_id),r.model_id);if(r.database_row)assert.equal(r.database_blob_sha,'d7da76e11a5e56dcc85c07a9cf2af123446f926c')}
+ for(const id of ['B35-DM-M0141','B35-DM-M0143','B35-DM-M0142','B35-DM-M0144']){const r=review.find(x=>x.model_id===id),p=r.published_pitches_hz;assert.deepEqual(p.slice(1).map((v,i)=>Math.round(1200*Math.log2(v/p[i]))),r.primary_recalculated_cents);assert.equal(r.primary_difference_cents.some(v=>v!==0),!r.review_completed,id)}
 })
