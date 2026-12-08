@@ -190,5 +190,181 @@
     "status": "Published theoretical formula text checked",
     "url": "https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20Acoustical%20Society%20of%20America/JASA.2008.Vol.124.No.4.pdf#page=86",
     "note": "Delviniotis, Kouroupetroglou and Theodoridis (2008), section 2, printed p. EL263: complete original article extracted text gives the Patriarchal Music Committee 72-moria formula. Recalculation agrees within stored rounding tolerance. Page-image retrieval failed; formula is explicit prose, not an extracted table. These values are theoretical, not the measured chant intervals reported in the article."
+  },
+  {
+    "id": "TR-MT-01",
+    "steps": [
+      4,
+      9,
+      9,
+      9,
+      4,
+      9,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/kurdi-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir."
+  },
+  {
+    "id": "TR-MT-04",
+    "steps": [
+      8,
+      5,
+      9,
+      9,
+      4,
+      9,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/beyati-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir."
+  },
+  {
+    "id": "TR-MT-07",
+    "steps": [
+      5,
+      12,
+      5,
+      9,
+      4,
+      9,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/humayun-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir."
+  },
+  {
+    "id": "TR-MT-09",
+    "steps": [
+      5,
+      12,
+      5,
+      9,
+      8,
+      5,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/uzzal-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir."
+  },
+  {
+    "id": "TR-MT-10",
+    "steps": [
+      8,
+      5,
+      9,
+      9,
+      8,
+      5,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/huseyni-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir."
+  },
+  {
+    "id": "TR-MT-11",
+    "steps": [
+      8,
+      5,
+      9,
+      9,
+      9,
+      4,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/huseyni-makami-2.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir. The upper Buselik alternative is checked separately from the principal ascending form."
+  },
+  {
+    "id": "TR-MT-12",
+    "steps": [
+      8,
+      5,
+      9,
+      9,
+      8,
+      5,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/muhayyer-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir. Descending notation reversed for low-to-high inventory."
+  },
+  {
+    "id": "TR-MT-14",
+    "steps": [
+      8,
+      5,
+      9,
+      9,
+      8,
+      5,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/neva-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir."
+  },
+  {
+    "id": "TR-MT-15",
+    "steps": [
+      8,
+      5,
+      9,
+      9,
+      8,
+      5,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/tahir-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir. Descending notation reversed for low-to-high inventory."
+  },
+  {
+    "id": "TR-MT-16",
+    "steps": [
+      8,
+      5,
+      9,
+      5,
+      12,
+      5,
+      9
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/karcigar-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir."
+  },
+  {
+    "id": "TR-MT-18",
+    "steps": [
+      9,
+      9,
+      4,
+      9,
+      9,
+      9,
+      4
+    ],
+    "edo": 53,
+    "status": "Underlying educational notation checked",
+    "url": "https://www.eksd.org.tr/wp/wp-content/uploads/2017/09/mahur-makami-1.jpg",
+    "note": "Esendere cultural association notation underlying the cited computational reference visually inspected 2026-12-08. AEU comma symbols and named genera reproduce the ordered 53-division theoretical inventory, expressed low to high; A resolved by genus and octave total where needed. This is educational notation, not measured performance intonation or complete seyir. Descending notation reversed for low-to-high inventory."
   }
 ]
