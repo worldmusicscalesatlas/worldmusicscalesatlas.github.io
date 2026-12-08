@@ -685,3 +685,17 @@ test('Retired laboratory is redirect-only and removed from public navigation and
  for(const path of ['lab.js','lab.css','lab-core.js','audio-analysis-core.js','audio-analysis-worker.js']){assert.equal(existsSync(new URL(path,root)),false);assert.ok(!read('sw.js').includes(path))}
  assert.ok(read('sw.js').includes("'workbench-core.js'"));assert.ok(read('sw.js').includes("'microphone.js'"));assert.ok(read('sw.js').includes("'analysis-panel.js'"))
 })
+
+// Turkish source-specific theoretical audit, 2026-12-08; see docs/turkish-evidence-audit-2026-12-08.md.
+test('Turkish makam audit preserves all 39 source-specific 53-EDO vectors and open spans',()=>{
+ const expected=[["TR-01","TR1",[9,8,5,9,9,8,5]],["TR-02","TR1",[5,12,5,9,8,5,9]],["TR-03","TR1",[5,12,5,9,5,12,5]],["TR-04","TR1",[7,6,9,9,7,6,9]],["TR-05","TR1",[7,6,9,9,4,9,9]],["TR-06","TR1",[5,9,8,9,5,13,4]],["TR-07","TR1",[4,9,9,9,4,9,9]],["TR-08","TR1",[9,4,9,9,4,9,9]],["TR-09","TR1",[9,4,9,9,4,9,9]],["TR-10","TR1",[9,9,4,9,9,9,4]],["TR-11","TR1",[7,6,9,9,7,6,9]],["TR-12","TR1",[9,8,5,9,5,12,5]],["TR-13","TR2",[8,5,9,9,8,5,9]],["TR-14","TR2",[8,5,9,9,4,9,9]],["TR-MT-01","MT-TR",[4,9,9,9,4,9,9]],["TR-MT-04","MT-TR",[8,5,9,9,4,9,9]],["TR-MT-05","MT-TR",[8,5,9,9,4,9,9]],["TR-MT-06","MT-TR",[9,8,5,9,4,9,9]],["TR-MT-07","MT-TR",[5,12,5,9,4,9,9]],["TR-MT-09","MT-TR",[5,12,5,9,8,5,9]],["TR-MT-10","MT-TR",[8,5,9,9,8,5,9]],["TR-MT-11","MT-TR",[8,5,9,9,9,4,9]],["TR-MT-12","MT-TR",[8,5,9,9,8,5,9]],["TR-MT-13","MT-TR",[8,5,9,9,9,4,9]],["TR-MT-14","MT-TR",[8,5,9,9,8,5,9]],["TR-MT-15","MT-TR",[8,5,9,9,8,5,9]],["TR-MT-16","MT-TR",[8,5,9,5,12,5,9]],["TR-MT-18","MT-TR",[9,9,4,9,9,9,4]],["TR-MT-19","MT-TR",[9,9,4,9,9,9,4]],["TR-MT-20","MT-TR",[9,4,9,9,4,9,9]],["TR-MT-21","MT-TR",[9,4,9,9,4,9,9]],["TR-MT-23","MT-TR",[5,9,5,12,5,13,4]],["TR-MT-24","MT-TR",[4,9,9,9,4,9,9,4,9,9]],["TR-MT-25","MT-TR",[5,12,5,9,5,12,5]],["TR-MT-26","MT-TR",[9,4,9,9,4,13,5]],["TR-MT-27","MT-TR",[4,9,9,9,4,9,9,4,9,9]],["TR-MT-28","MT-TR",[5,12,5,9,4,13,5]],["TR-MT-29","MT-TR",[5,12,5,9,5,12,5]],["TR-MT-30","MT-TR",[9,5,12,5,5,12,5]]]
+ assert.equal(expected.length,39)
+ for(const [id,source,steps] of expected){
+  const model=catalog.scales.find(m=>m.id===id);assert.ok(model,id);assert.ok(model.source_ids.includes(source),id)
+  assert.equal(model.intervals_cents.length,steps.length,id)
+  steps.forEach((s,i)=>assert.ok(Math.abs(s*1200/53-model.intervals_cents[i])<1e-6,id+' interval '+i))
+  assert.equal(model.circle_ready,steps.reduce((a,b)=>a+b,0)===53,id)
+  if(source==='TR2')assert.equal(model.audit_status,'Published theoretical table checked',id)
+  if(source==='TR1')assert.match(model.audit_status,/manuscript table checked/,id)
+ }
+})
