@@ -530,7 +530,11 @@ for(const width of [320,390,1440])test('Shared navigation is accessible across A
 test('Source audit shows complete status counts and primary evidence separately',async({page})=>{
  await page.goto('http://127.0.0.1:4173/sources.html')
  await expect(page.locator('#source-primary .source-card')).toHaveCount(12)
- await expect(page.locator('#pending-summary')).toContainText('197 models')
+ // Compute the expected count independently from the checked-out catalog,
+ // so evidence-review updates do not leave a stale hard-coded total.
+ const catalog=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','catalog.json'),'utf8'))
+ const pendingCount=catalog.scales.filter(model=>/pending/i.test(model.audit_status)).length
+ await expect(page.locator('#pending-summary')).toContainText(`${pendingCount} models explicitly marked pending`)
  await expect(page.locator('#frequency-summary')).toContainText('39 / 39')
  await expect(page.locator('#source-exclusions')).toContainText('Rosi Lenso')
 })
