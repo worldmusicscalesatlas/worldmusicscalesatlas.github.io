@@ -615,9 +615,9 @@ test('Oceania expansion retains raw pinned database values without invented octa
  for(const m of entries){const record=ledger.database_checks.find(r=>r.model_id===m.id);assert.equal(record.result,'Exact database row match');assert.deepEqual(record.intervals_cents,m.intervals_cents);assert.equal(m.circle_ready,false);assert.match(m.audit_status,/pending/)}
 })
 
-test('New source evidence reproduces 27 catalog records without changing pitch data',()=>{
+test('Source evidence reproduces secondary and original interval records without changing pitch data',()=>{
  const l=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
- assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,12);assert.equal(l.database_checks.length,38)
+ assert.equal(l.secondary_transcription_checks.length,15);assert.equal(l.published_interval_checks.length,27);assert.equal(l.database_checks.length,38)
  for(const r of [...l.secondary_transcription_checks,...l.published_interval_checks]){
   const m=catalog.scales.find(x=>x.id===r.model_id);assert.deepEqual(r.intervals_cents,m.intervals_cents);assert.match(m.audit_status,/pending/)
   if(r.positions_cents)assert.deepEqual(r.positions_cents.slice(1).map((v,i)=>v-r.positions_cents[i]),r.intervals_cents)
@@ -698,4 +698,18 @@ test('Turkish makam audit preserves all 39 source-specific 53-EDO vectors and op
   if(source==='TR2')assert.equal(model.audit_status,'Published theoretical table checked',id)
   if(source==='TR1')assert.match(model.audit_status,/manuscript table checked/,id)
  }
+})
+
+// Original Darabi et al. 60-EDO reference list, independently transcribed 2026-12-08.
+test('Persian computational source matches all 15 ordered interval vectors',()=>{
+ const expected=[[6,9,10,10,5,10,10],[6,9,10,10,5,10,10],[6,9,10,10,5,10,10],[6,9,10,10,5,10,10],[10,10,5,10,10,7,8],[10,6,9,10,10,5,10],[10,5,10,10,6,9,10],[6,14,5,10,5,10,10],[10,5,10,10,6,14,5],[10,5,10,10,6,11,8],[10,5,10,10,6,11,8],[10,5,10,10,6,14,5],[10,6,14,5,10,8,7],[7,10,7,8,10,10,8],[7,13,5,10,6,14,5]]
+ const l=JSON.parse(readFileSync(new URL('./source-review.json',import.meta.url)))
+ const checked=l.published_interval_checks.filter(r=>r.result==='Exact original computational model text match')
+ assert.equal(checked.length,15)
+ expected.forEach((steps,i)=>{
+  const id='IR-MT-'+String(i+1).padStart(2,'0'),m=catalog.scales.find(s=>s.id===id),r=checked.find(s=>s.model_id===id)
+  assert.ok(m&&r,id);assert.deepEqual(r.steps_60_edo,steps,id);assert.deepEqual(m.intervals_cents,steps.map(v=>20*v),id)
+  assert.equal(steps.reduce((a,b)=>a+b,0),60,id);assert.equal(m.circle_ready,true,id)
+  assert.match(m.audit_status,/page-image recheck pending/,id)
+ })
 })

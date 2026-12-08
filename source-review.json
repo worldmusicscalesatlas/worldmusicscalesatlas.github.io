@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "Cumulative review ledger: indexed museum descriptions and primary-source numerical checks are separated. Earlier catalog annotations remain distinct; not every reference has been re-read. Stabilization release: eleven additional Oceania instrument rows reproduced from the pinned DaMuSc raw file; original numerical publications remain pending. Research laboratory release: 15 Persian secondary 60-EDO transcriptions rechecked, and 12 Ethiopian profiles matched to extracted original publication table text plus pinned DaMuSc rows. Page-image and original Persian source verification remain outstanding.",
+  "scope": "Cumulative review ledger: indexed museum descriptions and primary-source numerical checks are separated. Earlier catalog annotations remain distinct; not every reference has been re-read. Stabilization release: eleven additional Oceania instrument rows reproduced from the pinned DaMuSc raw file; original numerical publications remain pending. Research laboratory release: 15 Persian secondary 60-EDO transcriptions rechecked, and 12 Ethiopian profiles matched to extracted original publication table text plus pinned DaMuSc rows. On 2026-12-08 the original Darabi et al. computational scale-list text was checked for all 15 Persian models. Persian and Ethiopian original page-image checks remain outstanding.",
   "records": [
     {
       "source_id": "B46-CN-GRINNELL-PIPA",
@@ -2016,6 +2016,576 @@
       "reported_span_cents": 1090,
       "database_row": "M0186",
       "limitations": "Original publication table text inspected and sums checked; page image was unavailable. Not an independent acoustic measurement or a normative Bati scale."
+    },
+    {
+      "model_id": "IR-MT-01",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        6,
+        9,
+        10,
+        10,
+        5,
+        10,
+        10
+      ],
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-02",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        6,
+        9,
+        10,
+        10,
+        5,
+        10,
+        10
+      ],
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-03",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        6,
+        9,
+        10,
+        10,
+        5,
+        10,
+        10
+      ],
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-04",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        6,
+        9,
+        10,
+        10,
+        5,
+        10,
+        10
+      ],
+      "positions_cents": [
+        0,
+        120,
+        300,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        180,
+        200,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-05",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        10,
+        5,
+        10,
+        10,
+        7,
+        8
+      ],
+      "positions_cents": [
+        0,
+        200,
+        400,
+        500,
+        700,
+        900,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        200,
+        100,
+        200,
+        200,
+        140,
+        160
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-06",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        6,
+        9,
+        10,
+        10,
+        5,
+        10
+      ],
+      "positions_cents": [
+        0,
+        200,
+        320,
+        500,
+        700,
+        900,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        120,
+        180,
+        200,
+        200,
+        100,
+        200
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-07",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        5,
+        10,
+        10,
+        6,
+        9,
+        10
+      ],
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        180,
+        200
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-08",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        6,
+        14,
+        5,
+        10,
+        5,
+        10,
+        10
+      ],
+      "positions_cents": [
+        0,
+        120,
+        400,
+        500,
+        700,
+        800,
+        1000,
+        1200
+      ],
+      "intervals_cents": [
+        120,
+        280,
+        100,
+        200,
+        100,
+        200,
+        200
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-09",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        5,
+        10,
+        10,
+        6,
+        14,
+        5
+      ],
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1100,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        280,
+        100
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-10",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        5,
+        10,
+        10,
+        6,
+        11,
+        8
+      ],
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        220,
+        160
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-11",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        5,
+        10,
+        10,
+        6,
+        11,
+        8
+      ],
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        220,
+        160
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-12",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        5,
+        10,
+        10,
+        6,
+        14,
+        5
+      ],
+      "positions_cents": [
+        0,
+        200,
+        300,
+        500,
+        700,
+        820,
+        1100,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        100,
+        200,
+        200,
+        120,
+        280,
+        100
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-13",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        10,
+        6,
+        14,
+        5,
+        10,
+        8,
+        7
+      ],
+      "positions_cents": [
+        0,
+        200,
+        320,
+        600,
+        700,
+        900,
+        1060,
+        1200
+      ],
+      "intervals_cents": [
+        200,
+        120,
+        280,
+        100,
+        200,
+        160,
+        140
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-14",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        7,
+        10,
+        7,
+        8,
+        10,
+        10,
+        8
+      ],
+      "positions_cents": [
+        0,
+        140,
+        340,
+        480,
+        640,
+        840,
+        1040,
+        1200
+      ],
+      "intervals_cents": [
+        140,
+        200,
+        140,
+        160,
+        200,
+        200,
+        160
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
+    },
+    {
+      "model_id": "IR-MT-15",
+      "source_id": "MT-IR",
+      "reviewed": "2026-12-08",
+      "url": "https://citeseerx.ist.psu.edu/document?doi=a7380287139a6d6fabdbcd3e73e996bcbe7b9b5a&repid=rep1&type=pdf",
+      "alternate_url": "https://www.researchgate.net/publication/252067675_RECOGNITION_OF_DASTGAH_AND_MAQAM_FOR_PERSIAN_MUSIC_WITH_DETECTING_SKELETAL_MELODIC_MODELS",
+      "scope": "Darabi, Azimi and Nojumi (2006), Detecting scale, original paper extracted text; 60 equal divisions of octave.",
+      "result": "Exact original computational model text match",
+      "steps_60_edo": [
+        7,
+        13,
+        5,
+        10,
+        6,
+        14,
+        5
+      ],
+      "positions_cents": [
+        0,
+        140,
+        400,
+        500,
+        700,
+        820,
+        1100,
+        1200
+      ],
+      "intervals_cents": [
+        140,
+        260,
+        100,
+        200,
+        120,
+        280,
+        100
+      ],
+      "limitations": "Original numerical list checked in extracted text; PDF page image unavailable. The authors adapted pre-existing theoretical definitions; no direct acoustic measurement or claim of normative performance intonation."
     }
   ]
 }
