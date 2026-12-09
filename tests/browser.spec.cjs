@@ -176,6 +176,8 @@ test('Simple piano playback supports primary, comparison, and individual pitch a
  await segment.press('Enter')
  await expect.poll(()=>page.evaluate(()=>window.playedPitches.some(s=>s.includes('261.63 Hz')))).toBe(true)
  await expect(page.locator('#audio-now')).toBeHidden()
+ // Numeric feedback is blank between pitches; the button tracks the actual playback lifecycle.
+ await expect(page.locator('#play')).toHaveText('▶ Play scale')
  await page.locator('#play').click()
  await expect(page.locator('#play')).toHaveText('■ Stop')
  await expect(page.locator('#audio-now')).toContainText('Primary')
@@ -208,6 +210,8 @@ test.describe('Touch piano playback',()=>{
   await page.touchscreen.tap(p.x,p.y)
   await expect.poll(()=>page.evaluate(()=>window.playedPitches.some(s=>s.includes('261.63 Hz')))).toBe(true)
   await expect(page.locator('#audio-now')).toBeHidden()
+  // Wait for the single-pitch audition to finish, not just its audible portion.
+  await expect(page.locator('#play')).toHaveText('▶ Play scale')
   await page.locator('#play').tap()
   await expect(page.locator('#play')).toHaveText('■ Stop')
   await page.locator('#play').tap()
