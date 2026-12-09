@@ -173,7 +173,7 @@ function segmentFor(layer,index,model){
  return panel.querySelector('[data-layer="'+layer+'"][data-degree="'+i+'"]')
 }
 function showAudioFeedback(message){
- by('audio-now').textContent=message
+ const el=by('audio-now');el.textContent=message;el.hidden=!message
  by('keyboard-now').textContent=message
 }
 function highlightAudioFrame(frame){
