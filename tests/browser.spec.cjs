@@ -24,11 +24,11 @@ async function observeKeyboardFeedback(page){
 async function primeKeyboard(page){
  await observeKeyboardFeedback(page)
  await page.keyboard.down('a')
- await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.includes('0')&&f.text.includes('C4')))).toBe(true)
+ await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.includes('0')&&f.text.includes('Degree 1 · 261.63 Hz')))).toBe(true)
  await page.keyboard.up('a')
  await expect(page.locator('#micro-keys .key-sounding')).toHaveCount(0)
  // Let any released voice finish before testing the next attack.
- await expect(page.locator('#keyboard-now')).toHaveText('Ready to play')
+ await expect(page.locator('#keyboard-now')).toHaveText('')
 }
 async function captureChord(page,second){
  return page.evaluate(second=>{
@@ -176,6 +176,8 @@ test('Simple piano playback supports primary, comparison, and individual pitch a
  await segment.press('Enter')
  await expect.poll(()=>page.evaluate(()=>window.playedPitches.some(s=>s.includes('261.63 Hz')))).toBe(true)
  await expect(page.locator('#audio-now')).toBeHidden()
+ // Numeric feedback is blank between pitches; the button tracks the actual playback lifecycle.
+ await expect(page.locator('#play')).toHaveText('▶ Play scale')
  await page.locator('#play').click()
  await expect(page.locator('#play')).toHaveText('■ Stop')
  await expect(page.locator('#audio-now')).toContainText('Primary')
@@ -189,8 +191,10 @@ test('Simple piano playback supports primary, comparison, and individual pitch a
  await expect(page.locator('#audio-now')).toBeHidden()
  await expect(page.locator('.sounding-degree')).toHaveCount(0)
  await page.goto('http://127.0.0.1:4173/?model=CN-01&comparison=GR-A01')
- await page.locator('[data-endpoint-layer="1"]').press('Enter')
- await expect.poll(()=>page.evaluate(()=>window.playedPitches.some(s=>s.includes('Endpoint')))).toBe(true)
+ const endpoint=page.locator('[data-endpoint-layer="1"]')
+ const pitchNumber=Number(await endpoint.getAttribute('data-endpoint-index'))+1
+ await endpoint.press('Enter')
+ await expect.poll(()=>page.evaluate(number=>window.playedPitches.some(s=>s.includes('Comparison Pitch '+number+' · ')&&s.includes(' Hz')),pitchNumber)).toBe(true)
  await expect(page.locator('#audio-now')).toBeHidden()
  expect(errors).toEqual([])
 })
@@ -206,6 +210,8 @@ test.describe('Touch piano playback',()=>{
   await page.touchscreen.tap(p.x,p.y)
   await expect.poll(()=>page.evaluate(()=>window.playedPitches.some(s=>s.includes('261.63 Hz')))).toBe(true)
   await expect(page.locator('#audio-now')).toBeHidden()
+  // Wait for the single-pitch audition to finish, not just its audible portion.
+  await expect(page.locator('#play')).toHaveText('▶ Play scale')
   await page.locator('#play').tap()
   await expect(page.locator('#play')).toHaveText('■ Stop')
   await page.locator('#play').tap()
@@ -388,7 +394,9 @@ test('Instrument positions remain static while single notes and chords play',asy
  const {before,chord,one,after}=await captureChord(page,'d')
  expect(chord.active).toEqual(['0','2'])
  expect(chord.degrees).toBe(2)
- expect(chord.text).toContain('C4')
+ expect(chord.text).toContain('Degree 1 · 261.63 Hz')
+ expect(chord.text).toContain('Degree 3 · 329.63 Hz')
+ expect(chord.text).not.toContain('C4')
  expect(chord.bounds).toEqual(before.bounds)
  expect(one.active).toEqual(['2'])
  expect(one.bounds).toEqual(before.bounds)
@@ -410,10 +418,10 @@ for(const width of [320,390]){
   await upper.locator('.micro-key').first().focus()
   await observeKeyboardFeedback(page)
   await page.keyboard.down('q')
-  await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.length===1&&f.monitor===1&&f.text.includes('C5')))).toBe(true)
+  await expect.poll(()=>page.evaluate(()=>window.__keyboardFeedback.some(f=>f.active.length===1&&f.monitor===1&&f.text.includes('Degree 1 · 523.25 Hz')))).toBe(true)
   // The original piano voice decays even if the physical key is still held.
   await expect(page.locator('#keyboard-monitor .monitor-sounding')).toHaveCount(0)
-  await expect(page.locator('#keyboard-now')).toHaveText('Ready to play')
+  await expect(page.locator('#keyboard-now')).toHaveText('')
   await page.keyboard.up('q')
   await expect(page.locator('#micro-keys .key-sounding')).toHaveCount(0)
   await page.locator('#keyboard-octaves [data-octave="both"]').click()
@@ -738,4 +746,37 @@ for(const width of [320,390,1440])test('Menu does not move the globe and saved s
  await expect(page).toHaveURL(/workbench\.html#scale-library$/)
  await expect(page.locator('#scale-library')).toHaveAttribute('open','')
  await expect(page.locator('.atlas-global-nav')).toBeHidden()
+})
+
+test('Desktop keyboard keeps shortcuts at both wide and narrow viewport widths',async({page})=>{
+ await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
+ await page.locator('#micro-keyboard > summary').click()
+ const key=page.locator('#micro-keys .micro-key').first()
+ await expect(key.locator('.key-shortcut')).toHaveText('A')
+ await expect(key.locator('.key-shortcut')).toBeVisible()
+ await expect(page.locator('.keyboard-header .keyboard-desktop-hint')).toBeVisible()
+ await page.setViewportSize({width:390,height:844})
+ await expect(key.locator('.key-shortcut')).toBeVisible()
+ await expect(page.locator('#audio-now')).toBeHidden()
+ await expect(page.locator('.audio-feedback')).toHaveCSS('border-top-width','0px')
+})
+test.describe('Touch-first shortcut visibility',()=>{
+ test.use({hasTouch:true,viewport:{width:390,height:844}})
+ test('Touch keyboard displays musical labels without computer-key badges',async({page,browserName})=>{
+  await page.goto('http://127.0.0.1:4173/?model=mode-ionian')
+  await page.locator('#micro-keyboard > summary').tap()
+  const key=page.locator('#micro-keys .micro-key').first()
+  const touchFirst=await page.evaluate(()=>matchMedia('(hover:none) and (pointer:coarse)').matches)
+  // Firefox desktop touch emulation may not report a coarse primary pointer.
+  if(browserName!=='firefox')expect(touchFirst).toBe(true)
+  if(touchFirst){
+   await expect(key.locator('.key-shortcut')).toBeHidden()
+   await expect(page.locator('.keyboard-header .keyboard-desktop-hint')).toBeHidden()
+   await expect(page.locator('.keyboard-touch-hint')).toBeVisible()
+   await page.setViewportSize({width:844,height:390})
+   await expect(key.locator('.key-shortcut')).toBeHidden()
+  }
+  await expect(key.locator('.key-note')).toHaveText('C4')
+  await expect(key.locator('.key-cents')).toHaveText('0¢')
+ })
 })

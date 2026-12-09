@@ -185,7 +185,7 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
 @media(max-width:650px){.legend-location{font-size:.73rem;gap:.25rem}.geo-disclosure summary{font-size:.82rem}#geo-map{padding:.25rem .4rem 0}}
 
 /* Non-flashing sounding-pitch indicator. */
-.audio-now{font-variant-numeric:tabular-nums;text-align:center;background:var(--soft);border-radius:8px;padding:.55rem .65rem;color:var(--text);font-size:.87rem;overflow-wrap:anywhere}
+.audio-now{font-variant-numeric:tabular-nums;text-align:center;color:var(--muted);font-size:.82rem;line-height:1.3;overflow-wrap:anywhere}
 .audio-message{color:var(--accent);font-size:.88rem;text-align:center}
 .audio-message:empty{display:none}
 [data-degree].sounding-degree>path:first-of-type,[data-degree].sounding-degree>rect:first-of-type{filter:drop-shadow(0 0 2px var(--text)) brightness(1.25);stroke-linecap:round}
@@ -213,11 +213,9 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
 /* Instrument workspace: static geometry during playback, interval-coded key accents. */
 .instrument-workspace,.instrument-theory{min-width:0}
 .instrument-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
-.audio-feedback{position:relative;display:grid;grid-template-rows:1.15rem 3.8rem;gap:.22rem;margin:.5rem 0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden}
-.feedback-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
-.audio-feedback #audio-now,.audio-feedback #audio-idle{grid-row:2;grid-column:1;margin:0;padding:0;text-align:left;background:transparent;overflow:auto;scrollbar-width:thin;font-size:.81rem;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.audio-feedback #audio-idle{color:var(--muted);align-self:center}
-.audio-feedback #audio-message{position:absolute;inset:auto .6rem .4rem;background:var(--card);font-size:.76rem;margin:0}
+.audio-feedback{margin:.35rem 0;min-height:2.6em;font-size:.82rem}
+.audio-feedback #audio-now{margin:0;height:2.6em;overflow:auto;scrollbar-width:thin}
+.audio-feedback #audio-message{font-size:.76rem;margin:.2rem 0 0}
 #inspection,#inspection:empty{display:block;height:3.1rem;overflow:auto;margin:.4rem 0;scrollbar-width:thin;line-height:1.3}
 #steps{margin:.5rem 0;font-size:.83rem}
 #play{min-width:116px}#audition:not([hidden]){min-width:155px}
@@ -270,7 +268,6 @@ header,.mapbar,.mapbar summary,.mapbar small {color:var(--text)}
  #micro-keys[data-cyclic=true] .keyboard-row{min-height:calc(var(--mobile-key-rows) * 93px + 24px)}
  .micro-key{min-height:88px;padding:.45rem .15rem .3rem;gap:.18rem}
  .key-note{font-size:1rem}.key-cents{font-size:.66rem}.key-shortcut{font-size:.64rem;padding:0 .25rem}.key-degree{min-width:17px;height:17px;font-size:.65rem}
- .audio-feedback{grid-template-rows:1.05rem 3.8rem;padding:.5rem .65rem}
  #inspection,#inspection:empty{height:3.7rem}
 }
 .monitor-track{fill:none;stroke:var(--line);stroke-width:1.6}
@@ -335,7 +332,6 @@ body[data-atlas-page] :is(.research-note,.caption,.reference-muted){line-height:
  body[data-atlas-page] :is(.explorer-hero,.network-hero,.workbench-hero) h1{font-size:clamp(1.7rem,6.6vw,2.1rem);margin:.35rem 0}
  body[data-atlas-page] :is(.explorer-hero,.network-hero,.workbench-hero) p:last-child{font-size:.86rem;margin:.35rem auto}
  .discovery-steps{display:none}
- .audio-feedback{grid-template-rows:1.05rem 2.9rem}
  #inspection,#inspection:empty{height:2.6rem}
 }
 
@@ -394,3 +390,11 @@ header .atlas-unified-mast{position:relative;display:grid;grid-template-columns:
 .atlas-unified-footer{padding-block:.65rem max(.65rem,env(safe-area-inset-bottom));min-height:0}
 .atlas-unified-footer>span{line-height:1.4}
 @media(max-width:760px){.atlas-global-nav{right:max(12px,env(safe-area-inset-right));width:min(420px,calc(100% - 24px));padding:.65rem}.atlas-global-nav a{font-size:.85rem}.atlas-mobile-menu{min-width:68px;padding:.45rem .65rem}}
+
+/* Input capability, not viewport width: a narrow desktop keeps its shortcuts,
+   while a touch-first phone or tablet gets only musical pitch information. */
+.keyboard-touch-hint{display:none}
+@media (hover:none) and (pointer:coarse){
+ .keyboard-desktop-hint,.key-shortcut{display:none}
+ .keyboard-touch-hint{display:inline}
+}
