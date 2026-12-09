@@ -1,5 +1,5 @@
 import {player} from './sound.js?v=shared-piano-1'
-import {mountKeyboard} from './keyboard.js?v=stability-1'
+import {mountKeyboard,formatPlaybackFrame} from './keyboard.js?v=compact-playback-1'
 import {modes,solfege} from './modes.js'
 import {esc} from './diagrams.js'
 import {nearestDegree} from './compare.js'
@@ -36,8 +36,7 @@ const audio=player(isPlaying=>{
  playing=isPlaying
  by('play').textContent=isPlaying?'■ Stop':(active?.reference_pitch_only?'▶ Play pitches':'▶ Play scale')
  by('audition').textContent=isPlaying&&voice==='audition'?'■ Stop comparison':'▶ Play comparison'
- if(!isPlaying)showAudioFeedback('')
- else showAudioFeedback('Starting playback…')
+ showAudioFeedback('')
 },highlightAudioFrame,{onManualFrame:frame=>{highlightAudioFrame(frame);if(!frame.length&&!playing)showAudioFeedback('')},onError:()=>{by('audio-message').textContent='Playback stopped. Please try again.'}})
 const keyboard=mountKeyboard(by('micro-keyboard'),by('micro-keys'),audio,{onError:()=>{by('audio-message').textContent='Keyboard audio could not start. Tap Play or a key to enable audio.'}})
 function storeView(push=false){
@@ -174,19 +173,17 @@ function segmentFor(layer,index,model){
  return panel.querySelector('[data-layer="'+layer+'"][data-degree="'+i+'"]')
 }
 function showAudioFeedback(message){
- const el=by('audio-now');el.textContent=message;el.hidden=!message
- by('audio-idle').hidden=Boolean(message)
- by('keyboard-now').textContent=message||'Ready to play'
+ by('audio-now').textContent=message
+ by('keyboard-now').textContent=message
 }
 function highlightAudioFrame(frame){
  lastAudioFrame=frame
  keyboard.highlight(frame)
  for(const el of by('panels').querySelectorAll('.sounding-degree'))el.classList.remove('sounding-degree')
- if(!frame.length){showAudioFeedback(playing?'Between pitches…':'');return}
+ if(!frame.length){showAudioFeedback('');return}
  const models=[active?current():null,lookup(by('comparison').value)]
  for(const p of frame)segmentFor(p.layer,p.index,models[p.layer])?.classList.add('sounding-degree')
- showAudioFeedback(frame.map(p=>(p.layer?'Comparison':'Primary')+' · '+(p.keyboardIndex!==undefined?(p.note||'Key '+(p.keyboardIndex+1))+' · degree '+(p.index+1):p.index===models[p.layer]?.intervals_cents.length?'Endpoint':'Pitch '+(p.index+1))+' · '+fmt(p.cents)+'¢ · '+p.hz.toFixed(2)+' Hz').join(' | '))
- by('keyboard-now').textContent=frame.map(p=>p.note||((p.layer?'Comparison ':'')+'Degree '+(p.index+1))).join(' · ')+(frame.length===1?' · '+frame[0].hz.toFixed(2)+' Hz':'')
+ showAudioFeedback(formatPlaybackFrame(frame,models))
 }
 // One piano-like sound, fixed tempo and conservative default gain.
 async function runAudio(kind,note){

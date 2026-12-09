@@ -11,6 +11,15 @@ export function keyboardRows(model,tonic=0,pref='Sharps'){
   return {keyboardIndex,index:degree,layer:0,cents,hz:base*2**(cents/1200),key:keyRows[r]?.[j]||'',note,color:intervalColor(model.intervals_cents[degree]),reference:cyclic?degree===0:keyboardIndex===0}
  }))
 }
+// Compact numeric feedback, shared by the main instrument and mobile pitch map.
+export function formatPlaybackFrame(frame,models){
+ return frame.map(p=>{
+  const model=models[p.layer],cyclic=model?.circle_ready
+  const number=cyclic?p.index%model.intervals_cents.length+1:p.index+1
+  const prefix=p.layer?'Comparison ':models[1]?'Primary ':''
+  return prefix+(cyclic?'Degree ':'Pitch ')+number+' · '+p.hz.toFixed(2)+' Hz'
+ }).join(' | ')
+}
 export function mountKeyboard(panel,keys,audio,{onError=()=>{}}={}){
  let rows=[],flat=[],signature='',held=new Map(),mode='lower',modelKey=''
  const tabs=panel.querySelector('#keyboard-octaves'),monitor=panel.querySelector('#keyboard-monitor')
@@ -50,8 +59,10 @@ export function mountKeyboard(panel,keys,audio,{onError=()=>{}}={}){
     const b=document.createElement('button');b.type='button';b.className='micro-key'+(p.reference?' key-reference':'')
     b.dataset.pitchIndex=p.keyboardIndex;b.dataset.cents=p.cents;b.dataset.hz=p.hz;b.dataset.degree=p.index
     b.style.setProperty('--degree-color',p.color||'var(--muted)')
-    b.setAttribute('aria-label',p.note+' · '+fmt(p.cents)+' cents · '+p.hz.toFixed(2)+' hertz'+(p.key?' · laptop key '+p.key.toUpperCase():''))
+    b.setAttribute('aria-label',p.note+' · '+fmt(p.cents)+' cents · '+p.hz.toFixed(2)+' hertz')
+    if(p.key)b.setAttribute('aria-keyshortcuts',p.key.toUpperCase())
     for(const [className,value] of [['key-degree',p.reference?'1':String(p.index+1)],['key-note',p.note],['key-cents',fmt(p.cents)+'¢'],['key-shortcut',p.key.toUpperCase()]]){
+     if(className==='key-shortcut'&&!value)continue
      const s=document.createElement('span');s.className=className;s.textContent=value;b.append(s)
     }
     grid.append(b)

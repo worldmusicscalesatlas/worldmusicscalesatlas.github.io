@@ -435,7 +435,7 @@ test('Location playlist preserves exact frequencies and finishes each scale befo
  assert.throws(()=>playbackPlan({mode:'playlist',playlist:[]}),/Playlist/)
 })
 
-import {keyboardRows} from './keyboard.js'
+import {keyboardRows,formatPlaybackFrame} from './keyboard.js'
 test('Keyboard preserves all catalog pitch models and extends only octave-closed models',()=>{
  for(const model of [...catalog.scales,...modes]){
   const p=positions(model.intervals_cents),keys=keyboardRows(model,2.5).flat(),expected=model.circle_ready?[...p.slice(0,-1),...p.map(v=>v+1200)]:p
@@ -741,3 +741,16 @@ test('Original published page checks reproduce all twenty interval sequences',()
  assert.equal(rows.filter(r=>r.source_id==='TR1').length,12);
  for(const r of rows){const m=catalog.scales.find(s=>s.id===r.model_id);assert.ok(m,r.model_id);assert.ok(m.source_ids.includes(r.source_id));assert.equal(m.audit_status,r.result,r.model_id);assert.equal(r.review_completed,true);assert.equal(r.steps.length,m.intervals_cents.length);assert.deepEqual(r.intervals_cents,m.intervals_cents);r.steps.forEach((v,i)=>assert.ok(Math.abs(v*1200/r.edo-m.intervals_cents[i])<1.1e-6,r.model_id));assert.match(r.url,/#page=\d+$/);}
 });
+
+
+test('Compact playback feedback reports numbers and exact frequencies without note names',()=>{
+ const cyclic={circle_ready:true,intervals_cents:[200,200,100,200,200,200,100]}
+ const open={circle_ready:false,intervals_cents:[500,200,200,100]}
+ const pitch=(index,hz,layer=0)=>({index,hz,layer,note:'C4',cents:0})
+ assert.equal(formatPlaybackFrame([], [cyclic]),'')
+ assert.equal(formatPlaybackFrame([pitch(0,261.6256)], [cyclic]),'Degree 1 · 261.63 Hz')
+ assert.equal(formatPlaybackFrame([pitch(7,523.251)], [cyclic]),'Degree 1 · 523.25 Hz')
+ assert.equal(formatPlaybackFrame([pitch(4,466.164)], [open]),'Pitch 5 · 466.16 Hz')
+ assert.equal(formatPlaybackFrame([pitch(0,261.6256),pitch(2,329.6276)], [cyclic]),'Degree 1 · 261.63 Hz | Degree 3 · 329.63 Hz')
+ assert.equal(formatPlaybackFrame([pitch(0,261.6256),pitch(4,466.164,1)], [cyclic,open]),'Primary Degree 1 · 261.63 Hz | Comparison Pitch 5 · 466.16 Hz')
+})
