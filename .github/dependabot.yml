@@ -4,3 +4,5 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Review routine upgrades manually. Security updates have a separate limit.
+    open-pull-requests-limit: 0
